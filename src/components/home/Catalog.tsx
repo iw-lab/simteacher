@@ -137,7 +137,7 @@ export function Catalog() {
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="도구·출시 전까지 모두 찾기 (예: 구구단, 뽑기)"
-            className="w-full h-12 pl-11 pr-11 rounded-2xl border border-line bg-card text-[15px] text-fg placeholder:text-muted-fg focus:outline-none focus:border-primary-500/60"
+            className="[&::-webkit-search-cancel-button]:hidden w-full h-12 pl-11 pr-11 rounded-2xl border border-line bg-card text-[15px] text-fg placeholder:text-muted-fg focus:outline-none focus:border-primary-500/60"
           />
           {q && (
             <button
