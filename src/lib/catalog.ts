@@ -3,7 +3,7 @@
 //   게임 쪽(홈) = 나머지 + 게임이기도 한 수업 도구(다른 «종류» 꼬리표가 하나라도 있으면 양쪽에 다 선다).
 //   새 수업 도구를 올릴 땐 projects.ts 에 꼬리표만 붙이면 된다 — 따로 옮기지 않는다.
 //   계기교육(독도의 날 등 그날 수업)은 통째로 수업 도구 쪽으로 옮긴다 — 게임 쪽엔 안 선다(2026-10-24 «계기 교육도 수업도구 쪽으로 옮기자»).
-import { SITE_KINDS, SITE_SUBJECTS, type LearningSite } from '../data/projects'
+import { SITE_KINDS, SITE_SUBJECTS, type LearningSite, type TeacherTool } from '../data/projects'
 
 export const TOOL_TAG = '수업 보조 도구'   // 2026-10-24 «수업 도구» → «보조 도구»(정규 교과용으로 읽히지 않게) · 10-25 «수업 보조 도구로»
 export const OCCASION_TAG = '계기교육'
@@ -34,4 +34,29 @@ export function toolBoardOrder<T extends { slug: string; added: string; tags: st
   const byNew = (l: T[]) => [...l].sort((a, b) => b.added.localeCompare(a.added))
   const tools = classToolSites(all as never) as unknown as T[]
   return { sites: byNew(tools.filter((s) => !isOccasion(s as never))), occasions: byNew(tools.filter((s) => isOccasion(s as never))) }
+}
+
+/** 찾기 — 띄어쓰기·대소문자 무시 */
+const norm = (t: string) => t.toLowerCase().replace(/\s+/g, '')
+type Findable = Pick<LearningSite, 'name' | 'tagline' | 'subject' | 'tags'>
+/** 이름·한 줄 소개·과목·꼬리표에서 찾는다(빈 말이면 전부) */
+export function findSites<T extends Findable>(list: T[], q: string): T[] {
+  const k = norm(q)
+  if (!k) return list
+  return list.filter((s) => norm(`${s.name}${s.tagline}${s.subject}${s.tags.join('')}`).includes(k))
+}
+/** 교실 놀이 탭 찾기 칸이 다른 세 탭도 뒤진다 — 2026-11-30 사용자 «교실놀이에서 검색하면 수업보조도구 선생님 도구 출시전 모두 검색되게».
+ *  찾는 말이 없으면 셋 다 빈 목록(평소 화면은 그대로). 교실 놀이 쪽에 이미 서는 도구는 다시 안 보인다. 시험 tests/catalog-search.test.ts */
+export function findElsewhere<S extends Findable & { slug: string; added: string }, P extends Findable & { slug: string }>(
+  q: string,
+  all: { sites: S[]; teacher: TeacherTool[]; preview: P[] },
+): { tools: S[]; teacher: TeacherTool[]; preview: P[] } {
+  const k = norm(q)
+  if (!k) return { tools: [], teacher: [], preview: [] }
+  const inGames = new Set(gameSites(all.sites).map((s) => s.slug))
+  const tools = findSites(classToolSites(all.sites), q)
+    .filter((s) => !inGames.has(s.slug))
+    .sort((a, b) => b.added.localeCompare(a.added))
+  const teacher = all.teacher.filter((t) => norm(`${t.name}${t.tagline}${t.platform}`).includes(k))
+  return { tools, teacher, preview: findSites(all.preview, q) }
 }

@@ -6,10 +6,12 @@ import { ArrowRight, Lock, Search, X } from 'lucide-react'
 import { Badge } from '@/components/ui/Badge'
 import { fetchTotalCountsOnce } from '@/lib/community'
 import { newestFirst } from '@/lib/ranking'
-import { gameSites, GAME_KINDS, GAME_SUBJECTS } from '@/lib/catalog'
-import { SiteCard } from '@/components/home/Cards'
+import { findElsewhere, findSites, gameSites, GAME_KINDS, GAME_SUBJECTS } from '@/lib/catalog'
+import { SiteCard, ToolCard } from '@/components/home/Cards'
+import { previewSites } from '@/data/preview'
 import {
   learningSites,
+  teacherTools,
   type LearningSite,
   type SiteTag,
 } from '@/data/projects'
@@ -23,14 +25,6 @@ function pick(list: LearningSite[], subject: SiteTag | '', kind: SiteTag | '') {
     (s) =>
       (!subject || s.tags.includes(subject)) && (!kind || s.tags.includes(kind))
   )
-}
-
-/** 이름·한 줄 소개·과목에서 찾기(띄어쓰기·대소문자 무시) — 55개를 눈으로 훑지 않게 */
-const norm = (t: string) => t.toLowerCase().replace(/\s+/g, '')
-function find(list: LearningSite[], q: string) {
-  const k = norm(q)
-  if (!k) return list
-  return list.filter((s) => norm(`${s.name}${s.tagline}${s.subject}${s.tags.join('')}`).includes(k))
 }
 
 function ChipRow({
@@ -110,8 +104,20 @@ export function Catalog() {
   const views = (slug: string) => (totals ? totals[slug] ?? 0 : undefined)
 
   // 새로 올린 곳이 맨 앞 — 위 인기 순위와 짝(2026-10-23 사용자)
-  const pool = useMemo(() => find(newestFirst(GAMES), q), [q])
+  const pool = useMemo(() => findSites(newestFirst(GAMES), q), [q])
   const sites = useMemo(() => pick(pool, subject, kind), [pool, subject, kind])
+  // 찾는 말이 있으면 다른 세 탭(수업 보조 도구·선생님 도구·출시 전)도 같이 뒤진다 — 탭을 옮겨 다니며 찾지 않게(2026-11-30)
+  const other = useMemo(() => findElsewhere(q, { sites: learningSites, teacher: teacherTools, preview: previewSites }), [q])
+  const otherCount = other.tools.length + other.teacher.length + other.preview.length
+  const GRID = 'grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-3 sm:gap-5'
+  const otherHead = (testid: string, title: string, n: number, href: string) => (
+    <h3 className="mb-4 flex items-baseline gap-2 text-lg md:text-xl font-extrabold tracking-tight text-fg" data-testid={testid}>
+      {title} <span className="text-base font-semibold text-muted-fg tabular-nums">{n}</span>
+      <Link href={href} className="ml-auto text-sm font-semibold text-muted-fg hover:text-fg">
+        탭으로 가기 →
+      </Link>
+    </h3>
+  )
 
   return (
     <div className="space-y-24">
@@ -130,7 +136,7 @@ export function Catalog() {
             data-testid="catalog-search"
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="이름이나 과목으로 찾기 (예: 구구단, 한국사)"
+            placeholder="도구·출시 전까지 모두 찾기 (예: 구구단, 뽑기)"
             className="w-full h-12 pl-11 pr-11 rounded-2xl border border-line bg-card text-[15px] text-fg placeholder:text-muted-fg focus:outline-none focus:border-primary-500/60"
           />
           {q && (
@@ -166,8 +172,8 @@ export function Catalog() {
         </div>
 
         {sites.length === 0 && (
-          <p className="py-16 text-center text-muted-fg">
-            찾는 놀이·사이트가 없어요.{' '}
+          <p className={`${otherCount ? 'py-6' : 'py-16'} text-center text-muted-fg`} data-testid="catalog-empty">
+            {otherCount ? '교실 놀이에는 없어요 — 아래 다른 탭에서 찾았어요.' : '찾는 놀이·사이트가 없어요.'}{' '}
             <button
               type="button"
               onClick={() => { setQ(''); setSubject(''); setKind('') }}
@@ -179,11 +185,47 @@ export function Catalog() {
         )}
 
         {/* 폰은 두 칸 — 한 칸씩이면 55장이 29,000px 로 늘어났다(2026-10-21 실측) */}
-        <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-3 sm:gap-5">
+        <div className={GRID}>
           {sites.map((site, i) => (
             <SiteCard key={site.slug} site={site} i={i} views={views(site.slug)} />
           ))}
         </div>
+
+        {/* ── 다른 탭에서 찾은 것(찾는 말이 있을 때만) ── */}
+        {otherCount > 0 && (
+          <div className="mt-12 space-y-12" data-testid="catalog-elsewhere">
+            {other.tools.length > 0 && (
+              <div>
+                {otherHead('found-tools', '수업 보조 도구에서 찾음', other.tools.length, '/tools/')}
+                <div className={GRID}>
+                  {other.tools.map((site, i) => (
+                    <SiteCard key={site.slug} site={site} i={i} views={views(site.slug)} />
+                  ))}
+                </div>
+              </div>
+            )}
+            {other.teacher.length > 0 && (
+              <div>
+                {otherHead('found-teacher', '선생님 도구에서 찾음', other.teacher.length, '/teacher/')}
+                <div className={GRID}>
+                  {other.teacher.map((tool) => (
+                    <ToolCard key={tool.slug} tool={tool} views={views(tool.slug)} />
+                  ))}
+                </div>
+              </div>
+            )}
+            {other.preview.length > 0 && (
+              <div>
+                {otherHead('found-preview', '출시 전에서 찾음', other.preview.length, '/preview/')}
+                <div className={GRID}>
+                  {other.preview.map((site, i) => (
+                    <SiteCard key={site.slug} site={site} i={i} views={views(site.slug)} />
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
 
         <div className="mt-8 text-center">
           <Link
