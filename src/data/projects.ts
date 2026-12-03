@@ -2313,6 +2313,29 @@ export const learningSites: LearningSite[] = [
     image: '/images/portfolio/creative-quiz-adventure.webp',
     url: 'https://creative-quiz-adventure.pages.dev/',
   },
+  {
+    slug: 'hunminjeongeum-english-sounds',
+    added: '2026-12-03T16:00',
+    name: '훈민정음 영어 소리',
+    subject: '영어',
+    category: '영어',
+    tags: ['영어', '국어', '공부·연습', '학교 대항'],
+    tagline: '영어 낱말 소리를 듣고 훈민정음 글자로 적으며 f·v·r·l·th·z·강세처럼 한글로는 똑같이 들리던 소리를 가려 듣는 게임',
+    description:
+      '한글로 영어를 적으면 fan 과 pan 이 둘 다 «팬»이 되어, 다른 소리라는 사실이 글자에서 사라집니다. 이 게임은 훈민정음의 원리(ㅇ을 밑에 이어 쓰면 가벼운 소리·나란히 쓰기·방점)로 만든 새 글자 8개와 점 하나, 규칙 6줄만 더해 영어 소리를 듣고 가르게 합니다. 모든 문제는 소리로 시작합니다 — 나루에 들어오는 배의 낱말을 듣고 맞는 부두로 보내고, 조각을 붙여 글자를 짓고, 센 마디에 점을 찍고, 소리 마디만큼 북을 칩니다. 글자마다 입 모양 그림이 붙고, 틀리면 두 소리를 번갈아 들려주는 정답 카드가 나옵니다. 세종 때 글자를 그대로 쓴 것과 영어를 적으려고 빌려 넓힌 쓰임을 화면에서 따로 밝히며, 이야기 속 나루와 인물은 지은 것입니다.',
+    features: [
+      '새 글자 8개(ㆄ ㅸ ᄛ ᄙ ㅿ ᄼ ᄽ ㆍ) + 강세 점 — f·v·r·l·z·th 두 가지·힘 뺀 모음, «으»를 넣지 않는 작은 글자',
+      '영어 낱말 477개 · 연습 목소리 4명 — 듣고 가르기·글자 짓기·입 모양 고르기·짝 찾기·점 찍기·북 치기',
+      '이야기 길 5막 35판(끝이 있다) — 판마다 잠든 글자 정령이 깨어나고 동반자 이응이가 자란다',
+      '놀이 4가지 — 60초 돌격 · 끝없는 나루 · 오늘의 나루(하루 한 번 모두 같은 배) · 복습 나루',
+      '글자 도감(입 모양·사실 카드) · 소리글 변환기 · 선생님 화면 · 교실용 귀 검사(주소 끝 ?exam, 연습에 안 나온 목소리)',
+      '가입·이름·마이크 없음 · 학교 대항은 학교 합계만',
+    ],
+    target: '초등 3~6학년',
+    tech: ['JavaScript', 'HTML · CSS', 'Cloudflare Pages · Workers · Durable Objects'],
+    image: '/images/portfolio/hunminjeongeum-english-sounds.webp',
+    url: 'https://hunminjeongeum-english-sounds.pages.dev/',
+  },
 ];
 
 // 🔴 썸네일 주소 = 파일 + 내용 해시(tools/img-versions.mjs). 이미지가 1년 immutable 캐시라
