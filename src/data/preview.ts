@@ -42,6 +42,8 @@ const ROWS: Row[] = [
     tagline: '숫자·무늬·색·낱말·계산·공간 — 여섯 가지 두뇌 놀이와 오늘의 미션' },
 
   // ── 놀며 배우기
+  { slug: 'dotori-incremental', name: '도토리 키우기 인크리멘탈 게임', kind: 'play', subject: '수학', target: '초등 3~6학년', url: 'https://dotori-incremental.pages.dev/',
+    tagline: '톡톡 도토리를 모으고 숲 친구를 불러 빈 언덕을 숲으로 — 셈 문제로 숲 기운을 채우고 만·억·조 큰 수를 읽어요', added: '2026-12-05T02:00' },
   { slug: 'civriver', name: '문명의 강', kind: 'play', subject: '사회', target: '초5~중3', url: 'https://civriver.pages.dev/',
     tagline: '실제 발상지에서 문명을 일으키며 격변을 견디는 역사 전략 놀이' },
   { slug: 'samhan-iltong', name: '삼한일통', kind: 'play', subject: '사회', target: '초등 고학년~', url: 'https://samhan-iltong.pages.dev/',

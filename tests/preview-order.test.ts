@@ -9,8 +9,8 @@ describe('출시 전 칸 — 최근 것이 맨 위', () => {
       expect(a).toEqual([...a].sort((x, y) => y.localeCompare(x)))
     }
   })
-  it('가장 늦게 올린 숨은그림찾기가 놀며 배우기 첫 칸', () => {
-    expect(previewSites.filter((s) => s.kind === 'play')[0].slug).toBe('hidden-picture-find')
+  it('가장 늦게 올린 도토리 키우기가 놀며 배우기 첫 칸', () => {
+    expect(previewSites.filter((s) => s.kind === 'play')[0].slug).toBe('dotori-incremental')
   })
   it('가장 늦게 올린 영어 말하기 스텝이 배우고 만들기 첫 칸', () => {
     expect(previewSites.filter((s) => s.kind === 'learn')[0].slug).toBe('englishstep')
