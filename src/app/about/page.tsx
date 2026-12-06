@@ -36,7 +36,7 @@ export default function AboutPage() {
         >
           <span className="text-primary-600 dark:text-primary-300 font-semibold">About Me</span>
           <h1 className="mt-4 text-4xl md:text-5xl font-extrabold tracking-tight text-fg">
-            안녕하세요, 선행쌤을 만든 <span className="gradient-text">심선생</span>입니다
+            안녕하세요, 선행쌤을 만든 <span className="gradient-text">발주자 쌤</span>입니다
           </h1>
           <p className="mt-6 text-lg text-muted-fg max-w-2xl mx-auto">
             전북 초등학교 교사이자 바이브코딩 개발자.
@@ -54,7 +54,7 @@ export default function AboutPage() {
           <div className="relative aspect-square rounded-3xl glass overflow-hidden">
             <Image
               src="/images/simsem-avatar-c-crop2.webp"
-              alt="심선생 웹툰 캐릭터"
+              alt="발주자 쌤 웹툰 캐릭터"
               fill
               sizes="(max-width: 768px) 100vw, 50vw"
               className="object-cover"

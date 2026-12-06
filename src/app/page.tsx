@@ -12,7 +12,7 @@ import { SITE_URL } from '@/lib/siteUrl'
 import { HOME_TITLE, OG_BASE, HOME_ROBOTS } from '@/lib/siteMeta'
 
 export const metadata: Metadata = {
-  openGraph: { ...OG_BASE, title: HOME_TITLE, description: '초등 교사 심선생이 만든 교실 놀이·학습 사이트·선생님 프로그램 모음' },
+  openGraph: { ...OG_BASE, title: HOME_TITLE, description: '전북 초등교사 발주자 쌤이 만든 교실 놀이·학습 사이트·선생님 프로그램 모음' },
   robots: HOME_ROBOTS, // 두 문에서도 홈은 잡힌다(레이아웃 MIRROR_ROBOTS 를 되돌림) · 옛 .com 문은 noindex
 }
 
@@ -21,7 +21,7 @@ const SITE_LD = {
   '@context': 'https://schema.org',
   '@type': 'WebSite',
   name: '선행쌤',
-  alternateName: ['쌤집', '선행샘', '선행 심선생', 'ssamzip'],
+  alternateName: ['쌤집', '선행샘', '발주자 쌤', 'ssamzip'],
   url: `${SITE_URL}/`,
 }
 
