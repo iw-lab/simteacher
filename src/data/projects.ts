@@ -2337,6 +2337,29 @@ export const learningSites: LearningSite[] = [
     image: '/images/portfolio/hunminjeongeum-english-sounds.webp',
     url: 'https://hunminjeongeum-english-sounds.pages.dev/',
   },
+  {
+    slug: 'color-sort-puzzle',
+    added: '2026-12-09T12:55',
+    name: '색깔 정렬 퍼즐',
+    subject: '논리 퍼즐',
+    category: '미술·놀이',
+    tags: ['퍼즐', '학교 대항'],
+    tagline: '섞인 물감을 같은 색끼리 병에 옮겨 담아, 색을 잃은 회색 마을을 다시 칠하는 물감 정렬 퍼즐',
+    description:
+      '병마다 섞여 든 물감을 맨 위부터 한 칸씩 옮겨, 한 병에 한 색만 남게 모으는 퍼즐입니다. 같은 색 위나 빈 병에만 부을 수 있어서 어느 병을 비워 둘지, 어떤 순서로 옮길지 미리 생각해야 합니다. 판을 깨고 받은 물감 방울로 빵집 골목·꽃밭 정원·놀이터·바다 부두·시계탑 광장·무지개 언덕, 회색이 된 여섯 마을을 조각조각 문질러 칠하고, 동반자 방울이는 병을 채울수록 자랍니다. 11판부터 숨은 색·얼음 병·자물쇠와 열쇠·키 큰 병이 차례로 나와 같은 규칙에서도 생각할 거리가 늘어납니다.',
+    features: [
+      '마을 칠하기 300판 + 끝없는 판 · 10판마다 큰 판 · 적은 수로 깨면 별 3개',
+      '새 장치 4가지 — 숨은 색(11판) · 얼음 병(21판) · 자물쇠와 열쇠(31판) · 키 큰 병(41판)',
+      '놀이 6가지 — 마을 칠하기 · 60초 색 모으기(병을 채우면 +1초) · 한 번에 쭉(하트 3개) · 딱 맞게(정해진 수 안에) · 오늘의 판 3개 · 큰 판',
+      '되돌리기 · 처음부터 · 힌트(막히면 다음 한 수를 손가락으로) · 빈 병 하나 더',
+      '색 구별이 어려운 아이를 위한 색마다 다른 무늬 · 방울이 4단계 성장 · 코르크 꾸미기 · 오늘 할 일 · 도장판 · 학교 순위',
+      '가입·로그인·이름 입력 없음 · 광고·결제 없음 · 진행은 이 기기 안에만',
+    ],
+    target: '초등 1~6학년',
+    tech: ['JavaScript', 'Phaser', 'Cloudflare Pages · Workers'],
+    image: '/images/portfolio/color-sort-puzzle.webp',
+    url: 'https://color-sort-puzzle.pages.dev/',
+  },
 ];
 
 // 🔴 썸네일 주소 = 파일 + 내용 해시(tools/img-versions.mjs). 이미지가 1년 immutable 캐시라
