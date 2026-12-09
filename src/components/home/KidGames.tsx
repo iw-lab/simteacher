@@ -64,7 +64,7 @@ export function KidGames() {
         <h2 id="kid-games-title" className="inline-flex flex-wrap items-baseline gap-x-1.5 text-lg md:text-xl font-extrabold text-fg">
           <Gamepad2 className="w-5 h-5 text-sky-500 self-center" />
           학생이 만든 게임
-          <span className="text-sm font-medium text-muted-fg">48시간{grand > 0 && ` · 누적 ${grand.toLocaleString()}`}{games.length ? ` · ${games.length}개` : ''}</span>
+          <span className="text-sm font-medium text-muted-fg">48시간 놀이 순 · 새 게임은 3칸마다{grand > 0 && ` · 누적 ${grand.toLocaleString()}`}{games.length ? ` · ${games.length}개` : ''}</span>
         </h2>
         <a href={WHILEPLAY.url} target="_blank" rel="noopener noreferrer" onClick={go} className="shrink-0 inline-flex items-center text-sm font-semibold text-muted-fg hover:text-fg">
           와일플레이에서 만들기 <ArrowRight className="ml-1 w-4 h-4" />
@@ -98,6 +98,7 @@ export function KidGames() {
                     <span className={`absolute top-1 left-1 min-w-6 h-6 px-1 rounded-full inline-flex items-center justify-center text-xs font-extrabold tabular-nums shadow ${
                       g.rank === 1 ? 'bg-amber-400 text-amber-950' : g.rank === 2 ? 'bg-slate-300 text-slate-900' : g.rank === 3 ? 'bg-orange-400 text-orange-950' : 'bg-black/60 text-white'
                     }`}>{g.rank}</span>
+                    {g.fresh && <span data-kid-new className="absolute top-1 right-1 rounded-full bg-pink-500 px-1.5 py-0.5 text-[10px] font-black text-white shadow">NEW</span>}
                   </span>
                   <span className="block px-2 py-1.5">
                     <span className="block text-[13px] font-bold text-fg leading-snug truncate">{g.title}</span>

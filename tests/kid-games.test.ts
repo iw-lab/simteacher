@@ -13,16 +13,17 @@ describe('학생이 만든 게임(와일플레이 진열)', () => {
       { id: '../../etc', title: 'x', at: 1 }, { id: ID.toUpperCase(), title: 'x' }, { id: ID, title: '​' }, { id: ID, title: 7 },
       { id: ID, title: '가'.repeat(40), at: 'z' },
     ] })
-    expect(r).toEqual([{ id: ID, title: '눈사람 미로', at: 5, plays: 0, hot: 0, rank: 1 }, { id: ID, title: '가'.repeat(30), at: 0, plays: 0, hot: 0, rank: 2 }])
-    expect(Object.keys(r![0])).toEqual(['id', 'title', 'at', 'plays', 'hot', 'rank'])   // 이름·반은 안 남긴다
+    expect(r).toEqual([{ id: ID, title: '눈사람 미로', at: 5, plays: 0, hot: 0, rank: 1, fresh: false }, { id: ID, title: '가'.repeat(30), at: 0, plays: 0, hot: 0, rank: 2, fresh: false }])
+    expect(Object.keys(r![0])).toEqual(['id', 'title', 'at', 'plays', 'hot', 'rank', 'fresh'])   // 이름·반은 안 남긴다
     expect(safeGames({ games: Array.from({ length: 250 }, () => ({ id: ID, title: 'a' })) })!.length).toBe(KID_GAMES_MAX)
   })
-  it('12-09 순위: 48시간 → 누적 → 최근 올린 순 · 1등부터 번호 · 놀이 수는 0 이상 정수만', () => {
-    const g = (n: number, hot: unknown, plays: unknown, at: number) => ({ id: ID.slice(0, -1) + n, title: 't' + n, at, hot, plays })
-    const r = safeGames({ games: [g(1, 0, 9, 9), g(2, 3, 1, 1), g(3, 3, 5, 1), g(4, -2, 'x', 5), g(5, 0, 9, 10)] })!
-    expect(r.map((x) => x.title)).toEqual(['t3', 't2', 't5', 't1', 't4'])
+  it('12-09 순서는 서버 그대로(새 게임 3칸마다 끼운 순서를 다시 정렬하지 않는다) · 1등부터 번호 · NEW 는 true 일 때만 · 놀이 수는 0 이상 정수만', () => {
+    const g = (n: number, hot: unknown, plays: unknown, fresh: unknown) => ({ id: ID.slice(0, -1) + n, title: 't' + n, at: n, hot, plays, fresh })
+    const r = safeGames({ games: [g(1, 9, 9, false), g(2, 5, 5, false), g(3, 0, 0, true), g(4, -2, 'x', 'yes'), g(5, 1, 1, false)] })!
+    expect(r.map((x) => x.title)).toEqual(['t1', 't2', 't3', 't4', 't5'])
     expect(r.map((x) => x.rank)).toEqual([1, 2, 3, 4, 5])
-    expect(r[4]).toMatchObject({ hot: 0, plays: 0 })
+    expect(r.map((x) => x.fresh)).toEqual([false, false, true, false, false])
+    expect(r[3]).toMatchObject({ hot: 0, plays: 0 })
   })
   it('주소는 와일플레이 공개 경로만', () => {
     expect(thumbUrl(ID)).toBe('https://whileplay-111.pages.dev/api/showcase/' + ID + '/thumb')

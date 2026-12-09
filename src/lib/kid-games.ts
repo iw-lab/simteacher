@@ -3,7 +3,7 @@
 export const WHILEPLAY_ORIGIN = 'https://whileplay-111.pages.dev'
 export const KID_GAMES_MAX = 200
 
-export interface KidGame { id: string; title: string; at: number; plays: number; hot: number; rank: number }
+export interface KidGame { id: string; title: string; at: number; plays: number; hot: number; rank: number; fresh: boolean }
 
 /** 대답을 믿지 않는다 — id 는 UUID 모양만, 제목은 글자 30자(제어 문자 뺌), 200개까지 · 놀이 수는 0 이상 정수.
  *  순서 = 48시간 놀이 수 → 누적 → 최근 올린 순(2026-12-09 «인기 순위처럼 순서대로»), rank 는 1부터 */
@@ -12,9 +12,9 @@ export function safeGames(raw: unknown): KidGame[] | null {
   if (!Array.isArray(list)) return null
   return list
     .filter((g): g is KidGame => !!g && typeof g.id === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(g.id) && typeof g.title === 'string')
-    .map((g) => ({ id: g.id, title: Array.from(g.title.replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, '').trim()).slice(0, 30).join(''), at: Number(g.at) || 0, plays: count(g.plays), hot: count(g.hot), rank: 0 }))
+    .map((g) => ({ id: g.id, title: Array.from(g.title.replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, '').trim()).slice(0, 30).join(''), at: Number(g.at) || 0, plays: count(g.plays), hot: count(g.hot), rank: 0, fresh: (g as { fresh?: unknown }).fresh === true }))
     .filter((g) => g.title.length > 0)
-    .sort((a, b) => b.hot - a.hot || b.plays - a.plays || b.at - a.at)
+    // 순서는 와일플레이 서버가 정한다(48시간 → 누적 → 최근 + 올린 지 3일 안 된 새 게임 3칸마다 — 아트온 전시관과 같은 규칙 · 12-09)
     .slice(0, KID_GAMES_MAX)
     .map((g, i) => Object.assign(g, { rank: i + 1 }))
 }
