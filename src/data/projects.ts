@@ -2384,6 +2384,29 @@ export const learningSites: LearningSite[] = [
     image: '/images/portfolio/english-listening-test.webp',
     url: 'https://english-listening-test.pages.dev/',
   },
+  {
+    slug: 'room-tidy-puzzle',
+    added: '2026-12-09T21:30',
+    name: '방 정리 퍼즐',
+    subject: '논리 퍼즐',
+    category: '미술·놀이',
+    tags: ['퍼즐', '학교 대항'],
+    tagline: '어질러진 방의 물건을 같은 무리끼리 상자에 담아 치우며, 기준을 정해 나누는 «분류하기»를 손으로 익히는 정리 퍼즐',
+    description:
+      '방에 쌓인 물건 중 맨 위에 보이는 것을 눌러, 열려 있는 상자 가운데 같은 무리의 상자로 보내는 퍼즐입니다. 맞는 상자가 없으면 아래 임시 칸 7칸에 잠시 두는데, 칸이 다 차면 실패라서 무엇부터 꺼낼지 미리 생각해야 합니다. 상자가 꽉 차 닫히면 새 상자가 오고, 임시 칸에 있던 같은 무리가 저절로 빨려 들어갑니다. 판마다 나누는 기준이 종류·색깔·모양·쓰임으로 바뀌어, 같은 물건도 다른 기준으로 다시 나눠 보게 됩니다. 다람쥐 토리와 함께 도란도란 아파트 6층까지 이웃의 방을 치우고, 받은 도토리로 나무집을 꾸밉니다.',
+    features: [
+      '이웃 방 정리 6층 60판 이야기 + 그 뒤 계절 방이 끝없이 · 10판마다 큰 방 · 임시 칸을 적게 쓰면 별 3개',
+      '나누는 기준 4가지 — 종류 · 색깔 · 모양 · 쓰임 · 물건 종류 18가지',
+      '놀이 6가지 — 이웃 방 정리 · 60초 정리 · 한 번에 쭉(하트 3개) · 오늘의 방 · 분리배출(종이·플라스틱·캔·유리병·비닐) · 큰 방',
+      '되돌리기 무제한 · 힌트(맞는 물건 반짝 → 다음에 누를 물건을 손가락으로)',
+      '다람쥐 토리와 이웃 이야기 · 나무집 꾸미기 · 오늘 할 일 · 도장판 · 학교 순위',
+      '가입·로그인·이름 입력 없음 · 광고·결제 없음 · 진행은 이 기기 안에만',
+    ],
+    target: '초등 1~6학년',
+    tech: ['JavaScript', 'Phaser', 'Cloudflare Pages · Workers'],
+    image: '/images/portfolio/room-tidy-puzzle.webp',
+    url: 'https://room-tidy-puzzle.pages.dev/',
+  },
 ];
 
 // 🔴 썸네일 주소 = 파일 + 내용 해시(tools/img-versions.mjs). 이미지가 1년 immutable 캐시라
