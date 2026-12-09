@@ -3,6 +3,7 @@ import { PopularStrip } from '@/components/community/PopularStrip'
 import { LiveRooms } from '@/components/community/LiveRooms'
 import { Catalog } from '@/components/home/Catalog'
 import { HomeShelves } from '@/components/home/HomeShelves'
+import { KidGames } from '@/components/home/KidGames'
 import { CTASection } from '@/components/home/CTASection'
 import { SectionTabs } from '@/components/home/SectionTabs'
 import { SchoolTop5 } from '@/components/home/SchoolLeague'
@@ -60,6 +61,9 @@ export default function Home() {
           </div>
           <LiveRooms className="[grid-area:rooms] mb-6 xl:mb-0 xl:self-start xl:sticky xl:top-24" />
           <div className="[grid-area:rest] min-w-0">
+            {/* 학생이 만든 게임(와일플레이) — 인기 순위 바로 밑(2026-12-09 사용자 «너무 안 보인다» · 전엔 게임 목록 맨 아래)
+                넓은 화면 = 인기 순위 밑 왼쪽 첫머리 · 폰 = 실시간 방 다음(방은 첫 화면 안 🔒 check-live-rooms) · 🔒 tools/check-kid-games-top.mjs */}
+            <div className="mb-10 empty:hidden"><KidGames /></div>
             <Catalog />
             <HomeShelves />
           </div>
