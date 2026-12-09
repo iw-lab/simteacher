@@ -2360,6 +2360,29 @@ export const learningSites: LearningSite[] = [
     image: '/images/portfolio/color-sort-puzzle.webp',
     url: 'https://color-sort-puzzle.pages.dev/',
   },
+  {
+    slug: 'english-listening-test',
+    added: '2026-12-09T18:30',
+    name: '초등 영어 듣기평가 문제 생성 공유',
+    subject: '영어',
+    category: '영어',
+    tags: ['영어', '공부·연습', '수업 보조 도구'],
+    tagline: '학년과 성취기준을 고르면 초등 영어 듣기평가 시험지가 나오고, 문제지·정답·대본·이원목적분류표를 한글 파일로 받는 출제 도구',
+    description:
+      '학년(3~6)과 2022 개정 영어과 성취기준, 문항 유형을 고르면 듣기평가 시험지를 만들어 줍니다. 마음에 들지 않는 문항은 같은 유형의 다른 문항으로 바꾸고 순서를 고친 뒤, 문제지·정답과 대본·이원목적분류표를 한글 파일(.hwpx)로 내려받습니다. 음원은 미국 억양 원어민 목소리이고, 시험은 전자칠판 방송 모드나 .mp3 한 파일로 치르거나 학생 응시 링크·QR 로 태블릿에서 풀게 할 수 있습니다.',
+    features: [
+      '문항 320개 · 유형 24가지 — 3·4학년 70개씩, 5·6학년 90개씩 · 낱말은 교육과정 기본 어휘 90% 이상만',
+      '한글 파일 3종 — 문제지 · 정답·대본 · 이원목적분류표(.hwpx), 워드(.docx)·인쇄도 됨',
+      '방송 모드 — 문항을 5초 먼저 보여 준 뒤 들려주고 답 쓰는 시간을 센다 · 음원 .mp3 한 파일로도',
+      '학생 응시 링크·QR — 고르고 나면 바로 채점, 대본·해석·틀린 문항 다시 듣기',
+      '문항 바꾸기·순서·빼기 · 재생 횟수·가/나형 · 나눔터에서 다른 선생님 시험지 가져오기',
+      '가입·이름·로그인 없음 · 학생 답은 학생 기기에만',
+    ],
+    target: '초등 3~6학년 영어 선생님',
+    tech: ['TypeScript', 'React', 'Cloudflare Pages · D1'],
+    image: '/images/portfolio/english-listening-test.webp',
+    url: 'https://english-listening-test.pages.dev/',
+  },
 ];
 
 // 🔴 썸네일 주소 = 파일 + 내용 해시(tools/img-versions.mjs). 이미지가 1년 immutable 캐시라
