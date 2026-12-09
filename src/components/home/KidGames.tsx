@@ -6,6 +6,7 @@ import { recordClick } from '@/lib/community'
 import { learningSites } from '@/data/projects'
 import { WHILEPLAY_ORIGIN, playUrl, safeGames, thumbUrl, type KidGame } from '@/lib/kid-games'
 import { AUTO_ADVANCE_MS } from '@/components/community/PopularStrip'
+import { OwnerWhileplayPulse } from '@/components/home/OwnerWhileplayPulse'
 
 const WHILEPLAY = learningSites.find((s) => s.slug === 'whileplay')
 const RESUME_AFTER_MS = 8000
@@ -58,6 +59,7 @@ export function KidGames() {
 
   return (
     <section aria-labelledby="kid-games-title" data-testid="kid-games">
+      <OwnerWhileplayPulse />
       <div className="flex items-end justify-between gap-3 mb-2">
         <h2 id="kid-games-title" className="inline-flex flex-wrap items-baseline gap-x-1.5 text-lg md:text-xl font-extrabold text-fg">
           <Gamepad2 className="w-5 h-5 text-sky-500 self-center" />

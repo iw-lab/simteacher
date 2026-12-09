@@ -21,3 +21,13 @@ export function safeGames(raw: unknown): KidGame[] | null {
 const count = (v: unknown) => { const n = Math.floor(Number(v)); return Number.isFinite(n) && n > 0 ? n : 0 }
 export const thumbUrl = (id: string) => `${WHILEPLAY_ORIGIN}/api/showcase/${encodeURIComponent(id)}/thumb`
 export const playUrl = (id: string) => `${WHILEPLAY_ORIGIN}/show/${encodeURIComponent(id)}`
+
+// 12-09 와일플레이 운영 알림(주인 로그인 화면에만): 바이브 신청·운영자 확인 기다림·신고된 학생 게임 — 숫자만 온다
+export type OpsPulse = { asks: number; review: number; flagged: number }
+export const OPS_URL = `${WHILEPLAY_ORIGIN}/ops`
+export function safePulse(j: unknown): OpsPulse | null {
+  if (!j || typeof j !== 'object') return null
+  const o = j as Record<string, unknown>
+  const n = (v: unknown) => (typeof v === 'number' && Number.isInteger(v) && v >= 0 && v < 1e6 ? v : 0)
+  return { asks: n(o.asks), review: n(o.review), flagged: n(o.flagged) }
+}

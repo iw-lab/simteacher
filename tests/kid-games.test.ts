@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { playUrl, safeGames, thumbUrl, KID_GAMES_MAX } from '../src/lib/kid-games'
+import { playUrl, safePulse, safeGames, thumbUrl, KID_GAMES_MAX } from '../src/lib/kid-games'
 
 const ID = '3f2b8c1e-0a4d-4e5f-9a6b-7c8d9e0f1a2b'
 describe('학생이 만든 게임(와일플레이 진열)', () => {
@@ -27,5 +27,10 @@ describe('학생이 만든 게임(와일플레이 진열)', () => {
   it('주소는 와일플레이 공개 경로만', () => {
     expect(thumbUrl(ID)).toBe('https://whileplay-111.pages.dev/api/showcase/' + ID + '/thumb')
     expect(playUrl(ID)).toBe('https://whileplay-111.pages.dev/show/' + ID)
+  })
+  it('12-09 운영 알림은 숫자 셋만 · 음수·소수·글자는 0', () => {
+    expect(safePulse({ asks: 2, review: 1, flagged: 0, name: '가쌤' })).toEqual({ asks: 2, review: 1, flagged: 0 })
+    expect(safePulse({ asks: -1, review: 1.5, flagged: 'x' })).toEqual({ asks: 0, review: 0, flagged: 0 })
+    expect(safePulse(null)).toBeNull()
   })
 })
