@@ -86,7 +86,7 @@ export function PopularStrip() {
   }
 
   return (
-    <section aria-labelledby="popular-title" className="mb-10">
+    <section aria-labelledby="popular-title" className="mb-6">
       <div className="flex items-end justify-between gap-3 mb-3">
         <h2 id="popular-title" className="inline-flex items-center gap-1.5 whitespace-nowrap text-lg md:text-xl font-extrabold text-fg">
           <Flame className="w-5 h-5 text-orange-500" />
