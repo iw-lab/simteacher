@@ -49,6 +49,17 @@ try {
     if (m.sw > m.iw) fails.push(`${w}: 가로 스크롤 ${m.sw} > ${m.iw}`)
     if (!m.href.startsWith(`${GAME.origin}/?room=${code}`)) fails.push(`${w}: 들어가기 주소 ${m.href}`)   /* 뒤에 &via=ssam(들어온 길 표시)은 붙어도 된다 */
     if (m.target !== '_blank') fails.push(`${w}: 새 탭이 아니다`)
+    // 🔒 2026-12-10 사용자 «킹수학처럼 온라인방 잘 보이고 잘 정리» — 방이 없어도 온라인 놀이 아이콘이 늘 보이고, 지금 인원 배지·머릿줄 «지금 N명», 그 게임 아이콘을 누르면 열린 방으로 바로
+    const og = await p.evaluate((c, g) => {
+      const tiles = [...document.querySelectorAll('[data-testid=online-game]')].filter((e) => e.offsetParent)
+      const t = document.querySelector(`[data-testid=online-game][data-slug="${g}"]`)
+      return { shown: tiles.length, people: (document.querySelector('[data-testid=online-people]')?.textContent || ''), href: t?.href || '', n: Number(t?.dataset.n || 0), badge: !!t?.querySelector('[data-testid=online-game-n]'), first: tiles[0]?.dataset.slug }
+    }, code, GAME.g)
+    if (og.shown < 8) fails.push(`${w}: 온라인 놀이 아이콘이 ${og.shown}개 — 8개 이상 늘 보여야`)
+    if (!/지금 \d+명/.test(og.people)) fails.push(`${w}: 머릿줄에 «지금 N명» 없음(${og.people})`)
+    if (!(og.n >= 1 && og.badge)) fails.push(`${w}: 시험 방 게임 아이콘에 인원 배지 없음(n ${og.n})`)
+    if (!og.href.includes(`room=${code}`)) fails.push(`${w}: 시험 방 게임 아이콘이 그 방으로 안 감(${og.href})`)
+    console.log(`  ${w}px: 온라인 놀이 아이콘 ${og.shown}개 · ${og.people.trim()} · 첫 칸 ${og.first}`)
     // 🔒 2026-11-03 «학교 순위 있는 게임은 인기 순위에도 최신순처럼 이번 주 1위를» — 최신순 카드에 1위 줄이 있는 게임은 인기 순위 카드에도
     await p.waitForSelector('[data-slug] [data-card-leader]', { timeout: 15000 }).catch(() => null)
     const lead = await p.evaluate(() => { const has = (el) => !!el.querySelector('[data-card-leader]'); const cat = new Map([...document.querySelectorAll('div[data-slug], a[data-slug]')].filter((e) => !e.closest('[data-testid=popular-rail]')).map((e) => [e.dataset.slug, has(e)]));

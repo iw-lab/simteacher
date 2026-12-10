@@ -3,7 +3,7 @@
 import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
 
-import { safeRooms, safeWorlds, ROOMS_POLL_MS, roomStatus } from '../src/lib/live-rooms'
+import { safeRooms, safeWorlds, ROOMS_POLL_MS, roomStatus, onlineGames } from '../src/lib/live-rooms'
 
 const LISTED = (g: string) => (g === 'racket-rush' ? 'https://racket-rush.pages.dev' : undefined)
 const read = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8')
@@ -46,3 +46,23 @@ describe('지금 열린 온라인 방', () => {
     expect(ui).toMatch(/모험 중/)
   })
 })
+
+describe('온라인 게임 아이콘 칸(12-10 «킹수학처럼»)', () => {
+  it('방이 없어도 온라인 게임 전부 · 사람 많은 순 · 누르면 자리 남은 기다리는 방부터', () => {
+    expect(onlineGames(['a', 'b', 'mulpung'], [], []).map((x) => [x.g, x.n, x.joinUrl])).toEqual([['a', 0, undefined], ['b', 0, undefined], ['saekjongi-pang', 0, undefined]])
+    const rooms = [
+      room({ g: 'b', code: 'F1', n: 2, max: 2, url: 'https://b/full' }),
+      room({ g: 'b', code: 'P1', n: 3, max: 6, st: 'play', url: 'https://b/play' }),
+      room({ g: 'b', code: 'W1', n: 1, max: 4, url: 'https://b/wait' }),
+      room({ g: 'mulpung', code: 'M1', n: 1, max: 8, url: 'https://m/wait' }),
+    ]
+    const worlds = [{ g: 'c', title: 'c', n: 4, url: 'https://c/' }]
+    const out = onlineGames(['a', 'b', 'mulpung'], rooms, worlds)
+    expect(out.map((x) => [x.g, x.n, x.open])).toEqual([['b', 6, 3], ['c', 4, 0], ['saekjongi-pang', 1, 1], ['a', 0, 0]])
+    expect(out[0].joinUrl).toBe('https://b/wait')          // 꽉 찬 방·진행 중 방보다 기다리는 방
+    expect(out[1].joinUrl).toBe('https://c/')
+    expect(onlineGames(['b'], [rooms[0], rooms[1]], [])[0].joinUrl).toBe('https://b/play')   // 기다리는 방이 없으면 중간 입장
+    expect(onlineGames(['b'], [rooms[0]], [])[0].joinUrl).toBeUndefined()                  // 꽉 찬 방뿐이면 방 만들기로
+  })
+})
+

@@ -89,3 +89,43 @@ export function roomStatus(r: Pick<LiveRoom, 'st' | 'since'>, now: number): stri
   const m = Math.max(0, Math.floor((now - r.since) / 60_000))
   return m < 1 ? '방금 열림' : `${m}분째 기다림`
 }
+
+/** 온라인 게임 한 칸 — 2026-12-10 사용자 «킹수학처럼 온라인방 잘 보이고 잘 정리».
+ *  방이 하나도 없어도 온라인 게임 전부를 아이콘으로 늘 보여 주고, 지금 하는 사람 수를 배지로 붙인다(킹수학 «온라인 게임 · 지금 N명 접속»). */
+export interface OnlineGame {
+  /** 선행쌤 slug(게시판 별명은 바꿔 끼움) */
+  g: string
+  /** 지금 하는 사람 수(열린 방 인원 + 열린 세계 인원) */
+  n: number
+  /** 열린 방 수 */
+  open: number
+  /** 누르면 바로 들어갈 곳 — 자리 남은 기다리는 방 › 자리 남은 진행 중 방 › 열린 세계. 없으면 undefined(방 만들기로) */
+  joinUrl?: string
+}
+
+/** 게임별로 모은다 — 사람 많은 순, 같으면 방 많은 순, 같으면 원래 순서(목록 순) */
+export function onlineGames(games: readonly string[], rooms: readonly LiveRoom[], worlds: readonly LiveWorld[]): OnlineGame[] {
+  const key = (g: string) => BOARD_ALIAS[g] ?? g
+  const m = new Map<string, OnlineGame & { rank: number; best: number }>()
+  const add = (g: string) => {
+    const k = key(g)
+    let x = m.get(k)
+    if (!x) { x = { g: k, n: 0, open: 0, rank: m.size, best: 9 }; m.set(k, x) }
+    return x
+  }
+  games.forEach(add)
+  for (const r of rooms) {
+    const x = add(r.g)
+    x.n += r.n; x.open += 1
+    const pri = r.n < r.max ? (r.st === 'play' ? 2 : 1) : 9
+    if (pri < x.best) { x.best = pri; x.joinUrl = r.url }
+  }
+  for (const w of worlds) {
+    const x = add(w.g)
+    x.n += w.n
+    if (3 < x.best) { x.best = 3; x.joinUrl = w.url }
+  }
+  return [...m.values()]
+    .sort((a, b) => b.n - a.n || b.open - a.open || a.rank - b.rank)
+    .map(({ g, n, open, joinUrl }) => (joinUrl ? { g, n, open, joinUrl } : { g, n, open }))
+}
