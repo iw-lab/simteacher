@@ -3,7 +3,7 @@
 import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
 
-import { safeRooms, safeWorlds, ROOMS_POLL_MS, roomStatus, onlineGames } from '../src/lib/live-rooms'
+import { safeRooms, safeWorlds, ROOMS_POLL_MS, onlineGames } from '../src/lib/live-rooms'
 
 const LISTED = (g: string) => (g === 'racket-rush' ? 'https://racket-rush.pages.dev' : undefined)
 const read = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8')
@@ -26,15 +26,15 @@ describe('지금 열린 온라인 방', () => {
     expect(ROOMS_POLL_MS).toBeGreaterThanOrEqual(15_000)
     expect(read('src/components/community/LiveRooms.tsx')).toMatch(/if \(document\.hidden\) return/)
   })
-  // 2026-11-03 «중간에 들어올 수 있는 멀티 게임도 시작하고 중간에 들어올 수 있게 방 표시되니?»
-  it('진행 중 방(st:play)은 «게임 중 · 중간 입장», 기다리는 방은 «N분째 기다림»', () => {
-    expect(roomStatus(room({ st: 'play', since: 0 }), 10 * 60_000)).toBe('게임 중 · 중간 입장')
-    expect(roomStatus(room({ st: 'wait', since: 0 }), 3 * 60_000)).toBe('3분째 기다림')
-    expect(roomStatus(room({ since: 0 }), 10_000)).toBe('방금 열림')
-    expect(read('src/components/community/LiveRooms.tsx')).toMatch(/roomStatus\(r, now\)/)
+  // 2026-12-10 «멀티 방도 게임 이름과 현재 숫자와 최대 숫자만 · 2줄 · 몇 분째 기다림 필요 없잖아»
+  it('방 칸 = 두 줄(게임 이름 / 지금/최대 명) — 기다린 시간·게임 중 꼬리표 없음', () => {
+    const src = read('src/components/community/LiveRooms.tsx')
+    expect(src).toMatch(/\{r\.n\}\/\{r\.max\}명<\/span>/)
+    expect(src).not.toMatch(/기다림|분째|roomStatus|중간 입장|모험 중/)
+    expect(read('src/lib/live-rooms.ts')).not.toMatch(/분째 기다림/)
   })
   // 2026-11-09 «별빛 용사단은 서버에 한 명이라도 있으면 선행쌤에 표시되지?» → «비슷한 멀티 게임은 다 이런 식으로»
-  it('열린 세계 게임은 «지금 N명 모험 중» — 등재 게임만, 한 명 이상, 주소는 등재 주소', () => {
+  it('열린 세계 게임은 «N명»(12-10 이름·숫자만) — 등재 게임만, 한 명 이상, 주소는 등재 주소', () => {
     const L = (g: string) => (g === 'starlight-heroes' ? 'https://starlight-heroes.pages.dev/' : undefined)
     const w = (o: object) => ({ g: 'starlight-heroes', title: '별빛 용사단', n: 3, url: 'https://evil.example/', ...o })
     expect(safeWorlds({ worlds: [w({})] }, L)).toEqual([{ g: 'starlight-heroes', title: '별빛 용사단', n: 3, url: 'https://starlight-heroes.pages.dev/' }])
@@ -43,7 +43,7 @@ describe('지금 열린 온라인 방', () => {
     const ui = read('src/components/community/LiveRooms.tsx')
     expect(ui).toMatch(/safeWorlds\(j,/)
     expect(ui).toMatch(/data-testid="live-world"/)
-    expect(ui).toMatch(/모험 중/)
+    expect(ui).toMatch(/\{w\.n\}명<\/span>/)
   })
 })
 

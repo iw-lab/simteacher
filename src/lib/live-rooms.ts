@@ -83,13 +83,6 @@ export function makeRoomUrl(url: string): string {
   return u.toString()
 }
 
-/** 방 칸의 작은 글씨 — 진행 중(중간 입장) 방은 기다린 시간 대신 «게임 중» */
-export function roomStatus(r: Pick<LiveRoom, 'st' | 'since'>, now: number): string {
-  if (r.st === 'play') return '게임 중 · 중간 입장'
-  const m = Math.max(0, Math.floor((now - r.since) / 60_000))
-  return m < 1 ? '방금 열림' : `${m}분째 기다림`
-}
-
 /** 온라인 게임 한 칸 — 2026-12-10 사용자 «킹수학처럼 온라인방 잘 보이고 잘 정리».
  *  방이 하나도 없어도 온라인 게임 전부를 아이콘으로 늘 보여 주고, 지금 하는 사람 수를 배지로 붙인다(킹수학 «온라인 게임 · 지금 N명 접속»). */
 export interface OnlineGame {

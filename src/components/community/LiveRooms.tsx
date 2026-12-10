@@ -6,7 +6,7 @@ import { Radio, Users } from 'lucide-react'
 import { recordClick } from '@/lib/community'
 import { learningSites } from '@/data/projects'
 import { viaSsam } from '@/lib/via-ssam'
-import { BOARD_ALIAS, MAKE_ROOM_GAMES, NO_MAKE_ROOM, makeRoomUrl, onlineGames, ROOM_BOARD, ROOMS_POLL_MS, roomStatus, safeRooms, safeWorlds, type LiveRoom, type LiveWorld } from '@/lib/live-rooms'
+import { BOARD_ALIAS, MAKE_ROOM_GAMES, NO_MAKE_ROOM, makeRoomUrl, onlineGames, ROOM_BOARD, ROOMS_POLL_MS, safeRooms, safeWorlds, type LiveRoom, type LiveWorld } from '@/lib/live-rooms'
 
 const BY_SLUG = new Map(learningSites.map((s) => [s.slug, s]))
 for (const [g, slug] of Object.entries(BOARD_ALIAS)) { const s = BY_SLUG.get(slug); if (s) BY_SLUG.set(g, s) }   // 게시판 이름으로도 찾게
@@ -21,7 +21,6 @@ const MAKEABLE = new Set<string>(MAKE_ROOM_GAMES.map((g) => BOARD_ALIAS[g] ?? g)
 export function LiveRooms({ className = '' }: { className?: string }) {
   const [rooms, setRooms] = useState<LiveRoom[] | null>(null)
   const [worlds, setWorlds] = useState<LiveWorld[]>([])
-  const [now, setNow] = useState(() => Date.now())
   /** 폰·태블릿은 두 줄(8개)만 — 나머지는 «전체 보기»(킹수학 «전체» 단추). 넓은 화면은 늘 전부 */
   const [all, setAll] = useState(false)
 
@@ -36,7 +35,6 @@ export function LiveRooms({ className = '' }: { className?: string }) {
           if (!alive) return
           setRooms(safeRooms(j, (g) => BY_SLUG.get(g)?.url).map((r) => ({ ...r, url: viaSsam(r.url) })))
           setWorlds(safeWorlds(j, (g) => BY_SLUG.get(g)?.url).map((w) => ({ ...w, url: viaSsam(w.url) })))
-          setNow(Date.now())
         })
         .catch(() => alive && setRooms((prev) => prev ?? []))
     }
@@ -100,7 +98,7 @@ export function LiveRooms({ className = '' }: { className?: string }) {
                     <span className="block text-sm font-bold text-fg line-clamp-1">{site ? koName(site.name) : w.title}</span>
                     <span className="flex items-center gap-1 text-xs text-muted-fg tabular-nums">
                       <Users className="w-3.5 h-3.5" />
-                      <span className="leading-snug">지금 <b className="text-emerald-600 dark:text-emerald-400">{w.n}명</b> 모험 중</span>
+                      <span className="leading-snug font-bold text-emerald-600 dark:text-emerald-400">{w.n}명</span>
                     </span>
                   </span>
                   <span className="shrink-0 rounded-lg bg-emerald-500 px-2.5 py-1.5 text-sm font-extrabold text-white group-hover:bg-emerald-600">
@@ -133,7 +131,8 @@ export function LiveRooms({ className = '' }: { className?: string }) {
                     <span className="block text-sm font-bold text-fg line-clamp-1">{site?.name.split(' ').filter((w) => /[가-힣]/.test(w)).join(' ') || r.title}</span>
                     <span className="flex items-center gap-1 text-xs text-muted-fg tabular-nums">
                       <Users className="w-3.5 h-3.5" />
-                      <span className="leading-snug">{r.n}/{r.max}명 · <b className={r.st === 'play' ? 'text-amber-600 dark:text-amber-400' : 'font-normal'}>{roomStatus(r, now)}</b></span>
+                      {/* 두 줄 = 이름 / 지금/최대 명만(2026-12-10 «기다린 시간 필요 없다») */}
+                      <span className="leading-snug font-bold">{r.n}/{r.max}명</span>
                     </span>
                   </span>
                   <span className="shrink-0 rounded-lg bg-emerald-500 px-2.5 py-1.5 text-sm font-extrabold text-white group-hover:bg-emerald-600">
