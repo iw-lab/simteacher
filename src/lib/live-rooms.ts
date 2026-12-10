@@ -74,6 +74,7 @@ export const MAKE_ROOM_GAMES = [
 export const NO_MAKE_ROOM: Record<string, string> = {
   'kongkong-duo': '게임에 ?make=1 처리가 없다(2026-11-17 확인)',
   'kongkong-piano': '게임에 ?make=1 처리가 없다(2026-11-17 확인)',
+  'gwisin-dungeon': '게임에 ?make=1 처리가 없다(2026-12-10 배포본 확인 · 게시판 bedffa4 에 먼저 들어옴)',
 }
 
 /** 게임 주소 → 곧장 방을 만드는 주소(?make=1) */
