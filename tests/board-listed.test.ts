@@ -17,6 +17,9 @@ describe('방 게시판 ↔ 선행쌤 목록', () => {
     // 🔴 선행쌤 «방 만들기»에도 전부 있어야 한다
     expect(rows.map(([g]) => g).filter((g) => !(MAKE_ROOM_GAMES as readonly string[]).includes(g) && !NO_MAKE_ROOM[g])).toEqual([])
   })
+  it('한 게임은 «방 만들기 됨»·«아직 안 됨» 가운데 한 곳에만 있다 — 둘 다면 온라인 게임 칸에 두 번 뜬다(2026-12-11 귀신 던전)', () => {
+    expect(MAKE_ROOM_GAMES.filter((g) => NO_MAKE_ROOM[g])).toEqual([])
+  })
   it('방 만들기 주소에 make=1 이 붙고 원래 쿼리는 유지된다', () => {
     expect(makeRoomUrl('https://a.pages.dev/')).toBe('https://a.pages.dev/?make=1')
     expect(makeRoomUrl('https://a.pages.dev/?x=1')).toBe('https://a.pages.dev/?x=1&make=1')
