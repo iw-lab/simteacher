@@ -18,9 +18,10 @@ export default function PreviewPage() {
         <div className="aurora-blob aurora-cyan w-[420px] h-[420px] -top-24 left-[8%] opacity-60" />
       </div>
       <div className="relative max-w-[1800px] mx-auto px-4 sm:px-6 lg:px-10">
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-          <h1 className="text-base md:text-lg font-bold text-fg">출시 전</h1>
+        {/* 탭은 홈과 같은 왼쪽 자리(2026-12-10 «누르면 옆 탭들이 사라진다» — 오른쪽 끝으로 튀어 사라진 듯 보였다 · tests/tabs-stay-left) */}
+        <div className="mb-6 flex flex-wrap items-center gap-3">
           <SectionTabs active="preview" />
+          <h1 className="text-base md:text-lg font-bold text-fg">출시 전</h1>
         </div>
         <p className="mb-8 max-w-3xl text-sm md:text-[15px] leading-relaxed text-muted-fg">
           다 만들었거나 거의 다 만든 것들이에요. 먼저 써 보고 다듬어서 정식으로 올립니다. 막히거나 이상한 곳이 있으면{' '}

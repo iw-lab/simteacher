@@ -15,9 +15,10 @@ export default function TeacherPage() {
         <div className="aurora-blob aurora-cyan w-[420px] h-[420px] -top-24 left-[8%] opacity-60" />
       </div>
       <div className="relative max-w-[1800px] mx-auto px-4 sm:px-6 lg:px-10">
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-          <h1 className="text-base md:text-lg font-bold text-fg">선생님 도구</h1>
+        {/* 탭은 홈과 같은 왼쪽 자리(2026-12-10 «누르면 옆 탭들이 사라진다» — 오른쪽 끝으로 튀어 사라진 듯 보였다 · tests/tabs-stay-left) */}
+        <div className="mb-6 flex flex-wrap items-center gap-3">
           <SectionTabs active="teacher" />
+          <h1 className="text-base md:text-lg font-bold text-fg">선생님 도구</h1>
         </div>
         <TeacherBoard />
       </div>
