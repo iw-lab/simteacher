@@ -2547,6 +2547,30 @@ export const learningSites: LearningSite[] = [
     image: '/images/portfolio/unscrew-puzzle.webp',
     url: 'https://unscrew-puzzle.pages.dev/',
   },
+  {
+    slug: 'my-english-word',
+    added: '2026-12-13T20:30',
+    name: '내 영단어 외우는 앱',
+    subject: '영어',
+    category: '영어',
+    tags: ['영어', '공부·연습', '수업 보조 도구'],
+    tagline: '들어 있는 단어 없이, 내가 넣은 영단어만 — 뜻을 가린 채 떠올려 보고 확인하며 외우기',
+    description:
+      '처음에는 아무 단어도 없습니다. 외울 영단어와 뜻을 적고 Enter 를 누르거나, 단어장·시험 범위를 여러 줄 그대로 붙여넣으면(탭·대시·콜론·쉼표를 알아서 나눔) 그 단어만 나옵니다. 공부할 때는 영단어만 보이고 뜻은 가려져 있어, 먼저 떠올려 본 뒤 «뜻 보기»로 확인하고 «몰라요» 또는 «알아요»를 누릅니다. 모른 단어는 몇 장 뒤에 다시 나오고, 다음 복습 날은 기억 모형(FSRS)이 잊을 때쯤으로 잡습니다. 가입·로그인 없이 단어는 이 기기에만 있고, 백업 파일로 다른 기기와 옮기거나 합칠 수 있습니다.',
+    features: [
+      '내장 단어 0개 — 한 줄씩 넣기 · 여러 줄 붙여넣기(같은 단어는 뜻 더하기·따로 넣기 중 고름)',
+      '영단어만 보고 떠올리기 → 뜻 보기 → 몰라요·알아요(스페이스·1·2 키)',
+      '몰라요는 몇 장 뒤 다시 보기 · 다음 복습 날은 FSRS 로 잊을 때쯤',
+      '하루 새 단어·복습 수 정하기 · 단어장 여러 개 · 찾기·거르기(새 단어·익히는 중·자주 틀림)',
+      '기기 영어 음성으로 소리 듣기 · 어두운 화면',
+      '백업 파일 내보내기·가져오기(두 기기 합치기) · CSV 내보내기',
+      '가입·로그인·광고 없음 · 단어는 이 기기에만 · 인터넷이 끊겨도 됨',
+    ],
+    target: '초등 5학년 ~ 성인',
+    tech: ['TypeScript', 'React', 'FSRS', 'IndexedDB', 'Cloudflare Pages'],
+    image: '/images/portfolio/my-english-word.webp',
+    url: 'https://my-english-word-flashcards.pages.dev/',
+  },
 ];
 
 // 🔴 썸네일 주소 = 파일 + 내용 해시(tools/img-versions.mjs). 이미지가 1년 immutable 캐시라
