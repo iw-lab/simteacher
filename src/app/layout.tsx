@@ -60,9 +60,12 @@ export default function RootLayout({
               OLD_HOST_REDIRECT,
           }}
         />
+        {/* 글꼴 = 쪼갠 묶음(dynamic subset) — 통짜 4굵기는 첫 진입에 3.1MB(전체 4.85MB 의 65%)를 맨 먼저 받아 느린 와이파이에서 화면이 늦게 떴다
+            (2026-12-14 사용자 «들어갈 때 렉 걸리고 제대로 안 뜰 때가 있네 · 새로고침하면 괜찮고» — 새로고침은 캐시라 0.04MB). 쓰는 글자 조각만 받는다 · 🔒 tests/reachability.test.ts */}
+        <link rel="preconnect" href="https://cdn.jsdelivr.net" crossOrigin="anonymous" />
         <link
           rel="stylesheet"
-          href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css"
+          href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
         />
       </head>
       <body className="antialiased min-h-screen flex flex-col">

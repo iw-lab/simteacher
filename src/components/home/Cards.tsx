@@ -5,8 +5,8 @@ import { MathText } from '@/components/ui/MathText'
 import Image from 'next/image'
 import { motion } from 'framer-motion'
 import { Ban, Download, ExternalLink, Eye, Lock } from 'lucide-react'
-import { useEffect, useState } from 'react'
-import { probe, type Reach } from '@/lib/reachability'
+import { useEffect, useRef, useState } from 'react'
+import { probeWhenSeen, type Reach } from '@/lib/reachability'
 import { Badge } from '@/components/ui/Badge'
 import { CardLeader } from '@/components/home/SchoolLeague'
 import { recordClick } from '@/lib/community'
@@ -31,7 +31,8 @@ export function SiteCard({ site, i, views }: { site: LearningSite; i: number; vi
   const linked = Boolean(site.url)
   // 이 와이파이가 막은 사이트면 카드에 알린다(학교 망 필터 · src/lib/reachability.ts)
   const [reach, setReach] = useState<Reach>('unknown')
-  useEffect(() => { if (site.url) probe(site.url).then(setReach) }, [site.url])
+  const seen = useRef<HTMLDivElement>(null)
+  useEffect(() => { if (site.url && seen.current) return probeWhenSeen(seen.current, site.url, setReach) }, [site.url])
   const Card = linked ? motion.a : motion.div
   const linkProps = linked
     ? {
@@ -52,7 +53,7 @@ export function SiteCard({ site, i, views }: { site: LearningSite; i: number; vi
         linked ? 'hover:border-primary-500/60 hover:-translate-y-1' : ''
       }`}
     >
-      <div className="relative aspect-[8/5] bg-muted overflow-hidden border-b border-line">
+      <div ref={seen} className="relative aspect-[8/5] bg-muted overflow-hidden border-b border-line">
         <Image
           src={site.thumb ?? site.image}
           alt={`${site.name} 화면`}

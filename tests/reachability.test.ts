@@ -30,3 +30,28 @@ describe('probe', () => {
     expect(f).toHaveBeenCalledTimes(1)
   })
 })
+
+// 2026-12-14 사용자 «선행쌤 들어갈때.. 렉걸리가 제대로 안뜰때가 있네?? 새로고침하면 괜찮고»
+//   실측(느린 와이파이 흉내): 첫 진입 4.85MB·10초 = 통짜 글꼴 4개 3.1MB + 뜨자마자 96곳 두드리기 · 새로고침 0.04MB·0.3초
+describe('첫 진입이 무겁지 않다', () => {
+  it('줄 세워 잰다 — 한 번에 4곳까지만', async () => {
+    const { probeQueued, PROBE_LANES } = await import('../src/lib/reachability')
+    let on = 0, peak = 0
+    const fetchImpl = (async () => { on++; peak = Math.max(peak, on); await new Promise((r) => setTimeout(r, 5)); on--; return new Response(null) }) as typeof fetch
+    const rs = await Promise.all(Array.from({ length: 14 }, (_, i) => probeQueued(`https://q${i}.pages.dev/`, { fetchImpl })))
+    expect(rs.every((r) => r === 'ok')).toBe(true)
+    expect(PROBE_LANES).toBe(4); expect(peak).toBeLessThanOrEqual(4); expect(peak).toBeGreaterThan(1)
+  })
+  it('카드는 뜨자마자 재지 않는다 — 화면에 들어올 때(probeWhenSeen)', async () => {
+    const fs = await import('node:fs')
+    const src = fs.readFileSync('src/components/home/Cards.tsx', 'utf8')
+    expect(src).toMatch(/probeWhenSeen\(/); expect(src).not.toMatch(/[^a-zA-Z]probe\(/)
+  })
+  it('글꼴은 쪼갠 묶음 — 통짜(pretendard.min.css · 굵기마다 0.8MB)를 다시 걸지 않는다', async () => {
+    const fs = await import('node:fs')
+    const src = fs.readFileSync('src/app/layout.tsx', 'utf8')
+    const hrefs = [...src.matchAll(/href="([^"]*pretendard[^"]*\.css)"/gi)].map((m) => m[1])
+    expect(hrefs.length).toBe(1); expect(hrefs[0]).toMatch(/dynamic-subset/)
+    expect(fs.readFileSync('src/app/globals.css', 'utf8')).toMatch(/font-family: 'Pretendard Variable'/)
+  })
+})

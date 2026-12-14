@@ -30,4 +30,37 @@ export function probe(url: string, { fetchImpl = fetch, timeoutMs = 6000, now = 
   return p
 }
 
-export function _resetReachCache() { cache.clear() }
+// 첫 화면이 다 뜬 뒤에 · 눈에 들어온 카드만 · 한 번에 4곳씩 잰다.
+//   예전엔 카드 220장이 뜨자마자(0.4초) 96곳을 한꺼번에 두드려 그림·글꼴과 연결을 다퉜다(2026-12-14 «들어갈 때 렉 걸리고 제대로 안 뜰 때가 있네»).
+//   한꺼번에 재면 빠른 실패도 20ms 를 넘겨 판정까지 흐려졌다(위 once 머리말) — 줄을 세우면 둘 다 낫는다.
+export const PROBE_LANES = 4
+let active = 0
+const waiting: (() => void)[] = []
+let ready: Promise<void> | null = null
+function pageReady(): Promise<void> {
+  return (ready ??= new Promise<void>((res) => {
+    if (typeof window === 'undefined' || typeof document === 'undefined') { res(); return }
+    const idle = () => {
+      const ric = (window as unknown as { requestIdleCallback?: (f: () => void, o: { timeout: number }) => void }).requestIdleCallback
+      if (ric) ric(() => res(), { timeout: 3000 }); else setTimeout(res, 1500)
+    }
+    if (document.readyState === 'complete') idle(); else window.addEventListener('load', idle, { once: true })
+  }))
+}
+export function probeQueued(url: string, opt?: Parameters<typeof probe>[1]): Promise<Reach> {
+  return pageReady().then(() => new Promise<Reach>((res) => {
+    const run = () => { active++; probe(url, opt).then((r) => { active--; waiting.shift()?.(); res(r) }) }
+    if (active < PROBE_LANES) run(); else waiting.push(run)
+  }))
+}
+/** 카드가 화면 가까이 왔을 때만 잰다. 돌려주는 함수 = 그만 보기 */
+export function probeWhenSeen(el: Element, url: string, cb: (r: Reach) => void): () => void {
+  let live = true
+  const go = () => { void probeQueued(url).then((r) => { if (live) cb(r) }) }
+  if (typeof IntersectionObserver === 'undefined') { go(); return () => { live = false } }
+  const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); go() } }, { rootMargin: '300px' })
+  io.observe(el)
+  return () => { live = false; io.disconnect() }
+}
+
+export function _resetReachCache() { cache.clear(); active = 0; waiting.length = 0; ready = null }
