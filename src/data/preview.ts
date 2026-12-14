@@ -87,6 +87,8 @@ const ROWS: Row[] = [
   { slug: 'hidden-picture-find', name: '내가 내는 숨은그림찾기', kind: 'play', subject: '과학', target: '초등 전 학년', url: 'https://hidden-picture-find.pages.dev/',
     tagline: '숲·사막·갯벌·극지·교실 그림 속에 숨은 동물과 물건을 찾고, 왜 안 보였는지 맞혀요 — 친구에게 내가 숨긴 문제 내기', added: '2026-11-26T23:00' },
 
+  { slug: 'color-bus-passenger', name: '승객 색 맞춰 태우기', kind: 'play', subject: '놀이', target: '초등 전 학년', url: 'https://color-bus-passenger.pages.dev/',
+    tagline: '줄 선 친구와 같은 색 버스를 꺼내 태워요 — 주차 칸이 꽉 차기 전에 순서를 생각하는 퍼즐 · 등굣길 판·60초 정류장·한 번에 쭉·오늘의 버스', added: '2026-12-14T21:00' },
   // ── 선생님 책상
   { slug: 'semtle-exam', name: '셈틀 시험지', kind: 'teacher', subject: '수학', target: '초등 선생님', url: 'https://semtle-exam.pages.dev/',
     tagline: '초등 1~6학년 수학 단원을 고르면 매번 다른 시험지를 만들어 주는 출제 도구' },
