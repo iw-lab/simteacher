@@ -2571,6 +2571,29 @@ export const learningSites: LearningSite[] = [
     image: '/images/portfolio/my-english-word.webp',
     url: 'https://my-english-word-flashcards.pages.dev/',
   },
+  {
+    slug: 'draw-guess-class',
+    added: '2026-12-14T19:10',
+    name: '우리 반 그림 맞히기',
+    subject: '국어·미술',
+    category: '미술·놀이',
+    tags: ['낱말', '학교 대항', '수업 보조 도구'],
+    tagline: '한 명이 그리고 반 친구들이 맞힌다 — 칠판 하나와 QR 하나로 30초에 여는 그림 맞히기',
+    description:
+      '화가가 고른 낱말을 그리면 나머지가 글자판으로 맞힙니다. 그림은 맞히는 동안 계속 자라고, 일찍 맞힐수록 점수가 큽니다. 맞히는 쪽에는 글자 수 빈칸과 초성 힌트가 단계별로 열립니다. 선생님 방에서는 한 명이 칠판에 크게 그리거나, 모둠마다 화가 한 명씩 서로 다른 낱말을 동시에 그려 반 전체가 한 번씩 그립니다. 학생 기기가 없으면 칠판 하나로 말로 맞히고 선생님이 모둠 단추로 채점합니다. 틀린 답을 모두에게 공개하거나 다수결로 내보내는 장치는 없고, 낙서는 선생님 단추 하나로 지웁니다.',
+    features: [
+      '선생님 방 — 한 판 크게(최대 40명) · 모둠 동시 그리기(모둠마다 다른 낱말) · 칠판 하나로(학생 기기 없이)',
+      '친구 방(2~12명) · 방 번호와 QR로 바로 들어오기',
+      '혼자 하기 — 이야기 · 스피드 · 하트 셋 · 조각 그림 · 오늘의 그림',
+      '글자 수 빈칸 → 초성 → 글자 힌트 · 글자판·자판으로 맞히기',
+      '몽당이 성장 · 우리 반 그림첩 · 오늘 할 일 · 학교 순위',
+      '가입·로그인 없음 · 광고·결제 없음 · 자유 채팅 없음',
+    ],
+    target: '초등 1~6학년',
+    tech: ['JavaScript', 'Vite', 'Canvas 2D', 'Cloudflare Pages · Workers · Durable Objects'],
+    image: '/images/portfolio/draw-guess-class.webp',
+    url: 'https://draw-guess-class.pages.dev/',
+  },
 ];
 
 // 🔴 썸네일 주소 = 파일 + 내용 해시(tools/img-versions.mjs). 이미지가 1년 immutable 캐시라
