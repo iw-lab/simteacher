@@ -2595,6 +2595,29 @@ export const learningSites: LearningSite[] = [
     image: '/images/portfolio/draw-guess-class.webp',
     url: 'https://draw-guess-class.pages.dev/',
   },
+  {
+    slug: 'song-title-singer-quiz',
+    added: '2026-12-14T21:30',
+    name: '노래 듣고 제목 가수 맞추기',
+    subject: '음악',
+    category: '미술·놀이',
+    tags: ['음악', '보드·놀이', '수업 보조 도구'],
+    tagline: '선생님이 노래를 틀면 칠판에 초성, 다음엔 한 글자씩 — 팀이 먼저 맞히고 상대 팀 왕 카드를 찾아요',
+    description:
+      '선생님이 노래를 들려주면 학생들이 제목과 가수를 맞힙니다. 처음엔 그냥 맞히고, 못 맞히면 칠판에 초성이 뜨고, 선생님이 «다음 힌트»를 누를 때마다 한 글자씩 열립니다. 교사 화면과 칠판 창(확장 화면) 두 창으로 진행하며, 영상은 교사 화면에만 있고 칠판에는 힌트판만 보입니다. 기본 놀이는 상대 팀의 숨은 왕 카드를 찾는 «왕 찾기»이고, 팀 대항·세대 대결·모두 함께 모드도 있습니다.',
+    features: [
+      '놀이 4가지 — 왕 찾기(기본) · 팀 대항 · 세대 대결(요즘 노래 ↔ 부모님 때 노래) · 모두 함께',
+      '추천 유튜브 209곡(공식 영상) — 요즘 인기곡 63 · 아이돌 명곡 62 · 부모님 때 노래 52 · 만화·영화 노래 32',
+      '인터넷 없이도 되는 내장 곡 31곡(클래식·세계 동요·민요) · 내 노래 파일·유튜브 주소 넣기',
+      '힌트 사다리 — 그냥 듣기 → 초성 → 한 글자씩 · 더 듣기',
+      '명부 파일(엑셀·한글·CSV) 불러와 두 팀으로 섞기 · 학생 이름은 이 기기에만',
+      '가입·로그인 없음 · 광고·결제 없음',
+    ],
+    target: '초등 1~6학년',
+    tech: ['TypeScript', 'Vite', 'YouTube IFrame API', 'Cloudflare Pages'],
+    image: '/images/portfolio/song-title-singer-quiz.webp',
+    url: 'https://song-title-singer-quiz.pages.dev/',
+  },
 ];
 
 // 🔴 썸네일 주소 = 파일 + 내용 해시(tools/img-versions.mjs). 이미지가 1년 immutable 캐시라

@@ -9,8 +9,8 @@ describe('출시 전 칸 — 최근 것이 맨 위', () => {
       expect(a).toEqual([...a].sort((x, y) => y.localeCompare(x)))
     }
   })
-  it('가장 늦게 올린 노래 듣고 제목 가수 맞추기가 놀며 배우기 첫 칸', () => {
-    expect(previewSites.filter((s) => s.kind === 'play')[0].slug).toBe('song-title-singer-quiz')
+  it('노래 듣고 제목 가수 맞추기는 게임 칸으로 옮겼다 — 출시 전에 다시 넣지 않는다(2026-12-14 사용자 «출시전 말고 게임탭에»)', () => {
+    expect(previewSites.some((s) => s.slug === 'song-title-singer-quiz')).toBe(false)
   })
   it('가장 늦게 올린 영어 말하기 스텝이 배우고 만들기 첫 칸', () => {
     expect(previewSites.filter((s) => s.kind === 'learn')[0].slug).toBe('englishstep')

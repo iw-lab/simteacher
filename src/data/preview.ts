@@ -42,8 +42,6 @@ const ROWS: Row[] = [
     tagline: '숫자·무늬·색·낱말·계산·공간 — 여섯 가지 두뇌 놀이와 오늘의 미션' },
 
   // ── 놀며 배우기
-  { slug: 'song-title-singer-quiz', name: '노래 듣고 제목 가수 맞추기', kind: 'play', subject: '음악', target: '초등 1~6학년', url: 'https://song-title-singer-quiz.pages.dev/',
-    tagline: '선생님이 노래를 틀면 칠판에 초성, 다음엔 한 글자씩 — 팀이 먼저 맞히고 상대 팀 왕 카드를 찾아요', added: '2026-12-14T18:20' },
   { slug: 'dotori-incremental', name: '도토리 키우기 인크리멘탈 게임', kind: 'play', subject: '수학', target: '초등 3~6학년', url: 'https://dotori-incremental.pages.dev/',
     tagline: '톡톡 도토리를 모으고 숲 친구를 불러 빈 언덕을 숲으로 — 셈 문제로 숲 기운을 채우고 만·억·조 큰 수를 읽어요', added: '2026-12-05T02:00' },
   { slug: 'civriver', name: '문명의 강', kind: 'play', subject: '사회', target: '초5~중3', url: 'https://civriver.pages.dev/',
