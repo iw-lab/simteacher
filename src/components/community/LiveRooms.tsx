@@ -74,35 +74,34 @@ export function LiveRooms({ className = '' }: { className?: string }) {
           지금 열린 방이 없어요. 아래 그림을 누르면 바로 방이 만들어져요.
         </p>
       ) : (
-        <ul className="mt-2 flex gap-2 overflow-x-auto no-scrollbar xl:flex-col xl:overflow-visible xl:max-h-[13.5rem] xl:overflow-y-auto">
+        /* 한 줄에 두 개씩(2026-12-14 사용자 «한줄에 두개씩 나타내~ 지금은 한줄이잖아») — 옆으로 미는 한 줄·세로 한 개씩을 2칸 격자로. 넘치면 칸 안에서 아래로 민다 · 🔒 tests/live-rooms.test.ts */
+        <ul data-testid="live-room-list" className="mt-2 grid grid-cols-2 gap-2 max-h-[13.5rem] overflow-y-auto">
           {worlds.map((w) => {
             const site = BY_SLUG.get(w.g)
             return (
-              <li key={`world:${w.g}`} className="shrink-0 basis-[88%] sm:basis-[48%] md:basis-[30%] xl:basis-auto">
+              <li key={`world:${w.g}`} className="min-w-0">
                 <a
                   href={w.url}
                   target="_blank"
                   rel="noopener noreferrer"
                   data-testid="live-world"
                   onClick={() => recordClick(w.g, site?.name ?? w.title)}
-                  className="group flex items-center gap-2.5 rounded-xl border border-line bg-card/70 p-2 min-h-[56px] hover:border-emerald-500/60 transition-colors"
+                  className="group flex items-center gap-2 rounded-xl border border-line bg-card/70 p-2 min-h-[56px] hover:border-emerald-500/60 transition-colors"
                 >
-                  <span className="relative w-12 h-12 shrink-0 rounded-lg overflow-hidden bg-muted">
+                  <span className="relative w-10 h-10 shrink-0 rounded-lg overflow-hidden bg-muted">
                     {site?.image ? (
                       <Image src={site.thumb ?? site.image} alt="" fill sizes="48px" className="object-cover object-top" />
                     ) : (
-                      <Radio className="w-6 h-6 m-3 text-muted-fg" />
+                      <Radio className="w-6 h-6 m-2 text-muted-fg" />
                     )}
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block text-sm font-bold text-fg line-clamp-1">{site ? koName(site.name) : w.title}</span>
+                    <span className="block text-[13px] font-bold text-fg line-clamp-1">{site ? koName(site.name) : w.title}</span>
                     <span className="flex items-center gap-1 text-xs text-muted-fg tabular-nums">
                       <Users className="w-3.5 h-3.5" />
                       <span className="leading-snug font-bold text-emerald-600 dark:text-emerald-400">{w.n}명</span>
+                      <span className="ml-auto shrink-0 rounded-md bg-emerald-500 px-1.5 py-0.5 text-[11px] font-extrabold text-white group-hover:bg-emerald-600">들어가기</span>
                     </span>
-                  </span>
-                  <span className="shrink-0 rounded-lg bg-emerald-500 px-2.5 py-1.5 text-sm font-extrabold text-white group-hover:bg-emerald-600">
-                    들어가기
                   </span>
                 </a>
               </li>
@@ -111,32 +110,30 @@ export function LiveRooms({ className = '' }: { className?: string }) {
           {(rooms ?? []).map((r) => {
             const site = BY_SLUG.get(r.g)
             return (
-              <li key={`${r.g}:${r.code}`} className="shrink-0 basis-[88%] sm:basis-[48%] md:basis-[30%] xl:basis-auto">
+              <li key={`${r.g}:${r.code}`} className="min-w-0">
                 <a
                   href={r.url}
                   target="_blank"
                   rel="noopener noreferrer"
                   data-testid="live-room"
                   onClick={() => recordClick(r.g, site?.name ?? r.title)}
-                  className="group flex items-center gap-2.5 rounded-xl border border-line bg-card/70 p-2 min-h-[56px] hover:border-emerald-500/60 transition-colors"
+                  className="group flex items-center gap-2 rounded-xl border border-line bg-card/70 p-2 min-h-[56px] hover:border-emerald-500/60 transition-colors"
                 >
-                  <span className="relative w-12 h-12 shrink-0 rounded-lg overflow-hidden bg-muted">
+                  <span className="relative w-10 h-10 shrink-0 rounded-lg overflow-hidden bg-muted">
                     {site?.image ? (
                       <Image src={site.thumb ?? site.image} alt="" fill sizes="48px" className="object-cover object-top" />
                     ) : (
-                      <Radio className="w-6 h-6 m-3 text-muted-fg" />
+                      <Radio className="w-6 h-6 m-2 text-muted-fg" />
                     )}
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block text-sm font-bold text-fg line-clamp-1">{site?.name.split(' ').filter((w) => /[가-힣]/.test(w)).join(' ') || r.title}</span>
+                    <span className="block text-[13px] font-bold text-fg line-clamp-1">{site?.name.split(' ').filter((w) => /[가-힣]/.test(w)).join(' ') || r.title}</span>
                     <span className="flex items-center gap-1 text-xs text-muted-fg tabular-nums">
                       <Users className="w-3.5 h-3.5" />
                       {/* 두 줄 = 이름 / 지금/최대 명만(2026-12-10 «기다린 시간 필요 없다») */}
                       <span className="leading-snug font-bold">{r.n}/{r.max}명</span>
+                      <span className="ml-auto shrink-0 rounded-md bg-emerald-500 px-1.5 py-0.5 text-[11px] font-extrabold text-white group-hover:bg-emerald-600">들어가기</span>
                     </span>
-                  </span>
-                  <span className="shrink-0 rounded-lg bg-emerald-500 px-2.5 py-1.5 text-sm font-extrabold text-white group-hover:bg-emerald-600">
-                    들어가기
                   </span>
                 </a>
               </li>

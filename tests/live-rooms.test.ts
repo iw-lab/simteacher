@@ -33,6 +33,12 @@ describe('지금 열린 온라인 방', () => {
     expect(src).not.toMatch(/기다림|분째|roomStatus|중간 입장|모험 중/)
     expect(read('src/lib/live-rooms.ts')).not.toMatch(/분째 기다림/)
   })
+  // 2026-12-14 사용자 «선행쌤 온라인 열린방.. 한줄에 두개식 나타내~ 지금은 한줄이잖아???»
+  it('열린 방 목록 = 한 줄에 두 개씩(2칸 격자) — 옆으로 미는 한 줄·한 개씩 세로 줄이 아니다', () => {
+    const ul = read('src/components/community/LiveRooms.tsx').match(/<ul data-testid="live-room-list" className="([^"]*)"/)?.[1] ?? ''
+    expect(ul).toMatch(/\bgrid\b/); expect(ul).toMatch(/(^| )grid-cols-2( |$)/)
+    expect(ul).not.toMatch(/grid-cols-1|flex-col|overflow-x-auto/)
+  })
   // 2026-11-09 «별빛 용사단은 서버에 한 명이라도 있으면 선행쌤에 표시되지?» → «비슷한 멀티 게임은 다 이런 식으로»
   it('열린 세계 게임은 «N명»(12-10 이름·숫자만) — 등재 게임만, 한 명 이상, 주소는 등재 주소', () => {
     const L = (g: string) => (g === 'starlight-heroes' ? 'https://starlight-heroes.pages.dev/' : undefined)
