@@ -2619,6 +2619,30 @@ export const learningSites: LearningSite[] = [
     image: '/images/portfolio/song-title-singer-quiz.webp',
     url: 'https://song-title-singer-quiz.pages.dev/',
   },
+  {
+    slug: 'english-word-hunt-rpg',
+    added: '2026-12-15T08:00',
+    name: '영단어 사냥 RPG',
+    subject: '영어',
+    category: '영어',
+    tags: ['영어', '단어', '학교 대항'],
+    tagline: '몬스터를 잡으면 낱말 문제 — 뜻을 맞혀야 현상금을 받아요',
+    description:
+      '쿼터뷰 들판을 8방향으로 걸으며 몬스터를 사냥하는 영단어 RPG입니다. 몬스터를 쓰러뜨릴 때마다 두 개 중 하나를 고르는 낱말 문제(영→한·한→영)가 나오고, 맞혀야 현상금과 전리품을 받습니다. 틀린 낱말은 간격을 두고 다시 나옵니다. 직업 5가지 중 하나로 시작해 캐릭터를 3개까지 키울 수 있고, 가입 없이 열쇠 하나로 집과 학교에서 같은 캐릭터를 이어서 할 수 있습니다.',
+    features: [
+      '초등 영단어 1,100개 · 영→한 / 한→영 두 방향 · 틀린 낱말 다시 묻기',
+      '직업 5가지 — 검 기사 · 활 사냥꾼 · 룬 마법사 · 등불 지기 · 그림자 칼잡이',
+      '모드 5종 — 이야기 사냥(10개 지역) · 현상금 러시 · 끝없는 탑 · 오늘의 현상금 · 보스 토벌',
+      '장비 강화·가방·보스 봉인 — 조마조마하지만 영영 잃는 것은 없음',
+      '집·학교 이어하기 — 이름·연락처 없이 열쇠 하나로 다른 기기에서 같은 캐릭터',
+      '같은 마을에서 친구와 함께 사냥(멀티) · 결과는 우리 학교 점수로',
+      '가입·로그인 없음 · 광고·결제 없음',
+    ],
+    target: '초등 3학년~중학생',
+    tech: ['Phaser 3', 'Cloudflare Pages', 'Durable Objects'],
+    image: '/images/portfolio/english-word-hunt-rpg.webp',
+    url: 'https://english-word-hunt-rpg.pages.dev/',
+  },
 ];
 
 // 🔴 썸네일 주소 = 파일 + 내용 해시(tools/img-versions.mjs). 이미지가 1년 immutable 캐시라
