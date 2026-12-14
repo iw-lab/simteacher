@@ -23,6 +23,7 @@ import {
 } from 'firebase/firestore'
 import { getDb, ensureUid, isOwnerSignedIn } from './firebase'
 import { sumWindow, window48 } from './ranking'
+import { pushRecent } from './recent'
 
 // ── 방명록 ──────────────────────────────────────────────────────────────────
 
@@ -254,6 +255,8 @@ export async function fetchVisitCounts(): Promise<VisitCounts> {
 
 /** 카드 클릭 1회 기록. 실패해도 사용자 흐름을 막지 않는다(링크는 그대로 열린다). */
 export function recordClick(slug: string, rawName: string): void {
+  // 이 컴퓨터의 «최근 실행» 줄 — 모든 카드가 여기를 지나므로 한 곳에서 남긴다(서버로는 안 감)
+  pushRecent(slug)
   // 규칙이 name 60자를 넘기면 거절한다 — 여기서 미리 자른다.
   const name = rawName.slice(0, 60)
   const day = todayKey()

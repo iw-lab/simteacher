@@ -4,6 +4,7 @@ import { LiveRooms } from '@/components/community/LiveRooms'
 import { Catalog } from '@/components/home/Catalog'
 import { HomeShelves } from '@/components/home/HomeShelves'
 import { KidGames } from '@/components/home/KidGames'
+import { RecentStrip } from '@/components/home/RecentStrip'
 import { CTASection } from '@/components/home/CTASection'
 import { SectionTabs } from '@/components/home/SectionTabs'
 import { SchoolTop5 } from '@/components/home/SchoolLeague'
@@ -57,6 +58,8 @@ export default function Home() {
             좁은 화면 = 인기 순위 → 실시간 방 → 게임 목록 · 학교 대항전은 제목 줄 «학교 종합 1~5위» 한 줄뿐 · 🔒 tools/check-live-rooms.mjs */}
         <div className="grid grid-cols-1 [grid-template-areas:'rank'_'rooms'_'rest'] xl:grid-cols-[minmax(0,1fr)_340px] xl:[grid-template-areas:'rank_rank'_'rest_rooms'] xl:gap-x-6">
           <div className="[grid-area:rank] min-w-0">
+            {/* 이 컴퓨터의 최근 실행(2026-12-14 «킹수학 최근 실행 우리도») — 기록 없으면 숨음 · tests/recent.test.ts */}
+            <RecentStrip className="mb-3" />
             <PopularStrip />
           </div>
           <LiveRooms className="[grid-area:rooms] mb-6 xl:mb-0 xl:self-start xl:sticky xl:top-24" />
