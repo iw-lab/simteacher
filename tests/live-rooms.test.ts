@@ -3,7 +3,8 @@
 import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
 
-import { safeRooms, safeWorlds, ROOMS_POLL_MS, onlineGames } from '../src/lib/live-rooms'
+import { safeRooms, safeWorlds, ROOMS_POLL_MS, onlineGames, WORLD_GAMES } from '../src/lib/live-rooms'
+import { learningSites } from '../src/data/projects'
 
 const LISTED = (g: string) => (g === 'racket-rush' ? 'https://racket-rush.pages.dev' : undefined)
 const read = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8')
@@ -70,5 +71,14 @@ describe('온라인 게임 아이콘 칸(12-10 «킹수학처럼»)', () => {
     expect(onlineGames(['b'], [rooms[0], rooms[1]], [])[0].joinUrl).toBe('https://b/play')   // 기다리는 방이 없으면 중간 입장
     expect(onlineGames(['b'], [rooms[0]], [])[0].joinUrl).toBeUndefined()                  // 꽉 찬 방뿐이면 방 만들기로
   })
-})
 
+  it('열린 세계 게임도 아이콘 줄에 늘 보인다(12-15 «영단어 사냥 RPG 도 온라인방에») — 방 만들기 아님, 누르면 게임 첫 화면', () => {
+    expect(WORLD_GAMES).toContain('english-word-hunt-rpg')
+    for (const g of WORLD_GAMES) expect(learningSites.find((p) => p.slug === g)?.url, g).toMatch(/^https:\/\//)
+    const ui = read('src/components/community/LiveRooms.tsx')
+    expect(ui).toMatch(/ONLINE_GAMES = \[[^\]]*\.\.\.WORLD_GAMES/)
+    expect(ui).toMatch(/MAKEABLE = new Set<string>\(MAKE_ROOM_GAMES/)   // 세계 게임은 ?make=1 로 안 간다
+    const out = onlineGames(['english-word-hunt-rpg'], [], [{ g: 'english-word-hunt-rpg', title: 'r', n: 3, url: 'https://english-word-hunt-rpg.pages.dev/' }])
+    expect(out.map((x) => [x.g, x.n, x.joinUrl])).toEqual([['english-word-hunt-rpg', 3, 'https://english-word-hunt-rpg.pages.dev/']])
+  })
+})

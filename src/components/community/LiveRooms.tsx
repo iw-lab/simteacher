@@ -6,13 +6,13 @@ import { Radio, Users } from 'lucide-react'
 import { recordClick } from '@/lib/community'
 import { learningSites } from '@/data/projects'
 import { viaSsam } from '@/lib/via-ssam'
-import { BOARD_ALIAS, MAKE_ROOM_GAMES, NO_MAKE_ROOM, makeRoomUrl, onlineGames, ROOM_BOARD, ROOMS_POLL_MS, safeRooms, safeWorlds, type LiveRoom, type LiveWorld } from '@/lib/live-rooms'
+import { BOARD_ALIAS, MAKE_ROOM_GAMES, NO_MAKE_ROOM, WORLD_GAMES, makeRoomUrl, onlineGames, ROOM_BOARD, ROOMS_POLL_MS, safeRooms, safeWorlds, type LiveRoom, type LiveWorld } from '@/lib/live-rooms'
 
 const BY_SLUG = new Map(learningSites.map((s) => [s.slug, s]))
 for (const [g, slug] of Object.entries(BOARD_ALIAS)) { const s = BY_SLUG.get(slug); if (s) BY_SLUG.set(g, s) }   // 게시판 이름으로도 찾게
 const koName = (name: string) => name.split(' ').filter((w) => /[가-힣]/.test(w)).join(' ') || name
 /** 온라인 게임 전부(방 만들기 되는 것 + 열린 방만 뜨는 것) — 아이콘 칸의 차례 */
-const ONLINE_GAMES = [...MAKE_ROOM_GAMES, ...Object.keys(NO_MAKE_ROOM)].filter((g) => BY_SLUG.get(g)?.url)
+const ONLINE_GAMES = [...MAKE_ROOM_GAMES, ...Object.keys(NO_MAKE_ROOM), ...WORLD_GAMES].filter((g) => BY_SLUG.get(g)?.url)
 const FOLD = 8
 const MAKEABLE = new Set<string>(MAKE_ROOM_GAMES.map((g) => BOARD_ALIAS[g] ?? g))
 
