@@ -6,6 +6,7 @@
 import sharp from 'sharp'
 import { readdirSync, statSync, existsSync } from 'node:fs'
 import { join } from 'node:path'
+import { execFileSync } from 'node:child_process'
 const DIR = 'public/images/portfolio', W = 640, Q = 72
 const srcs = readdirSync(DIR).filter((f) => /\.(webp|png|jpe?g)$/.test(f) && !f.includes('.thumb.'))
 const thumbOf = (f) => f.replace(/\.(webp|png|jpe?g)$/, '.thumb.webp')
@@ -14,10 +15,13 @@ if (process.argv.includes('--check')) {
   if (bad.length) { console.error(`img-thumbs FAIL — 작은 그림 없음/원본보다 큼 ${bad.length}개: ${bad.slice(0, 8).join(', ')}`); process.exit(1) }
   console.log(`img-thumbs PASS — ${srcs.length}개`)
 } else {
+  // 새 worktree 는 파일 시각이 체크아웃 순서라 멀쩡한 작은 그림을 다시 굽는다 → 바이트가 달라져 그림 문(캐시 1일)과 어긋나 배포가 막혔다(2026-12-15 song-title-singer-quiz 47708→35680)
+  let changed = null
+  try { changed = new Set(execFileSync('git', ['status', '--porcelain', '--untracked-files=all', '--', DIR], { encoding: 'utf8' }).split('\n').filter(Boolean).map((l) => l.slice(3).trim())) } catch { changed = { has: () => true } }   /* git 없음 = 예전처럼 시각으로 */
   let made = 0
   for (const f of srcs) {
     const s = join(DIR, f), t = join(DIR, thumbOf(f))
-    if (existsSync(t) && statSync(t).mtimeMs >= statSync(s).mtimeMs) continue
+    if (existsSync(t) && (statSync(t).mtimeMs >= statSync(s).mtimeMs || !changed.has(s))) continue   // 원본이 커밋 그대로면 커밋된 작은 그림을 쓴다
     await sharp(s).resize({ width: W, withoutEnlargement: true }).webp({ quality: Q }).toFile(t)
     made++
   }
