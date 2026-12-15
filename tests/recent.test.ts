@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
-import { RECENT_KEY, RECENT_MAX, RECENT_SHOW, clearRecent, pushRecent, readRecent, resolveRecent } from '../src/lib/recent'
+import { RECENT_KEY, RECENT_MAX, RECENT_SHOW, clearRecent, pushRecent, removeRecent, readRecent, resolveRecent } from '../src/lib/recent'
 
 function mem() {
   const m = new Map<string, string>()
@@ -37,6 +37,20 @@ describe('최근 실행(이 컴퓨터만)', () => {
   it('지우기', () => {
     const s = mem(); pushRecent('a', s); clearRecent(s)
     expect(readRecent(s)).toEqual([])
+  })
+  it('하나만 지우기(×) — 나머지 순서 유지 · 없는 것·막힌 저장소는 조용히', () => {
+    const s = mem(); pushRecent('a', s); pushRecent('b', s); pushRecent('c', s)
+    removeRecent('b', s)
+    expect(readRecent(s)).toEqual(['c', 'a'])
+    removeRecent('zz', s)
+    expect(readRecent(s)).toEqual(['c', 'a'])
+    const bad = { getItem: () => { throw new Error('x') }, setItem: () => { throw new Error('x') }, removeItem: () => { throw new Error('x') } }
+    expect(() => removeRecent('a', bad)).not.toThrow()
+  })
+  it('칸마다 × 버튼이 있고 removeRecent 를 부른다', () => {
+    const c = readFileSync('src/components/home/RecentStrip.tsx', 'utf8')
+    expect(c).toContain('data-testid="recent-remove"')
+    expect(c).toContain('removeRecent(site.slug)')
   })
   it(`목록에 없거나 주소 없는 작품은 빼고 ${RECENT_SHOW}개까지 · 순서 유지`, () => {
     const sites = Array.from({ length: 15 }, (_, i) => ({ slug: `g${i}`, url: i === 3 ? undefined : `https://x/${i}` }))

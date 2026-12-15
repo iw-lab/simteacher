@@ -47,6 +47,19 @@ export function pushRecent(slug: string, s: Store | null = store()): void {
   notify()
 }
 
+/** 한 개만 지운다(칸에 마우스를 올리면 뜨는 ×, 2026-12-15). 없는 slug 면 아무것도 안 함 */
+export function removeRecent(slug: string, s: Store | null = store()): void {
+  if (!s) return
+  const cur = readRecent(s)
+  if (!cur.includes(slug)) return
+  try {
+    s.setItem(RECENT_KEY, JSON.stringify(cur.filter((x) => x !== slug)))
+  } catch {
+    return
+  }
+  notify()
+}
+
 export function clearRecent(s: Store | null = store()): void {
   if (!s) return
   try {
