@@ -2643,6 +2643,28 @@ export const learningSites: LearningSite[] = [
     image: '/images/portfolio/english-word-hunt-rpg.webp',
     url: 'https://english-word-hunt-rpg.pages.dev/',
   },
+  {
+    slug: 'color-bus-passenger',
+    added: '2026-12-15T12:00',
+    name: '승객 색 맞춰 태우기',
+    subject: '퍼즐',
+    category: '미술·놀이',
+    tags: ['퍼즐', '3D', '학교 대항'],
+    tagline: '줄 선 친구와 같은 색 버스를 꺼내 태워요 — 주차 칸이 꽉 차기 전에 순서를 생각하는 퍼즐',
+    description:
+      '꽉 막힌 차고에서 알록달록 통학버스를 바닥 화살표 방향으로 빼서, 정류장에 줄 선 친구들을 같은 색 버스에 태워 보내는 3D 순서 퍼즐입니다. 맨 앞 친구와 색이 다른 버스를 꺼내면 주차 칸에서 기다려야 하고, 주차 칸이 꽉 차면 막힙니다. 아무 버스나 누르면 막히도록 판을 만들어서, 줄의 색 순서를 보고 어떤 버스를 먼저 뺄지 생각해야 풀립니다.',
+    features: [
+      '등굣길 — 판이 끝없이 이어지고 10판마다 대장 판, 갈수록 버스가 늘어요',
+      '모드 4종 — 등굣길 · 60초 정류장 · 한 번에 쭉(다시 하기 2번) · 오늘의 버스(하루 3판)',
+      '되돌리기·힌트로 막힌 판도 다시 생각해 볼 수 있어요',
+      '오늘 할 일·도장판 · 결과는 우리 학교 점수로',
+      '가입·로그인 없음 · 광고·결제 없음',
+    ],
+    target: '초등 전 학년',
+    tech: ['Three.js', 'Cloudflare Pages', 'Durable Objects'],
+    image: '/images/portfolio/color-bus-passenger.webp',
+    url: 'https://color-bus-passenger.pages.dev/',
+  },
 ];
 
 // 🔴 썸네일 주소 = 파일 + 내용 해시(tools/img-versions.mjs). 이미지가 1년 immutable 캐시라
