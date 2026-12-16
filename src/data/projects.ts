@@ -2666,6 +2666,28 @@ export const learningSites: LearningSite[] = [
     image: '/images/portfolio/color-bus-passenger.webp',
     url: 'https://color-bus-passenger.pages.dev/',
   },
+  {
+    slug: 'hidden-picture-find',
+    added: '2026-12-16T18:30',
+    name: '내가 내는 숨은그림찾기',
+    subject: '과학',
+    category: '미술·놀이',
+    tags: ['과학', '보드·놀이', '학교 대항'],
+    tagline: '숲·바닷속·동굴·시장까지 열두 장면에 숨은 동물과 물건을 찾아요 — 내가 숨긴 그림을 친구에게 문제로 내기',
+    description:
+      '숲·사막·갯벌·극지·산호 바다·동굴·시장·도서관까지 열두 장면 속에 숨은 동물과 물건을 돋보기로 훑어 찾는 관찰 놀이입니다. 동물을 찾으면 색이 닮아서인지, 무늬가 닮아서인지 왜 눈에 안 띄었는지 맞혀 보고 동물 카드를 모아요. 문제 내기에서는 그림을 직접 장면에 숨겨 두고 기기를 친구에게 넘기면, 친구가 60초 안에 찾습니다. 끝나면 숨기기 왕과 찾기 왕을 따로 뽑아요.',
+    features: [
+      '탐험 — 열두 장면 48단계, 물건을 숨기는 너구리 살금이보다 먼저 찾아요',
+      '문제 내기 — 자리·크기·방향을 골라 그림을 숨기고, 한 기기를 돌려 가며 겨뤄요',
+      '60초 도전 · 세 번까지 · 오늘의 숨은그림 · 이번 주 숨은그림',
+      '시계 없이 하는 천천히 찾기, 동물 카드 60장, 결과는 우리 학교 점수로',
+      '가입·로그인 없음 · 광고·결제 없음',
+    ],
+    target: '초등 전 학년',
+    tech: ['JavaScript', 'Vite', 'Cloudflare Pages', 'Durable Objects'],
+    image: '/images/portfolio/hidden-picture-find.webp',
+    url: 'https://hidden-picture-find.pages.dev/',
+  },
 ];
 
 // 🔴 썸네일 주소 = 파일 + 내용 해시(tools/img-versions.mjs). 이미지가 1년 immutable 캐시라
