@@ -83,7 +83,7 @@ const ROWS: Row[] = [
   { slug: 'spot-the-difference', name: '틀린그림찾기', kind: 'play', subject: '놀이', target: '초등 전 학년', url: 'https://spot-the-difference-kr.pages.dev/',
     tagline: '두 그림에서 다른 곳을 찾아 장난꾼 꾸깃이를 쫓아요 — 이야기 108판·놀이 방식 10가지·내가 낸 문제를 친구에게', added: '2026-11-26T00:30' },
   { slug: 'hidden-picture-find', name: '내가 내는 숨은그림찾기', kind: 'play', subject: '과학', target: '초등 전 학년', url: 'https://hidden-picture-find.pages.dev/',
-    tagline: '숲·사막·갯벌·극지·교실 그림 속에 숨은 동물과 물건을 찾고, 왜 안 보였는지 맞혀요 — 친구에게 내가 숨긴 문제 내기', added: '2026-11-26T23:00' },
+    tagline: '숲·바닷속·동굴·시장까지 열두 장면 속에 숨은 동물과 물건을 찾고, 왜 안 보였는지 맞혀요 — 친구에게 내가 숨긴 문제 내기', added: '2026-11-26T23:00' },
 
   // ── 선생님 책상
   { slug: 'semtle-exam', name: '셈틀 시험지', kind: 'teacher', subject: '수학', target: '초등 선생님', url: 'https://semtle-exam.pages.dev/',
