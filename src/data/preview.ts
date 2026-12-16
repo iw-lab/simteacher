@@ -42,6 +42,8 @@ const ROWS: Row[] = [
     tagline: '숫자·무늬·색·낱말·계산·공간 — 여섯 가지 두뇌 놀이와 오늘의 미션' },
 
   // ── 놀며 배우기
+  { slug: 'eat-grow-jireongi', name: '먹으면 커지는 지렁이', kind: 'play', subject: '수학', target: '초등 1~6학년', url: 'https://eat-grow-jireongi.pages.dev/',
+    tagline: '먹고 길어지는 90초 지렁이 대결 — 감아 먹고 땅속으로 쏙 숨고, 셈 문제 열매를 맞히면 쑥 커져요', added: '2026-12-16T21:00' },
   { slug: 'dotori-incremental', name: '도토리 키우기 인크리멘탈 게임', kind: 'play', subject: '수학', target: '초등 3~6학년', url: 'https://dotori-incremental.pages.dev/',
     tagline: '톡톡 도토리를 모으고 숲 친구를 불러 빈 언덕을 숲으로 — 셈 문제로 숲 기운을 채우고 만·억·조 큰 수를 읽어요', added: '2026-12-05T02:00' },
   { slug: 'civriver', name: '문명의 강', kind: 'play', subject: '사회', target: '초5~중3', url: 'https://civriver.pages.dev/',
