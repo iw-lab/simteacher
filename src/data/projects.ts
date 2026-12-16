@@ -2688,6 +2688,30 @@ export const learningSites: LearningSite[] = [
     image: '/images/portfolio/hidden-picture-find.webp',
     url: 'https://hidden-picture-find.pages.dev/',
   },
+  {
+    slug: 'spot-the-difference',
+    added: '2026-12-17T03:28',
+    name: '틀린그림찾기',
+    subject: '놀이',
+    category: '미술·놀이',
+    tags: ['미술', '보드·놀이', '학교 대항'],
+    tagline: '두 그림에서 다른 곳을 찾아 장난꾼 꾸깃이를 쫓아요 — 이야기 108판, 친구와는 온라인 대결',
+    description:
+      '종이로 만든 팝업북 두 쪽을 견주어 꾸깃이가 몰래 바꿔 놓은 곳을 찾아 누릅니다. 장면은 판마다 새로 짜여서 같은 쪽을 다시 해도 답이 달라집니다. 꾸깃이가 길 끝까지 오기 전에 다 찾으면 이기고, 막히면 힌트를 누릅니다. 먹물을 닦고, 손전등을 비추고, 거울처럼 뒤집힌 그림을 견주는 판이 차례로 열립니다. 여럿이 할 때는 방 번호나 QR로 각자 기기에서 들어와 같은 그림으로 겨루고, 기기가 하나면 둘이서 또는 모둠끼리 전자칠판에서 번갈아 찾습니다.',
+    features: [
+      '이야기 12쪽 108판 — 교실·과자 가게·밤 캠핑·바닷속·공룡 박물관·우주 정거장 등 장소 12곳',
+      '찾는 방법 — 두 그림 · 먹물 닦기 · 손전등 · 거울 그림 · 기억해서 찾기 · 제자리 찾기 · 다른 것 하나 · 쪽지 보고 찾기 · 꾸깃이 대결',
+      '온라인 대결 — 먼저 찾기(2~4명) · 빨리 찾기 경주(2~30명) · 우리 반 대결(선생님 화면에 방 번호와 순위)',
+      '한 기기로 — 둘이 대결 · 모둠 대결(2~6모둠, 전자칠판)',
+      '혼자 — 번개 찾기 · 바뀌는 순간 잡기 · 오늘의 틀린그림(모두 같은 그림) · 시계 없는 천천히 찾기 · 엉뚱한 것 찾기',
+      '내가 만드는 틀린그림 — 직접 바꾼 그림을 코드로 친구에게 내기',
+      '가입·로그인 없음 · 광고·결제 없음 · 자유 채팅 없음 · 폰은 가로로',
+    ],
+    target: '초등 전 학년',
+    tech: ['JavaScript', 'Vite', 'Canvas 2D', 'Cloudflare Pages · Workers · Durable Objects'],
+    image: '/images/portfolio/spot-the-difference.webp',
+    url: 'https://spot-the-difference-kr.pages.dev/',
+  },
 ];
 
 // 🔴 썸네일 주소 = 파일 + 내용 해시(tools/img-versions.mjs). 이미지가 1년 immutable 캐시라
