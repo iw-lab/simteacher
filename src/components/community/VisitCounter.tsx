@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from 'react'
 import { Users } from 'lucide-react'
-import { fetchTodayClicks, fetchTodayVisits, fetchVisitCounts, recordVisit, todayKey, type VisitCounts } from '@/lib/community'
-import { COUNTER_POLL_MS, liveTotal, shouldPoll, sumGameClicks } from '@/lib/live-counter'
+import { fetchTodayClicks, fetchVisitCounts, recordVisit, type VisitCounts } from '@/lib/community'
+import { sumGameClicks } from '@/lib/click-writes'
 
 /** 게임이 아닌 곳(수업 도구·선생님 도구)의 slug — 목록이 커서 머리글에 싣지 않고 그때 불러온다 */
 let notGamesOnce: Promise<Set<string>> | null = null
@@ -21,7 +21,7 @@ const loadClicks = async () => {
 
 /**
  * 방문자·게임 클릭 카운터. 마운트되면 "오늘 이 브라우저의 첫 방문"일 때만 1을 올리고 현재 수치를 읽는다.
- * 그 뒤로는 보고 있는 동안만 스스로 갱신한다(규칙·서버비 = lib/live-counter.ts).
+ * 들어올 때 한 번만 읽는다 — 자동 갱신은 사람이 늘면 서버비가 같이 늘어 뺐다(2026-12-17 사용자 «비용이 드는거면 실시간은 빼자»).
  * 집계가 실패하면 아무것도 그리지 않는다 — 통계는 사이트의 본체가 아니다.
  */
 export function VisitCounter({ compact = false }: { compact?: boolean }) {
@@ -30,61 +30,19 @@ export function VisitCounter({ compact = false }: { compact?: boolean }) {
 
   useEffect(() => {
     let alive = true
-    let base: VisitCounts | null = null
-    let day = todayKey()
-    let lastInput = Date.now()
-    let lastLoad = Date.now()
-
-    const loadAll = async () => {
-      day = todayKey()
-      const [c, k] = await Promise.allSettled([fetchVisitCounts(), loadClicks()])
-      if (!alive) return
-      if (c.status === 'fulfilled') {
-        base = c.value
-        setCounts(c.value)
-      }
-      if (k.status === 'fulfilled') setClicks(k.value)
-    }
-    const tick = async () => {
-      if (!shouldPoll({ now: Date.now(), hidden: document.hidden, lastInput, lastLoad })) return
-      lastLoad = Date.now()
-      // 자정을 넘겼거나 처음에 못 읽었으면 처음부터
-      if (!base || day !== todayKey()) return loadAll()
-      const b = base
-      const [t, k] = await Promise.allSettled([fetchTodayVisits(day), loadClicks()])
-      if (!alive) return
-      if (t.status === 'fulfilled') setCounts({ today: t.value, total: liveTotal(b, t.value) })
-      if (k.status === 'fulfilled') setClicks(k.value)
-    }
-    const onInput = () => {
-      const now = Date.now()
-      const rested = now - lastLoad >= COUNTER_POLL_MS
-      lastInput = now
-      if (rested) void tick() // 쉬던 화면을 다시 만지면 바로 최신으로
-    }
-    const onShow = () => {
-      if (document.hidden) return
-      lastInput = Date.now()
-      void tick() // 게임을 하고 돌아오면 바로 최신으로
-    }
-
     void (async () => {
       try {
         await recordVisit()
       } catch {
         /* 기록 실패해도 조회는 해 본다 */
       }
-      await loadAll()
+      const [c, k] = await Promise.allSettled([fetchVisitCounts(), loadClicks()])
+      if (!alive) return
+      if (c.status === 'fulfilled') setCounts(c.value)
+      if (k.status === 'fulfilled') setClicks(k.value)
     })()
-    const id = window.setInterval(tick, COUNTER_POLL_MS)
-    const inputs = ['pointerdown', 'pointermove', 'keydown', 'scroll'] as const
-    inputs.forEach((e) => window.addEventListener(e, onInput, { passive: true }))
-    document.addEventListener('visibilitychange', onShow)
     return () => {
       alive = false
-      window.clearInterval(id)
-      inputs.forEach((e) => window.removeEventListener(e, onInput))
-      document.removeEventListener('visibilitychange', onShow)
     }
   }, [])
 

@@ -91,7 +91,7 @@ export function KidGames() {
           >
             {games.map((g) => (
               <li key={g.id} data-kid-game={g.id} data-rank={g.rank} className="snap-start shrink-0 min-w-0 basis-[30%] sm:basis-[calc((100%-3*0.5rem)/4)] md:basis-[calc((100%-5*0.75rem)/6)] lg:basis-[calc((100%-6*0.75rem)/7)]">
-                <a href={playUrl(g.id)} target="_blank" rel="noopener noreferrer" className="group block rounded-2xl overflow-hidden border border-line bg-card hover:border-sky-400/70 transition-colors">
+                <a href={playUrl(g.id)} onClick={go} target="_blank" rel="noopener noreferrer" className="group block rounded-2xl overflow-hidden border border-line bg-card hover:border-sky-400/70 transition-colors">
                   <span className="relative block aspect-[16/10] bg-slate-900 overflow-hidden">
                     {/* eslint-disable-next-line @next/next/no-img-element -- 와일플레이 서버 화면 사진(정적 내보내기) */}
                     <img src={thumbUrl(g.id)} alt="" loading="lazy" decoding="async" className="w-full h-full object-cover group-hover:scale-[1.04] transition-transform duration-300" />

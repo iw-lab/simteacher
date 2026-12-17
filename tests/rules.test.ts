@@ -13,6 +13,7 @@ import {
   type RulesTestEnvironment,
 } from '@firebase/rules-unit-testing'
 import { readFileSync } from 'node:fs'
+import { clickWrites } from '../src/lib/click-writes'
 import { doc, setDoc, deleteDoc, serverTimestamp, writeBatch } from 'firebase/firestore'
 
 const OWNER = 'HESfBwIQeeNXClAV1glwXEtJc433'   // 규칙의 ownerUid() 와 같은 값
@@ -296,5 +297,20 @@ describe('클릭 합계(clickSum) 규칙', () => {
     await seed('total', { gugu: 5 })
     const { getDoc } = await import('firebase/firestore')
     await assertSucceeds(getDoc(doc(anon(), 'clickSum', 'total')))
+  })
+})
+
+describe('게임 클릭 — 브라우저가 보내는 REST 묶음 그대로', () => {
+  const root = 'projects/demo-rules/databases/(default)/documents'
+  const send = (writes: unknown) => fetch(`http://127.0.0.1:8080/v1/${root}:commit`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ writes }) })
+  it('첫 클릭·둘째 클릭·다른 게임까지 통과하고 수가 맞다', async () => {
+    for (const s of ['ice-cream', 'ice-cream', 'maze']) expect((await send(clickWrites(root, s, '이름', '20261217'))).status).toBe(200)
+    const c = (await (await fetch(`http://127.0.0.1:8080/v1/${root}/clickSum/20261217`)).json()).fields.c.mapValue.fields
+    expect([c['ice-cream'].integerValue, c.maze.integerValue]).toEqual(['2', '1'])
+  })
+  it('한 번에 2 를 올리는 장난은 막는다', async () => {
+    const w = clickWrites(root, 'maze', '이름', '20261217')
+    w[2].updateTransforms[0].increment.integerValue = '2'
+    expect((await send(w)).status).toBe(403)
   })
 })

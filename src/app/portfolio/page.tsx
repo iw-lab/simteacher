@@ -1,5 +1,6 @@
 'use client'
 
+import { recordClick } from '@/lib/community'
 import { motion } from 'framer-motion'
 import {
   Landmark,
@@ -257,6 +258,7 @@ export default function PortfolioPage() {
                       {tool.url && (
                         <a
                           href={tool.url}
+                          onClick={() => recordClick(tool.slug, tool.name)}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="inline-flex items-center text-sm font-semibold text-primary-600 dark:text-primary-300 hover:underline"
@@ -269,6 +271,7 @@ export default function PortfolioPage() {
                       {tool.altUrl && (
                         <a
                           href={tool.altUrl}
+                          onClick={() => recordClick(tool.slug, tool.name)}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="inline-flex items-center text-sm font-semibold text-muted-fg hover:text-fg hover:underline"
@@ -371,6 +374,7 @@ export default function PortfolioPage() {
                     {site.url ? (
                       <a
                         href={site.url}
+                        onClick={() => recordClick(site.slug, site.name)}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="inline-flex items-center text-sm font-semibold text-primary-600 dark:text-primary-300 hover:underline"

@@ -22,6 +22,7 @@ import {
   type Unsubscribe,
 } from 'firebase/firestore'
 import { getDb, ensureUid, isOwnerSignedIn } from './firebase'
+import { clickWrites, SUM_SLUG } from './click-writes'
 import { sumWindow, window48 } from './ranking'
 import { pushRecent } from './recent'
 
@@ -233,9 +234,6 @@ async function restCommitVisit(day: string): Promise<void> {
   if (!r.ok) throw new Error(`visit commit ${r.status}`)
 }
 
-/** 오늘 입장 수만(REST) — 머리글 자동 갱신용. 실패하면 던진다(화면은 마지막 수를 그대로 둔다). */
-export const fetchTodayVisits = (day = todayKey()) => restCount(`d_${day}`)
-
 /** 오늘 앱별 클릭 수(REST · 합계 문서 1개) — slug → 수. 그날 첫 클릭 전이면 빈 칸. */
 export async function fetchTodayClicks(day = todayKey()): Promise<Record<string, number>> {
   const r = await fetch(`${FS_DOCS}/clickSum/${day}?key=${FS_KEY}`, { cache: 'no-store', signal: AbortSignal.timeout(6000) })
@@ -274,24 +272,41 @@ export function recordClick(slug: string, rawName: string): void {
   // 규칙이 name 60자를 넘기면 거절한다 — 여기서 미리 자른다.
   const name = rawName.slice(0, 60)
   const day = todayKey()
+  void restCommitClick(slug, name, day).catch((e) => {
+    // 답이 늦은 것뿐이면 이미 세어졌을 수 있다 — 두 번 세지 않게 여기서 멈춘다
+    if ((e as Error)?.name === 'TimeoutError') return
+    return sdkRecordClick(slug, name, day).catch(() => {
+      /* 통계 실패는 조용히 무시 */
+    })
+  })
+}
+
+/** 클릭도 방문 수처럼 일반 HTTPS(REST) 먼저 — 실시간 채널이 막힌 학교 망에선 SDK 쓰기가 멈춰 게임 클릭만 빠졌다
+ *  (2026-12-17 사용자 «들어온 사람보다 게임한 게 더 작네»). keepalive = 화면이 바로 넘어가도 끝까지 보낸다. */
+async function restCommitClick(slug: string, name: string, day: string): Promise<void> {
+  const r = await fetch(`${FS_DOCS}:commit?key=${FS_KEY}`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ writes: clickWrites(FS_DOCS.replace('https://firestore.googleapis.com/v1/', ''), slug, name, day) }),
+    keepalive: true,
+    signal: AbortSignal.timeout(10000),
+  })
+  if (!r.ok) throw new Error(`click commit ${r.status}`)
+}
+
+async function sdkRecordClick(slug: string, name: string, day: string): Promise<void> {
   const db = getDb()
-  void Promise.all([
-    setDoc(
-      doc(db, 'clicksDaily', `${day}__${slug}`),
-      { date: day, slug, name, count: increment(1) },
-      { merge: true }
-    ),
+  await Promise.all([
+    setDoc(doc(db, 'clicksDaily', `${day}__${slug}`), { date: day, slug, name, count: increment(1) }, { merge: true }),
     setDoc(doc(db, 'clicks', slug), { slug, name, count: increment(1) }, { merge: true }),
     // 홈 인기 순위용 합계 — 홈은 이 문서 3~4개만 읽는다(규칙: 한 칸만 +1, 올리는 칸 이름을 k 에)
-    ...(/^[a-z0-9-]{1,60}$/.test(slug)
+    ...(SUM_SLUG.test(slug)
       ? [
           setDoc(doc(db, 'clickSum', day), { c: { [slug]: increment(1) }, k: slug }, { merge: true }),
           setDoc(doc(db, 'clickSum', 'total'), { c: { [slug]: increment(1) }, k: slug }, { merge: true }),
         ]
       : []),
-  ]).catch(() => {
-    /* 통계 실패는 조용히 무시 */
-  })
+  ])
 }
 
 /** 최근 48시간 조회수 — slug → 수. 홈 맨 위 인기 순위가 1등부터 마지막까지 세운다(2026-10-23 사용자 «최근 48시간 기준»).
