@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import Link from 'next/link'
 import { SectionTabs } from '@/components/home/SectionTabs'
 import { TeacherBoard } from '@/components/teacher/TeacherBoard'
 
@@ -20,6 +21,11 @@ export default function TeacherPage() {
           <SectionTabs active="teacher" />
           <h1 className="text-base md:text-lg font-bold text-fg">선생님 도구</h1>
         </div>
+        {/* 아침 칠판(2026-12-17) — 선생님이 아침마다 켤 까닭 */}
+        <Link href="/morning/" data-testid="teacher-morning" className="mb-6 flex items-center gap-4 rounded-2xl bg-[#1f3b30] px-5 py-4 text-[#f4f1e6] hover:bg-[#27493c]">
+          <span className="min-w-0 flex-1"><b className="block text-lg md:text-xl">아침 칠판</b><span className="block text-sm md:text-base opacity-90 break-keep">아침 시간 교실 화면에 켜 두는 한 장 — 날짜·급식·방학까지 며칠·속담 퀴즈·선생님 한마디</span></span>
+          <span className="shrink-0 font-bold text-[#ffe08a]">켜기 →</span>
+        </Link>
         <TeacherBoard />
       </div>
     </div>

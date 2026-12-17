@@ -93,13 +93,19 @@ export function schoolFromHash(hash: string): { code: string; rest: string } {
   return { code: /^\d{7}$/.test(code) ? code : '', rest: rest ? `#${rest}` : '' }
 }
 
+/** 도로명 주소 → 시군구(«경기도 수원시 장안구 …» → «수원시 장안구») — 학교 목록(gb-school-search)의 시군구와 같은 꼴 */
+export function sggOf(addr: string): string {
+  const [, a = '', b = ''] = addr.trim().split(/\s+/)
+  return /시$/.test(a) && /구$/.test(b) ? `${a} ${b}` : /[시군구]$/.test(a) ? a : ''
+}
+
 /** 학교 코드 → 이름·지역(나이스 공식 목록 · 초등학교만) */
 export async function lookupSchool(code: string): Promise<MySchool | null> {
   try {
     const j = await (await fetch(`${NEIS}/schoolInfo?${new URLSearchParams({ Type: 'json', pIndex: '1', pSize: '5', SD_SCHUL_CODE: code })}`)).json()
     const r = (j?.schoolInfo?.[1]?.row as Record<string, string>[] | undefined)?.find((x) => x.SD_SCHUL_CODE === code && x.SCHUL_KND_SC_NM === '초등학교')
     const region = r ? SIDO[r.ATPT_OFCDC_SC_CODE] : ''
-    return r && region ? { c: code, n: r.SCHUL_NM.replace(/초등학교$/, '초').slice(0, 30), r: region } : null
+    return r && region ? { c: code, n: r.SCHUL_NM.replace(/초등학교$/, '초').slice(0, 30), r: region, g: sggOf(r.ORG_RDNMA ?? '') } : null
   } catch { return null }
 }
 

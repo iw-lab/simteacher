@@ -22,7 +22,8 @@ export interface Board {
   total: { games: number; schools: number; today: number; playsToday: number }
 }
 export type Span = 'week' | 'today'
-export interface MySchool { c: string; n: string; r: string }
+/** g = 시군구(날씨·미세먼지용 · 2026-12-17 전에 고른 기기엔 없다) */
+export interface MySchool { c: string; n: string; r: string; g?: string }
 
 /** 워커 대답을 믿지 않는다 — 모양이 틀리면 null(화면은 칸째로 숨는다) */
 export function safeBoard(raw: unknown): Board | null {
@@ -68,7 +69,7 @@ export function findSchools(b: Board, q: string): MySchool[] {
 export function readMySchool(raw: string | null): MySchool | null {
   try {
     const v = raw ? JSON.parse(raw) : null
-    return v && typeof v.c === 'string' && /^\d{7,10}$/.test(v.c) && typeof v.n === 'string' ? { c: v.c, n: v.n.slice(0, 30), r: String(v.r ?? '').slice(0, 4) } : null
+    return v && typeof v.c === 'string' && /^\d{7,10}$/.test(v.c) && typeof v.n === 'string' ? { c: v.c, n: v.n.slice(0, 30), r: String(v.r ?? '').slice(0, 4), ...(typeof v.g === 'string' ? { g: v.g.slice(0, 20) } : {}) } : null
   } catch {
     return null
   }
