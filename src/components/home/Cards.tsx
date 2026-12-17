@@ -67,8 +67,11 @@ export function SiteCard({ site, i, views }: { site: LearningSite; i: number; vi
         <div className="flex items-center gap-2 mb-2 sm:mb-3 min-w-0">
           <Badge variant="primary">{site.subject}</Badge>
           <span className="hidden sm:inline-flex"><Badge variant="outline">{site.target}</Badge></span>
-          <time dateTime={site.added} className="ml-auto shrink-0 text-xs text-muted-fg tabular-nums">
-            {Number(site.added.slice(5, 7))}.{Number(site.added.slice(8, 10))} 올림
+          <time
+            dateTime={site.updated ?? site.added}
+            className={`ml-auto shrink-0 text-xs tabular-nums ${site.updated ? 'font-semibold text-primary-600 dark:text-primary-300' : 'text-muted-fg'}`}
+          >
+            {Number((site.updated ?? site.added).slice(5, 7))}.{Number((site.updated ?? site.added).slice(8, 10))} {site.updated ? '새 소식' : '올림'}
           </time>
         </div>
 
