@@ -1,0 +1,146 @@
+'use client'
+
+import { useEffect, useRef, useState } from 'react'
+import Link from 'next/link'
+import { CalendarDays, ChevronDown, Search, UtensilsCrossed } from 'lucide-react'
+import { MY_SCHOOL_KEY, medalRank, readMySchool, type MySchool } from '@/lib/school-league'
+import { useBoard } from '@/components/home/SchoolLeague'
+import { dateLabel, daysBetween, fetchEvents, fetchMeals, lookupSchool, pickMeal, schoolFromHash, upcoming, vacation, ymd, type Event, type Meal } from '@/lib/school-today'
+
+type Hit = { code: string; name: string; sido: string; region: string }
+
+/** «우리 학교 오늘» 한 줄 — 급식 · 방학까지 며칠 · 종합 순위(2026-12-17). 누르면 다음 급식 5번과 다가오는 행사가 펼쳐진다.
+ *  학교는 여기서 한 번 고르거나, 놀이에서 «선행쌤 가 보기»로 오면 따라온다(#sch=코드). 이 기기에만 저장한다. */
+export function SchoolToday({ className = '' }: { className?: string }) {
+  const [ready, setReady] = useState(false)
+  const [school, setSchool] = useState<MySchool | null>(null)
+  const [meals, setMeals] = useState<Meal[] | null | undefined>(undefined)
+  const [events, setEvents] = useState<Event[]>([])
+  const [now, setNow] = useState(0)
+  const [open, setOpen] = useState(false)
+  const [finding, setFinding] = useState(false)
+  const board = useBoard()
+
+  const choose = (s: MySchool) => {
+    try { localStorage.setItem(MY_SCHOOL_KEY, JSON.stringify(s)) } catch { /* 저장 막힘 — 이번만 보인다 */ }
+    setSchool(s); setFinding(false)
+  }
+
+  useEffect(() => {
+    let dead = false
+    const saved = (() => { try { return readMySchool(localStorage.getItem(MY_SCHOOL_KEY)) } catch { return null } })()
+    const init = () => { setNow(Date.now()); setSchool(saved); setReady(true) }
+    init()
+    const { code, rest } = schoolFromHash(location.hash)
+    if (rest !== location.hash) history.replaceState(history.state, '', location.pathname + location.search + rest)
+    if (code && code !== saved?.c) void lookupSchool(code).then((s) => { if (s && !dead) choose(s) })
+    // 켜 둔 채로 점심·자정을 넘겨도 맞게 — 다시 볼 때와 5분마다
+    const tick = () => { if (!document.hidden) setNow(Date.now()) }
+    const id = window.setInterval(tick, 300e3)
+    document.addEventListener('visibilitychange', tick)
+    return () => { dead = true; window.clearInterval(id); document.removeEventListener('visibilitychange', tick) }
+  }, [])
+
+  const day = now ? ymd(now) : ''
+  useEffect(() => {
+    if (!school || !day) return
+    let dead = false
+    const reset = () => { setMeals(undefined); setEvents([]) }
+    reset()
+    void fetchMeals(school).then((m) => { if (!dead) setMeals(m) })
+    void fetchEvents(school).then((e) => { if (!dead) setEvents(e ?? []) })
+    return () => { dead = true }
+  }, [school, day])
+
+  const pick = meals ? pickMeal(meals, now) : null
+  const vac = vacation(events, now)
+  const rank = board && school ? medalRank(board, school.c) : null
+  const next = upcoming(events, now)
+  const searching = ready && (!school || finding)
+
+  return (
+    <section data-testid="school-today" aria-label="우리 학교 급식" className={`rounded-xl border border-line bg-card ${open ? 'xl:shadow-2xl' : ''} ${className}`}>
+      <div className="flex items-center gap-2 min-h-11 px-3">
+        <UtensilsCrossed className="w-4 h-4 shrink-0 text-orange-500" aria-hidden />
+        {searching ? (
+          <Finder onPick={choose} onCancel={school ? () => setFinding(false) : undefined} />
+        ) : !school ? (
+          <span className="text-sm font-bold text-fg">우리 학교 급식</span>
+        ) : (
+          <button type="button" data-testid="school-today-open" aria-expanded={open} onClick={() => setOpen((v) => !v)} className="flex-1 min-w-0 min-h-11 flex items-center gap-2 text-left text-sm">
+            <b className="shrink-0 text-fg">{school.n}</b>
+            <span data-testid="school-meal" className="flex-1 min-w-0 truncate text-fg">
+              {pick ? <><b className="text-orange-600 dark:text-orange-400">{pick.label} 급식</b> {pick.meal.dishes.join(' · ')}</>
+                : <span className="text-muted-fg">{meals === undefined ? '급식을 불러오는 중…' : meals === null ? '지금은 급식을 못 불러왔어요' : '올라온 급식이 없어요'}</span>}
+            </span>
+            {vac && <span data-testid="school-vacation" className="shrink-0 rounded-full bg-sky-500/15 px-2.5 py-0.5 font-bold text-sky-700 dark:text-sky-300 tabular-nums">{vac}</span>}
+            {rank && <span className="hidden md:inline shrink-0 font-bold text-amber-600 dark:text-amber-400 tabular-nums">종합 {rank}위</span>}
+            <ChevronDown className={`w-4 h-4 shrink-0 text-muted-fg transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden />
+          </button>
+        )}
+      </div>
+      {open && school && !searching && (
+        <div data-testid="school-today-panel" className="border-t border-line px-3 py-3 grid gap-3">
+          {!!meals?.length && (
+            <ol className="grid gap-2 sm:grid-cols-3 lg:grid-cols-5">
+              {meals.map((m) => (
+                <li key={m.d} className={`rounded-lg border p-2.5 text-sm ${m === pick?.meal ? 'border-orange-400/70 bg-orange-500/10' : 'border-line'}`}>
+                  <b className="text-fg">{dateLabel(m.d)}</b>
+                  <p className="mt-0.5 text-fg leading-relaxed">{m.dishes.join(', ')}</p>
+                </li>
+              ))}
+            </ol>
+          )}
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm">
+            {next.length > 0 && <CalendarDays className="w-4 h-4 text-sky-500" aria-hidden />}
+            {next.map((e) => { const g = daysBetween(day, e.d); return (
+              <span key={e.n} className="text-fg tabular-nums">{e.n} <span className="text-muted-fg">{dateLabel(e.d)} · {g ? `D-${g}` : '오늘'}</span></span>
+            ) })}
+            <span className="ml-auto flex items-center gap-3">
+              <Link href="/ranks/" className="min-h-11 inline-flex items-center font-bold text-amber-600 dark:text-amber-400 hover:underline">학교 순위</Link>
+              <button type="button" data-testid="school-change" onClick={() => setFinding(true)} className="min-h-11 text-muted-fg underline hover:text-fg">학교 바꾸기</button>
+            </span>
+          </div>
+        </div>
+      )}
+    </section>
+  )
+}
+
+/** 학교 찾기 — 전국 초등 목록(키트 사본)은 칸을 누를 때만 받는다 */
+function Finder({ onPick, onCancel }: { onPick: (s: MySchool) => void; onCancel?: () => void }) {
+  const [q, setQ] = useState('')
+  const [hits, setHits] = useState<Hit[] | null>(null)
+  const load = useRef<Promise<typeof import('@/lib/gb-school-search.js')> | null>(null)
+  const list = () => (load.current ??= import('@/lib/gb-school-search.js'))
+  useEffect(() => {
+    if (!q.trim()) { setHits(null); return }
+    let dead = false
+    list().then((m) => { if (!dead) setHits(m.searchSchools(q, '', 12) as Hit[]) }).catch(() => { load.current = null })
+    return () => { dead = true }
+  }, [q])
+  return (
+    <div className="flex-1 min-w-0">
+      <label className="flex items-center gap-2 min-h-11">
+        <b className="shrink-0 text-sm text-fg">우리 학교 급식</b>
+        <Search className="w-4 h-4 shrink-0 text-muted-fg" aria-hidden />
+        <input data-testid="school-find" value={q} onFocus={() => void list().catch(() => { load.current = null })} onChange={(e) => setQ(e.target.value)}
+          placeholder="학교 이름 (예: 김제 중앙)" autoComplete="off" spellCheck={false} aria-label="학교 이름으로 찾기"
+          className="flex-1 min-w-0 min-h-11 bg-transparent text-base text-fg outline-none placeholder:text-muted-fg" />
+        {onCancel && <button type="button" onClick={onCancel} className="shrink-0 min-h-11 px-2 text-sm text-muted-fg hover:text-fg">취소</button>}
+      </label>
+      {hits && (hits.length ? (
+        <ul className="flex flex-wrap gap-2 pb-3">
+          {hits.map((h) => (
+            <li key={h.code}>
+              <button type="button" data-testid="school-hit" onClick={() => onPick({ c: h.code, n: h.name.replace(/초등학교$/, '초'), r: h.region.split(' ')[0] })}
+                className="min-h-11 rounded-full border border-line bg-card px-3 text-sm hover:border-orange-400/70">
+                <b className="text-fg">{h.name.replace(/초등학교$/, '초')}</b> <span className="text-muted-fg">{h.region}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : <p className="pb-3 text-sm text-muted-fg">그런 초등학교를 못 찾았어요. 지역을 같이 써 보세요.</p>)}
+    </div>
+  )
+}

@@ -7,6 +7,7 @@ import { KidGames } from '@/components/home/KidGames'
 import { RecentStrip } from '@/components/home/RecentStrip'
 import { CTASection } from '@/components/home/CTASection'
 import { SectionTabs } from '@/components/home/SectionTabs'
+import { SchoolToday } from '@/components/home/SchoolToday'
 import { SchoolTop5 } from '@/components/home/SchoolLeague'
 import { TierCode } from '@/components/layout/TierCode'
 import type { Metadata } from 'next'
@@ -60,7 +61,12 @@ export default function Home() {
           <div className="[grid-area:rank] min-w-0">
             {/* 이 컴퓨터의 최근 실행(2026-12-14 «킹수학 최근 실행 우리도») — 기록 없으면 숨음 · tests/recent.test.ts */}
             <RecentStrip className="mb-3" />
-            <PopularStrip />
+            {/* 우리 학교 급식·방학 한 줄(2026-12-17 «선행쌤에 와야 하는 이유») · tests/school-today.test.ts · tools/check-school-today.mjs */}
+            {/* 넓은 화면 = «인기 순위» 제목 오른쪽 빈자리(펼치면 겹쳐 뜬다) — 한 줄을 더 쌓으면 온라인 방이 첫 화면 위쪽 절반 밖으로 밀린다(505px 실측 🔒 check-live-rooms) */}
+            <div className="xl:relative xl:pt-3">
+              <SchoolToday className="mb-3 xl:mb-0 xl:absolute xl:right-0 xl:-top-0.5 xl:z-30 xl:w-[62%]" />
+              <PopularStrip />
+            </div>
           </div>
           <LiveRooms className="[grid-area:rooms] mb-6 xl:mb-0 xl:self-start xl:sticky xl:top-24" />
           <div className="[grid-area:rest] min-w-0">
