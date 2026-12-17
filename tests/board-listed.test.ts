@@ -1,14 +1,16 @@
 // 🔴 방 게시판에 등록된 온라인 게임은 선행쌤 목록에도 있어야 한다 — 없으면 방을 열어도 선행쌤에 안 뜬다(live-rooms 필터).
 //    2026-11-04: 끝까지 진화·꿀꺽 행성·포물선 요새단이 그래서 방이 안 보였다. 게시판 등록표 사본(room-board/src/games.js)과 대조.
 import { describe, expect, it } from 'vitest'
-import { readFileSync, existsSync } from 'node:fs'
+import { execFileSync } from 'node:child_process'
+import { existsSync } from 'node:fs'
 import { learningSites } from '../src/data/projects'
 import { BOARD_ALIAS, MAKE_ROOM_GAMES, NO_MAKE_ROOM, makeRoomUrl } from '../src/lib/live-rooms'
 
-const BOARD = `${process.env.HOME}/Documents/dev/room-board/src/games.js`
+// 커밋된 등록표를 읽는다 — 다른 세션이 등재하다 만 편집(작업 폴더)이 남의 배포까지 막지 않게(2026-12-17 zombie-jump)
+const BOARD = process.env.ROOM_BOARD_DIR || `${process.env.HOME}/Documents/dev/room-board`
 describe('방 게시판 ↔ 선행쌤 목록', () => {
   it.runIf(existsSync(BOARD))('게시판 게임은 전부 같은 주소로 등재돼 있다', () => {
-    const src = readFileSync(BOARD, 'utf8')
+    const src = execFileSync('git', ['-C', BOARD, 'show', 'HEAD:src/games.js'], { encoding: 'utf8' })
     const rows = [...src.matchAll(/'?([a-z-]+)'?: \{[^\n]*?join: '([^']+)'/g)].map((m) => [m[1], new URL(m[2]).host])
     expect(rows.length).toBeGreaterThan(5)
     const by = new Map(learningSites.map((s) => [s.slug, s.url && new URL(s.url).host]))
