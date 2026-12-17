@@ -2739,6 +2739,30 @@ export const learningSites: LearningSite[] = [
     image: '/images/portfolio/eat-grow-jireongi.webp',
     url: 'https://eat-grow-jireongi.pages.dev/',
   },
+  {
+    slug: 'zombie-jump',
+    added: '2026-12-17T19:30',
+    name: '좀비 점프 빌딩 오르기',
+    subject: '놀이',
+    category: '미술·놀이',
+    tags: ['액션', '학교 대항'],
+    tagline: '하품 좀비가 서로 밟고 탑을 쌓아 쫓아와요 — 점프와 벽 차기로 빌딩을 올라 옥상의 종을 울려요',
+    description:
+      '온 동네가 꾸벅꾸벅 조는 하품 좀비로 가득합니다. 발판을 딛고 벽을 차며 빌딩을 올라 옥상의 종을 울리면 모두 잠에서 깹니다. 좀비들은 서로 밟고 올라서서 탑을 쌓아 쫓아오는데, 탑 밑을 베개로 휙 치면 우르르 무너집니다. 쉬지 않고 높이 뛰면 콤보 로켓이 터져 단숨에 솟구치고, 버티기 층에서는 좀비를 정해진 수만큼 깨워야 셔터가 열립니다. 때리고 다치는 장면 없이, 잡히면 하품하고 깨우면 일어나는 놀이입니다. 반 전체 방에서는 번호나 QR로 각자 기기에서 들어와 최대 30명이 한 빌딩을 함께 오르고, 잡힌 친구는 시계로 깨워 줍니다.',
+    features: [
+      '놀이 5가지 — 빌딩 오르기(번호가 끝없이 이어짐) · 끝없는 빌딩 · 60초 오르기 · 오늘의 빌딩(모두 같은 빌딩) · 반 전체 방',
+      '반 전체 방 — 번호·QR로 최대 30명, 빈자리는 컴퓨터 친구가 채우고 늦게 와도 들어올 수 있어요',
+      '빌딩 장치 6가지 — 차양 · 곤돌라 · 흔들 판자 · 엘리베이터 · 셔터 · 환풍기',
+      '하품 좀비 5가지 — 꾸벅이 · 폴짝이 · 창문이 · 데굴이 · 5번째 빌딩마다 나오는 대장',
+      '대원 12명 뽑기(놀면서 모은 별로만) · 따르릉이 성장 · 오늘 할 일 · 도장판 · 학교 순위',
+      '첫 빌딩은 점프를 도와주고, 자꾸 지면 쉬워져요 · 화면 단추와 키보드 모두 됨',
+      '가입·로그인·이름 입력 없음 · 광고·결제 없음 · 자유 채팅 없음',
+    ],
+    target: '초등 전 학년',
+    tech: ['JavaScript', 'Phaser', 'Vite', 'Cloudflare Pages · Workers · Durable Objects'],
+    image: '/images/portfolio/zombie-jump.webp',
+    url: 'https://zombie-jump.pages.dev/',
+  },
 ];
 
 // 🔴 썸네일 주소 = 파일 + 내용 해시(tools/img-versions.mjs). 이미지가 1년 immutable 캐시라
