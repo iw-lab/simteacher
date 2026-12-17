@@ -9,7 +9,7 @@ describe('모바일 메뉴', () => {
   const h = src('src/components/layout/Header.tsx')
   const menu = h.slice(h.indexOf('Mobile Navigation'))
   it('펼친 메뉴는 반투명 glass 가 아니라 불투명 배경', () => {
-    const cls = menu.match(/<div className="md:hidden[^"]*"/)?.[0] ?? ''
+    const cls = menu.match(/<div className="(?:md|xl):hidden[^"]*"/)?.[0] ?? ''
     expect(cls).not.toMatch(/\bglass\b/)
     expect(cls).toMatch(/\bbg-card\b/)
   })

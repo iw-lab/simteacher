@@ -63,8 +63,8 @@ export function Header() {
             </span>
           </Link>
 
-          {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center space-x-1">
+          {/* Desktop Navigation — 메뉴 9개+숫자 칸이 1280 아래에선 안 들어가 숫자가 화면 밖으로 밀렸다(2026-12-17 실측) → 그 아래는 ☰ */}
+          <nav className="hidden xl:flex items-center space-x-1">
             {navigation.map((item) => {
               const isActive =
                 item.href === '/'
@@ -87,7 +87,7 @@ export function Header() {
           </nav>
 
           {/* Actions */}
-          <div className="flex items-center space-x-2">
+          <div className="flex items-center space-x-0.5 min-[360px]:space-x-2">
             {/* 방문자 수 — 상단에 둔다(2026-10-23 «총 방문자와 오늘 방문자 수를 상단으로») */}
             <VisitCounter compact />
 
@@ -109,7 +109,7 @@ export function Header() {
             {/* Mobile Menu Button */}
             <button
               onClick={() => setIsMenuOpen(!isMenuOpen)}
-              className="md:hidden p-2 rounded-lg text-muted-fg hover:text-fg hover:bg-muted transition-colors"
+              className="xl:hidden p-2 rounded-lg text-muted-fg hover:text-fg hover:bg-muted transition-colors"
               aria-label="메뉴"
             >
               {isMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
@@ -119,7 +119,7 @@ export function Header() {
 
         {/* Mobile Navigation */}
         {isMenuOpen && (
-          <div className="md:hidden py-4 border-t border-line bg-card rounded-b-2xl">
+          <div className="xl:hidden py-4 border-t border-line bg-card rounded-b-2xl">
             <nav className="flex flex-col space-y-1">
               {navigation.map((item) => {
                 const isActive =

@@ -233,6 +233,20 @@ async function restCommitVisit(day: string): Promise<void> {
   if (!r.ok) throw new Error(`visit commit ${r.status}`)
 }
 
+/** 오늘 입장 수만(REST) — 머리글 자동 갱신용. 실패하면 던진다(화면은 마지막 수를 그대로 둔다). */
+export const fetchTodayVisits = (day = todayKey()) => restCount(`d_${day}`)
+
+/** 오늘 앱별 클릭 수(REST · 합계 문서 1개) — slug → 수. 그날 첫 클릭 전이면 빈 칸. */
+export async function fetchTodayClicks(day = todayKey()): Promise<Record<string, number>> {
+  const r = await fetch(`${FS_DOCS}/clickSum/${day}?key=${FS_KEY}`, { cache: 'no-store', signal: AbortSignal.timeout(6000) })
+  if (r.status === 404) return {}
+  if (!r.ok) throw new Error(`clickSum ${day} ${r.status}`)
+  const j = (await r.json()) as { fields?: { c?: { mapValue?: { fields?: Record<string, { integerValue?: string; doubleValue?: number }> } } } }
+  const out: Record<string, number> = {}
+  for (const [slug, v] of Object.entries(j.fields?.c?.mapValue?.fields ?? {})) out[slug] = Number(v.integerValue ?? v.doubleValue ?? 0)
+  return out
+}
+
 export async function fetchVisitCounts(): Promise<VisitCounts> {
   try {
     const [today, total] = await Promise.all([restCount(`d_${todayKey()}`), restCount('total')])

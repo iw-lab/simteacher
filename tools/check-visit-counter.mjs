@@ -13,7 +13,7 @@ async function run(blockRest) {
     const p = await br.newPage(); await p.setViewport({ width: 1280, height: 800 }); await p.setRequestInterception(true);
     p.on('request', (r) => { const u = r.url(); if (/firestore\.googleapis\.com\/google\.firestore\.v1\.Firestore\/(Listen|Write)\/channel/.test(u) || (blockRest && /firestore\.googleapis\.com\/v1\//.test(u))) r.abort(); else r.continue(); });
     await p.goto(url, { waitUntil: 'domcontentloaded', timeout: 90000 });
-    const ok = await p.waitForFunction(() => /오늘\s*[\d,]+\s*명/.test(document.querySelector('[data-visit-counter]')?.textContent || ''), { timeout: 15000 }).then(() => true).catch(() => false);
+    const ok = await p.waitForFunction(() => ((t) => /오늘\s*[\d,]+\s*명/.test(t) && /게임\s*[\d,]+\s*번/.test(t))(document.querySelector('[data-visit-counter]')?.textContent || ''), { timeout: 15000 }).then(() => true).catch(() => false);
     return { ok, text: await p.evaluate(() => document.querySelector('[data-visit-counter]')?.textContent || '(없음)') };
   } finally { await br.close(); }
 }
