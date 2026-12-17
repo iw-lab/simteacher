@@ -33,6 +33,17 @@ export function parseLocal(raw: unknown, now: number): Local | null {
     air: level === null ? null : { level, station: String(r?.air?.station ?? '') },
   }
 }
+/** 오늘 바깥 놀이 — 학교에 있는 시간(8~17시)에만 말한다. 미세먼지를 모르면 «좋아요»라고 하지 않는다 */
+export function outdoor(l: Local, now: number): { ok: boolean; text: string } | null {
+  const h = new Date(now + 9 * 3600e3).getUTCHours()
+  if (h < 8 || h >= 17) return null
+  const no = (why: string) => ({ ok: false, text: `${why} 실내 놀이가 좋아요` })
+  if (l.air && l.air.level >= 2) return no('미세먼지가 나빠서')
+  if (l.sky === 'rain' || l.sky === 'snow') return no(`${SKY_NAME[l.sky]}${l.sky === 'rain' ? '가' : '이'} 와서`)
+  if (l.temp !== null && l.temp >= 33) return no('너무 더워서')
+  if (l.temp !== null && l.temp <= -5) return no('너무 추워서')
+  return l.air && l.temp !== null ? { ok: true, text: '운동장에서 놀기 좋아요' } : null
+}
 /** 한 시간에 한 번만 묻는다 */
 export async function fetchLocal(s: MySchool, now = Date.now()): Promise<Local | null> {
   if (!s.g && s.r !== '세종') return null

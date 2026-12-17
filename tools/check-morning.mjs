@@ -12,13 +12,13 @@ const MEAL = { mealServiceDietInfo: [{ head: [] }, { row: [row('20270405', '친�
 const EV = [{ d: '20270501', n: '체육대회', k: '' }, { d: '20270724', n: '여름방학', k: '휴업일' }]
 const b = await puppeteer.launch({ headless: 'new', protocolTimeout: 240000 })
 async function open(path, w, h, at, votes) {
-  const ctx = await b.createBrowserContext(), p = await ctx.newPage(); p.errs = []; p.on('pageerror', (e) => p.errs.push(e.message))
+  const ctx = await b.createBrowserContext(), p = await ctx.newPage(); p.errs = []; p.sent = []; p.on('pageerror', (e) => p.errs.push(e.message))
   await p.setViewport({ width: w, height: h })
   await p.evaluateOnNewDocument((t) => { const D = Date, off = D.parse(t) - D.now(); globalThis.Date = class extends D { constructor(...a) { if (a.length) super(...a); else super(D.now() + off) } static now() { return D.now() + off } }
     localStorage.setItem('ssam.school', JSON.stringify({ c: '7134103', n: '서울옥수초', r: '서울', g: '성동구' })) }, at)
   await p.setRequestInterception(true)
   p.on('request', (r) => {
-    const u = r.url(), send = (o) => r.respond({ status: 200, headers: H, body: JSON.stringify(o) })
+    p.sent.push(r.url() + ' ' + (r.postData() ?? '')); const u = r.url(), send = (o) => r.respond({ status: 200, headers: H, body: JSON.stringify(o) })
     if (u.includes('mealServiceDietInfo')) return send(MEAL)
     if (u.includes('/local?')) return send({ weather: { current: { temperature: 7.2, weatherCode: 3 }, daily: { tempMin: 5, tempMax: 12 }, hours: [{ hour: 15, code: 63, pop: 70 }, { hour: 21, code: 63, pop: 60 }] }, air: { pm10: 90, pm25: 20, station: '성동구' } })
     if (u.includes('schooldesk-meal')) return send(EV)
@@ -43,6 +43,13 @@ try {
     const v = votes[0]; ok(votes.length === 1 && v.dish === '수제치즈돈가스' && v.office === 'B10' && /^[0-9a-f]{32}$/.test(v.dev) && Object.keys(v).length === 4, `${w}: 표 하나 · 보낸 것은 학교·음식·기기뿐`)
     ok(/내가 고름/.test(await txt(p, 'meal-result')) && /마라탕/.test(await txt(p, 'meal-top')), `${w}: 우리 학교 결과·전국 인기 메뉴`)
     ok(!(await has(p, 'meal-ask')) && await flat(p), `${w}: 고른 뒤 «한 표» 사라짐 · 안 넘침`)
+    ok(/미세먼지가 나빠서 실내 놀이/.test(await txt(p, 'outdoor')), `${w}: 바깥 놀이 «${await txt(p, 'outdoor')}»`)
+    ok(!(await has(p, 'allergy-hit')), `${w}: 안 고르면 알레르기 표시 없음`)
+    await p.click('[data-testid=allergy-open]'); await p.waitForSelector('[data-testid=allergy-pick]')
+    await p.evaluate(() => [...document.querySelectorAll('[data-testid=allergy-pick]')].find((x) => x.innerText === '우유').click()); await p.waitForSelector('[data-testid=allergy-hit]')
+    const hit = await p.$$eval('[data-testid=allergy-hit]', (e) => e.map((x) => x.innerText.trim()))
+    ok(hit.length === 1 && hit[0] === '수제치즈돈가스(우유)' && await has(p, 'allergy-note') && await has(p, 'allergy-unknown') && await flat(p), `${w}: 알레르기 «${hit}» · 확인 안내 · 번호 없는 날 안내`)
+    ok(!p.sent.some((u) => /allergy|우유/.test(decodeURIComponent(u))), `${w}: 고른 알레르기는 밖으로 안 나간다`)
     if (shots) await p.screenshot({ path: `${shots}/voted-${w}.png` })
     await p.reload({ waitUntil: 'load', timeout: 120000 }); ok(!(await has(p, 'meal-ask')), `${w}: 새로고침해도 오늘은 한 번`)
     p = await open('', w, h, '2027-04-05T13:40+09:00', 'down'); await p.waitForSelector('[data-testid=school-today-open]', { timeout: 30000 }); await p.click('[data-testid=school-today-open]'); await new Promise((r) => setTimeout(r, 1500))
@@ -54,6 +61,7 @@ try {
     ok(/미역국/.test(await txt(p, 'morning-meal')) && /방학 D-110/.test(await txt(p, 'morning-vacation')) && /오늘은 식목일/.test(await txt(p, 'morning')), `${w}: 급식·방학·식목일`)
     await p.waitForSelector('[data-testid=morning-weather]', { timeout: 15000 }).catch(() => {})
     ok(/7°.*15시쯤 비 70%.*미세먼지 나쁨/.test(await txt(p, 'morning-weather')), `${w}: 날씨 «${await txt(p, 'morning-weather')}»`)
+    ok(/실내 놀이/.test(await txt(p, 'morning-outdoor')), `${w}: 칠판 바깥 놀이`)
     const q = await txt(p, 'morning-proverb'); await p.click('[data-testid=morning-answer]'); const a = await txt(p, 'morning-proverb')
     ok(q.includes('?') && !a.includes('?'), `${w}: 속담 «${q}» → «${a}»`)
     await p.type('[data-testid=morning-note]', '1교시 과학실'); await p.reload({ waitUntil: 'load', timeout: 120000 })

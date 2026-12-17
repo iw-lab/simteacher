@@ -33,7 +33,7 @@ try {
     await p.goto('about:blank'); await p.goto(url + '#sch=8382047', { waitUntil: 'networkidle2' })
     await p.waitForFunction(() => /중앙초/.test(document.querySelector('[data-testid=school-today]')?.innerText || ''), { timeout: 15000 }).catch(() => {})
     ok(/중앙초/.test(await text(p, 'school-today')) && !p.url().includes('sch='), `${w}: 놀이에서 온 학교로 바뀌고 주소는 깨끗`)
-    await p.evaluate(() => localStorage.removeItem('ssam.meal'))
+    await p.evaluate(() => localStorage.removeItem('ssam.meal2'))
     await p.setRequestInterception(true); p.on('request', (r) => (/neis\.go\.kr|schooldesk-meal/.test(r.url()) ? r.abort() : r.continue()))
     await p.reload({ waitUntil: 'networkidle2' })
     await p.waitForFunction(() => /못 불러왔어요/.test(document.querySelector('[data-testid=school-meal]')?.innerText || ''), { timeout: 15000 }).catch(() => {})

@@ -7,7 +7,8 @@ import { MY_SCHOOL_KEY, medalRank, readMySchool, type MySchool } from '@/lib/sch
 import { MealVote } from '@/components/home/MealVote'
 import { voteOpen, votedToday } from '@/lib/meal-vote'
 import { AIR_DOT, SkyIcon, useLocal } from '@/components/home/Weather'
-import { AIR_NAME, SKY_NAME } from '@/lib/school-weather'
+import { AllergyPicker, Dishes, usePicks } from '@/components/home/Allergy'
+import { AIR_NAME, outdoor, SKY_NAME } from '@/lib/school-weather'
 import { useBoard } from '@/components/home/SchoolLeague'
 import { dateLabel, daysBetween, fetchEvents, fetchMeals, lookupSchool, pickMeal, schoolFromHash, upcoming, vacation, ymd, type Event, type Meal } from '@/lib/school-today'
 
@@ -24,6 +25,8 @@ export function SchoolToday({ className = '' }: { className?: string }) {
   const [open, setOpen] = useState(false)
   const [finding, setFinding] = useState(false)
   const board = useBoard()
+  const allergy = usePicks()
+  const [picking, setPicking] = useState(false)
 
   const choose = (s: MySchool) => {
     try { localStorage.setItem(MY_SCHOOL_KEY, JSON.stringify(s)) } catch { /* 저장 막힘 — 이번만 보인다 */ }
@@ -63,6 +66,7 @@ export function SchoolToday({ className = '' }: { className?: string }) {
   const rank = board && school ? medalRank(board, school.c) : null
   const next = upcoming(events, now)
   const local = useLocal(school, now)
+  const out = local && outdoor(local, now)
   // 급식 한 표 — 오늘 급식이 있고 11:30 이 지났을 때(서버도 같은 시각부터 받는다)
   const [voted, setVoted] = useState(0)
   const lunch = voteOpen(now) ? meals?.find((m) => m.d === day) : undefined
@@ -100,6 +104,8 @@ export function SchoolToday({ className = '' }: { className?: string }) {
               {local.min != null && local.max != null && <span>최저 {local.min}° · 최고 {local.max}°</span>}
               {local.rain && <span className="font-bold text-sky-700 dark:text-sky-300">{local.rain.hour}시쯤 {local.rain.snow ? '눈' : '비'} {local.rain.pop}%{local.rain.snow ? '' : ' — 우산 챙겨요'}</span>}
               {local.air && <span className="inline-flex items-center gap-1.5"><span className={`w-2.5 h-2.5 rounded-full ${AIR_DOT[local.air.level]}`} aria-hidden />미세먼지 <b>{AIR_NAME[local.air.level]}</b></span>}
+              {out && (out.ok ? <b data-testid="outdoor" className="text-emerald-700 dark:text-emerald-400">{out.text}</b>
+                : <a data-testid="outdoor" href="#learning-sites" onClick={() => setOpen(false)} className="inline-flex min-h-11 items-center font-bold text-amber-700 underline dark:text-amber-400">{out.text}</a>)}
               <span className="text-xs text-muted-fg">기상청 · 에어코리아{local.air?.station && ` ${local.air.station}`}</span>
             </p>
           )}
@@ -109,17 +115,20 @@ export function SchoolToday({ className = '' }: { className?: string }) {
               {meals.map((m) => (
                 <li key={m.d} className={`rounded-lg border p-2.5 text-sm ${m === pick?.meal ? 'border-orange-400/70 bg-orange-500/10' : 'border-line'}`}>
                   <b className="text-fg">{dateLabel(m.d)}</b>
-                  <p className="mt-0.5 text-fg leading-relaxed">{m.dishes.join(', ')}</p>
+                  <Dishes meal={m} picks={allergy.picks} />
                 </li>
               ))}
             </ol>
           )}
+          {picking && <AllergyPicker {...allergy} />}
+          {allergy.picks.length > 0 && <p data-testid="allergy-note" className="text-xs text-muted-fg">학교가 나이스에 올린 번호로만 표시해요. 표시가 없어도 꼭 학교 급식표로 확인해요.</p>}
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm">
             {next.length > 0 && <CalendarDays className="w-4 h-4 text-sky-500" aria-hidden />}
             {next.map((e) => { const g = daysBetween(day, e.d); return (
               <span key={e.n} className="text-fg tabular-nums">{e.n} <span className="text-muted-fg">{dateLabel(e.d)} · {g ? `D-${g}` : '오늘'}</span></span>
             ) })}
-            <span className="ml-auto flex items-center gap-3">
+            <span className="ml-auto flex flex-wrap items-center gap-x-3">
+              <button type="button" data-testid="allergy-open" aria-expanded={picking} onClick={() => setPicking((v) => !v)} className="min-h-11 font-bold text-red-700 dark:text-red-400 hover:underline">알레르기 표시</button>
               <Link href="/morning/" data-testid="morning-link" className="min-h-11 inline-flex items-center font-bold text-emerald-700 dark:text-emerald-400 hover:underline">아침 칠판</Link>
               <Link href="/ranks/" className="min-h-11 inline-flex items-center font-bold text-amber-600 dark:text-amber-400 hover:underline">학교 순위</Link>
               <button type="button" data-testid="school-change" onClick={() => setFinding(true)} className="min-h-11 text-muted-fg underline hover:text-fg">학교 바꾸기</button>

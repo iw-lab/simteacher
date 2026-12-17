@@ -14,7 +14,8 @@ const SIDO: Record<string, string> = { B10: '서울', C10: '부산', D10: '대�
   K10: '강원', M10: '충북', N10: '충남', P10: '전북', Q10: '전남', R10: '경북', S10: '경남', T10: '제주' }
 export const officeOf = (region: string): string => Object.keys(SIDO).find((k) => SIDO[k] === region) ?? ''
 
-export interface Meal { d: string; dishes: string[] }
+/** al = 음식마다 알레르기 번호(dishes 와 같은 차례) */
+export interface Meal { d: string; dishes: string[]; al: number[][] }
 export interface Event { d: string; n: string; k: string }
 
 const kst = (ms: number) => new Date(ms + 9 * 3600e3)
@@ -30,10 +31,12 @@ export function mealUrl(code: string, office: string, now: number): string {
 }
 
 /** 나이스 한 칸 «양송이스프 (1.2.5)<br/>깍두기 (9)» → 음식 이름만(알레르기 번호·별표·앞뒤 빈칸 뺌) */
-export function dishesOf(raw: unknown): string[] {
+export const dishesOf = (raw: unknown): string[] => dishRows(raw).map((x) => x.n)
+const NUMS = /\(\s*\d[\d.,\s]*\)|(?<=[가-힣)])\s*\d+(\.\d+)*\.$/g
+export function dishRows(raw: unknown): { n: string; a: number[] }[] {
   return String(raw ?? '').split(/<br\s*\/?>/i)
-    .map((s) => s.replace(/<[^>]*>/g, '').replace(/&amp;/g, '&').replace(/\(\s*\d[\d.,\s]*\)/g, '').replace(/(?<=[가-힣)])\s*\d+(\.\d+)*\.$/, '').replace(/^[*★☆@#\s]+|[*★☆@#\s]+$/g, '').trim())
-    .filter(Boolean).slice(0, 12)
+    .map((s) => ({ a: [...new Set((s.replace(/<[^>]*>/g, '').trim().match(NUMS) ?? []).join(' ').match(/\d+/g)?.map(Number) ?? [])].filter((v) => v >= 1 && v <= 19), n: s.replace(/<[^>]*>/g, '').replace(/&amp;/g, '&').replace(/\(\s*\d[\d.,\s]*\)/g, '').replace(/(?<=[가-힣)])\s*\d+(\.\d+)*\.$/, '').replace(/^[*★☆@#\s]+|[*★☆@#\s]+$/g, '').trim() }))
+    .filter((x) => x.n).slice(0, 12)
 }
 
 /** 나이스 응답 → 날짜순 급식. 급식 없음 = [] · 형식이 다름(장애) = null */
@@ -42,7 +45,7 @@ export function parseMeals(raw: unknown): Meal[] | null {
   if (j?.RESULT?.CODE === 'INFO-200') return []
   const rows = j?.mealServiceDietInfo?.find?.((x) => Array.isArray(x?.row))?.row
   if (!rows) return null
-  return rows.map((r) => ({ d: String(r.MLSV_YMD ?? ''), dishes: dishesOf(r.DDISH_NM) }))
+  return rows.map((r) => { const x = dishRows(r.DDISH_NM); return { d: String(r.MLSV_YMD ?? ''), dishes: x.map((v) => v.n), al: x.map((v) => v.a) } })
     .filter((m) => /^\d{8}$/.test(m.d) && m.dishes.length).sort((a, b) => a.d.localeCompare(b.d))
 }
 
@@ -120,6 +123,6 @@ async function daily<T extends unknown[]>(key: string, code: string, now: number
   return v
 }
 export const fetchMeals = (s: MySchool, now = Date.now()) =>
-  daily<Meal[]>('ssam.meal', s.c, now, async () => { const r = await fetch(mealUrl(s.c, officeOf(s.r), now)); return r.ok ? parseMeals(await r.json()) : null })
+  daily<Meal[]>('ssam.meal2', s.c, now, async () => { const r = await fetch(mealUrl(s.c, officeOf(s.r), now)); return r.ok ? parseMeals(await r.json()) : null })
 export const fetchEvents = (s: MySchool, now = Date.now()) =>
   daily<Event[]>('ssam.sched', s.c, now, async () => { const r = await fetch(`${SCHEDULE_URL}?scCode=${officeOf(s.r)}&schoolCode=${s.c}`); return r.ok ? safeEvents(await r.json()) : null })

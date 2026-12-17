@@ -5,7 +5,7 @@ import { dishesOf, officeOf, parseMeals, pickMeal, safeEvents, schoolFromHash, u
 import { searchSchools } from '../src/lib/gb-school-search.js'
 
 const at = (s: string) => Date.parse(`${s}+09:00`)
-const M = [{ d: '20261217', dishes: ['밥'] }, { d: '20261218', dishes: ['국'] }, { d: '20261221', dishes: ['떡'] }]
+const M = [{ d: '20261217', dishes: ['밥'], al: [[]] }, { d: '20261218', dishes: ['국'], al: [[]] }, { d: '20261221', dishes: ['떡'], al: [[]] }]
 const KIT = `${process.env.HOME}/.claude/skills/game-builder/kit/school-hub/client/gb-school-search.js`
 
 describe('급식', () => {

@@ -7,7 +7,7 @@ import { Finder } from '@/components/home/SchoolToday'
 import { MY_SCHOOL_KEY, readMySchool, type MySchool } from '@/lib/school-league'
 import { fetchEvents, fetchMeals, lookupSchool, pickMeal, upcoming, vacation, weekday, ymd, dateLabel, daysBetween, type Event, type Meal } from '@/lib/school-today'
 import { AIR_DOT, SkyIcon, useLocal } from '@/components/home/Weather'
-import { AIR_NAME, SKY_NAME } from '@/lib/school-weather'
+import { AIR_NAME, outdoor, SKY_NAME } from '@/lib/school-weather'
 import { proverbOf, specialDay } from '@/lib/morning'
 
 const NOTE_KEY = 'ssam.morning.note'
@@ -48,6 +48,7 @@ export function MorningBoard() {
   const choose = (s: MySchool) => { try { localStorage.setItem(MY_SCHOOL_KEY, JSON.stringify(s)) } catch { /* 저장 막힘 */ } setSchool(s); setFinding(false) }
   useEffect(() => { if (school && school.g === undefined) void lookupSchool(school.c).then((s) => { if (s) choose(s) }) }, [school])
   const local = useLocal(school, now)
+  const out = local && outdoor(local, now)
   const pick = meals ? pickMeal(meals, now) : null
   const vac = now ? vacation(events, now) : ''
   const next = now ? upcoming(events, now, 3) : []
@@ -68,6 +69,7 @@ export function MorningBoard() {
             <span data-testid="morning-weather" className="flex flex-wrap items-center gap-x-5 text-[clamp(20px,min(2vw,3.1vh),38px)] font-bold tabular-nums">
               <span className="inline-flex items-center gap-2"><SkyIcon sky={local.sky} className={`w-[1.4em] h-[1.4em] ${YELLOW}`} />{local.temp != null ? `${local.temp}°` : SKY_NAME[local.sky]}{local.min != null && local.max != null && <span className="text-[0.7em] font-medium text-white/75">{local.min}° ~ {local.max}°</span>}</span>
               {local.rain && <span className={YELLOW}>{local.rain.hour}시쯤 {local.rain.snow ? '눈' : '비'} {local.rain.pop}%</span>}
+              {out && <span data-testid="morning-outdoor" className="order-last text-[0.75em]">{out.ok ? '운동장 좋아요' : '실내 놀이 추천'}</span>}
               {local.air && <span className="inline-flex items-center gap-2"><span className={`w-[0.6em] h-[0.6em] rounded-full ${AIR_DOT[local.air.level]}`} aria-hidden />미세먼지 {AIR_NAME[local.air.level]}</span>}
             </span>
           )}
@@ -86,7 +88,7 @@ export function MorningBoard() {
               <>
                 <h2 className={head}>{pick ? `${pick.label} 급식` : '급식'}{school && <button type="button" onClick={() => setFinding(true)} className="ml-3 min-h-11 text-[0.75em] font-medium text-white/70 underline">{school.n}</button>}</h2>
                 {pick ? (
-                  <ul data-testid="morning-meal" className="mt-1 grid sm:grid-cols-2 gap-x-6 text-[clamp(22px,min(2.7vw,4.19vh),52px)] font-bold leading-[1.45] break-keep">{pick.meal.dishes.map((d) => <li key={d}>{d}</li>)}</ul>
+                  <ul data-testid="morning-meal" className="mt-1 grid sm:grid-cols-2 gap-x-6 text-[clamp(22px,min(2.7vw,4.19vh),52px)] font-bold leading-[1.35] break-keep">{pick.meal.dishes.map((d) => <li key={d}>{d}</li>)}</ul>
                 ) : <p className="mt-2 text-[clamp(20px,min(2vw,3.1vh),36px)]">{meals === undefined ? '불러오는 중…' : meals === null ? '지금은 급식을 못 불러왔어요' : '올라온 급식이 없어요'}</p>}
               </>
             )}
