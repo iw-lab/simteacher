@@ -17,9 +17,7 @@ export function clickWrites(root: string, slug: string, name: string, day: strin
   ]
 }
 
-/** 하루 합계 문서의 칸(slug → 수)에서 게임만 더한다 — 수업 도구·선생님 도구는 뺀다 */
-export function sumGameClicks(c: Record<string, number>, notGames: ReadonlySet<string>): number {
-  let n = 0
-  for (const [slug, v] of Object.entries(c)) if (!notGames.has(slug) && v > 0) n += v
-  return n
+/** 하루 합계 문서의 칸(slug → 수)을 전부 더한다 — 게임·수업 도구·선생님 도구 모두(2026-12-17 사용자 «오늘 이용으로 해서 도구까지 포함하자») */
+export function sumClicks(c: Record<string, number>): number {
+  return Object.values(c).reduce((n, v) => (v > 0 ? n + v : n), 0)
 }

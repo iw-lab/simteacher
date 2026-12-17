@@ -2,7 +2,7 @@
 import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
-import { clickWrites, sumGameClicks } from '../src/lib/click-writes'
+import { clickWrites, sumClicks } from '../src/lib/click-writes'
 
 const read = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8')
 describe('게임 클릭 집계', () => {
@@ -25,7 +25,12 @@ describe('게임 클릭 집계', () => {
     expect(seen).toBeGreaterThan(8)
     expect(miss).toEqual([])
   })
-  it('게임만 더한다', () => expect(sumGameClicks({ a: 3, tool: 5, b: 2 }, new Set(['tool']))).toBe(5))
+  it('«오늘 이용» = 게임·도구를 모두 더한다', () => {
+    expect(sumClicks({ a: 3, tool: 5, b: 2 })).toBe(10)
+    const v = read('src/components/community/VisitCounter.tsx')
+    expect(v).toMatch(/오늘 이용 </)
+    expect(v).toMatch(/sumClicks\(await fetchTodayClicks\(\)\)/) // 도구를 다시 빼면 빨강
+  })
   it('머리글 숫자는 들어올 때 한 번만 읽는다(자동 갱신 없음)', () =>
     expect(read('src/components/community/VisitCounter.tsx')).not.toMatch(/onSnapshot|setInterval|visibilitychange/))
 })
