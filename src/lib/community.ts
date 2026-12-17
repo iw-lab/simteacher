@@ -183,13 +183,13 @@ export interface VisitCounts {
 const VISIT_KEY = 'simteacher:visited'
 
 /**
- * 방문 1회 기록. 같은 브라우저는 하루 한 번만 센다(localStorage 기준).
- * 정확한 UV 가 아니라 "하루에 몇 대의 브라우저가 왔나"의 근사치다.
+ * 방문 1회 기록. 껐다가 다시 들어오면 또 센다 — 탭이 살아 있는 동안(새로고침·페이지 이동)만 한 번(sessionStorage 기준).
+ * 2026-12-17 사용자 «껐다 다시 키면 세야지». 그 전 숫자는 «기기당 하루 한 번»이라 바로 비교하지 않는다.
  */
 export async function recordVisit(): Promise<void> {
   const day = todayKey()
   try {
-    if (window.localStorage.getItem(VISIT_KEY) === day) return
+    if (window.sessionStorage.getItem(VISIT_KEY) === day) return
   } catch {
     return // 저장이 안 되는 브라우저면 중복 집계를 막을 수 없으니 아예 세지 않는다
   }
@@ -209,7 +209,7 @@ export async function recordVisit(): Promise<void> {
   // 쓰기가 성공한 뒤에 표시한다. 먼저 표시해 버리면 규칙 거절·네트워크 실패로 못 센 방문이
   // "이미 셌다"로 남아 그날은 영영 재시도되지 않는다(배포 직전 방문에서 실제로 겪었다).
   try {
-    window.localStorage.setItem(VISIT_KEY, day)
+    window.sessionStorage.setItem(VISIT_KEY, day)
   } catch {
     /* 여기까지 왔으면 집계는 이미 됐다 */
   }
