@@ -2712,6 +2712,29 @@ export const learningSites: LearningSite[] = [
     image: '/images/portfolio/spot-the-difference.webp',
     url: 'https://spot-the-difference-kr.pages.dev/',
   },
+  {
+    slug: 'eat-grow-jireongi',
+    added: '2026-12-17T12:00',
+    name: '먹으면 커지는 지렁이',
+    subject: '수학',
+    category: '미술·놀이',
+    tags: ['수학', '액션', '학교 대항'],
+    tagline: '먹고 길어지는 90초 지렁이 대결 — 감아 먹고 땅속으로 쏙 숨고, 셈 문제 열매를 맞히면 쑥 커져요',
+    description:
+      '텃밭에서 먹이를 먹으며 90초 동안 가장 긴 지렁이가 되는 놀이입니다. 먹이를 몸으로 빙 감으면 한꺼번에 먹고, 위험하면 땅속으로 쏙 숨어 피합니다. 판 중간에 나오는 셈 문제 열매를 맞히면 몸이 쑥 길어집니다. 남의 몸에 부딪히면 꽈당 넘어져 몸이 줄지만 금방 다시 일어나서, 판이 끝날 때까지 함께 겨룹니다. 우리 반 방은 번호나 QR로 각자 기기에서 들어와 최대 30명이 한 밭에서 놉니다.',
+    features: [
+      '모드 6가지 — 한 판 · 살아남기 · 먹기 달리기(혼자 60초) · 편 가르기 · 오늘의 밭(모두 같은 밭) · 우리 반 방',
+      '우리 반 방 — 번호·QR로 최대 30명, 전자칠판에는 방 번호와 순위',
+      '셈 문제는 학년에 맞게(1~6학년) — 덧셈·뺄셈부터 구구, 혼합 계산, 백분율까지',
+      '지렁이 친구 6종을 알에서 모아요 — 저마다 다른 재주는 혼자 연습 판에서 써요',
+      '오늘 할 일·도장판 · 결과는 우리 학교 점수로',
+      '가입·로그인 없음 · 광고·결제 없음 · 자유 채팅 없음',
+    ],
+    target: '초등 1~6학년',
+    tech: ['JavaScript', 'Vite', 'Canvas 2D', 'Cloudflare Pages · Workers · Durable Objects'],
+    image: '/images/portfolio/eat-grow-jireongi.webp',
+    url: 'https://eat-grow-jireongi.pages.dev/',
+  },
 ];
 
 // 🔴 썸네일 주소 = 파일 + 내용 해시(tools/img-versions.mjs). 이미지가 1년 immutable 캐시라
