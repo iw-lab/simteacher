@@ -100,6 +100,18 @@ export interface OnlineGame {
   joinUrl?: string
 }
 
+/** 목록 차례 — 사람 많은 게임부터 «게임마다 한 방씩» 번갈아. 게시판은 오래된 방부터 준다 → 한 게임이 방 여덟 개면 여섯 칸을 다 차지해
+ *  6명이 놀던 새 방이 아홉째 칸에 가려졌다(2026-12-17 «먹으면 커진다는 온라인방에는 왜 안 뜨니 · 아래에 6명이었는데») */
+export function orderRooms(rooms: readonly LiveRoom[]): LiveRoom[] {
+  const by = new Map<string, LiveRoom[]>()
+  for (const r of rooms) by.set(r.g, [...(by.get(r.g) ?? []), r])
+  const sum = (l: LiveRoom[]) => l.reduce((a, r) => a + r.n, 0)
+  const games = [...by.values()].map((l) => [...l].sort((a, b) => b.n - a.n)).sort((a, b) => sum(b) - sum(a))
+  const out: LiveRoom[] = []
+  for (let i = 0; out.length < rooms.length; i++) for (const l of games) if (l[i]) out.push(l[i])
+  return out
+}
+
 /** 게임별로 모은다 — 사람 많은 순, 같으면 방 많은 순, 같으면 원래 순서(목록 순) */
 export function onlineGames(games: readonly string[], rooms: readonly LiveRoom[], worlds: readonly LiveWorld[]): OnlineGame[] {
   const key = (g: string) => BOARD_ALIAS[g] ?? g

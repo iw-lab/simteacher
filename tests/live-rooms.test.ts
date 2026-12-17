@@ -3,7 +3,7 @@
 import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
 
-import { safeRooms, safeWorlds, ROOMS_POLL_MS, onlineGames, WORLD_GAMES } from '../src/lib/live-rooms'
+import { safeRooms, safeWorlds, ROOMS_POLL_MS, onlineGames, orderRooms, WORLD_GAMES } from '../src/lib/live-rooms'
 import { learningSites } from '../src/data/projects'
 
 const LISTED = (g: string) => (g === 'racket-rush' ? 'https://racket-rush.pages.dev' : undefined)
@@ -39,6 +39,17 @@ describe('지금 열린 온라인 방', () => {
     const ul = read('src/components/community/LiveRooms.tsx').match(/<ul data-testid="live-room-list" className="([^"]*)"/)?.[1] ?? ''
     expect(ul).toMatch(/\bgrid\b/); expect(ul).toMatch(/(^| )grid-cols-2( |$)/)
     expect(ul).not.toMatch(/grid-cols-1|flex-col|overflow-x-auto/)
+  })
+  // 2026-12-17 «먹으면 커진다는 온라인방에는 왜 안 뜨니 ?? 아래에 6명 이었는데 방 목록에는 안뜸»
+  it('방 많은 한 게임이 목록을 다 차지하지 않는다 — 게임마다 한 방씩, 사람 많은 게임·방부터 · 가린 방은 «더 보기»로 알린다', () => {
+    const many = [2, 2, 3, 2, 2, 1, 1].map((n, i) => room({ g: 'blocknuri', code: `B${i}`, n }))
+    const out = orderRooms([...many, room({ g: 'sullae', code: 'S', n: 2 }), room({ g: 'eat-grow-jireongi', code: 'E', n: 6 })])
+    expect(out.slice(0, 3).map((r) => r.code)).toEqual(['B2', 'E', 'S'])
+    expect(out).toHaveLength(9)
+    const ui = read('src/components/community/LiveRooms.tsx')
+    expect(ui).toMatch(/setRooms\(orderRooms\(safeRooms\(/)
+    expect(ui).toMatch(/방 \$\{count - ROOM_FOLD\}개 더 보기/)
+    expect(ui.match(/<ul data-testid="live-room-list" className="([^"]*)"/)?.[1]).not.toMatch(/max-h|overflow/)   // 상자 안에 말없이 가리지 않는다
   })
   // 2026-11-09 «별빛 용사단은 서버에 한 명이라도 있으면 선행쌤에 표시되지?» → «비슷한 멀티 게임은 다 이런 식으로»
   it('열린 세계 게임은 «N명»(12-10 이름·숫자만) — 등재 게임만, 한 명 이상, 주소는 등재 주소', () => {

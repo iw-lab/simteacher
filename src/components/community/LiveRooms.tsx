@@ -6,7 +6,7 @@ import { Radio, Users } from 'lucide-react'
 import { recordClick } from '@/lib/community'
 import { learningSites } from '@/data/projects'
 import { viaSsam } from '@/lib/via-ssam'
-import { BOARD_ALIAS, MAKE_ROOM_GAMES, NO_MAKE_ROOM, WORLD_GAMES, makeRoomUrl, onlineGames, ROOM_BOARD, ROOMS_POLL_MS, safeRooms, safeWorlds, type LiveRoom, type LiveWorld } from '@/lib/live-rooms'
+import { BOARD_ALIAS, MAKE_ROOM_GAMES, NO_MAKE_ROOM, WORLD_GAMES, makeRoomUrl, onlineGames, orderRooms, ROOM_BOARD, ROOMS_POLL_MS, safeRooms, safeWorlds, type LiveRoom, type LiveWorld } from '@/lib/live-rooms'
 
 const BY_SLUG = new Map(learningSites.map((s) => [s.slug, s]))
 for (const [g, slug] of Object.entries(BOARD_ALIAS)) { const s = BY_SLUG.get(slug); if (s) BY_SLUG.set(g, s) }   // 게시판 이름으로도 찾게
@@ -14,6 +14,8 @@ const koName = (name: string) => name.split(' ').filter((w) => /[가-힣]/.test(
 /** 온라인 게임 전부(방 만들기 되는 것 + 열린 방만 뜨는 것) — 아이콘 칸의 차례 */
 const ONLINE_GAMES = [...MAKE_ROOM_GAMES, ...Object.keys(NO_MAKE_ROOM), ...WORLD_GAMES].filter((g) => BY_SLUG.get(g)?.url)
 const FOLD = 8
+/** 방 목록은 여섯 칸(세 줄)까지만 펼쳐 두고, 더 있으면 «방 N개 더 보기»로 알린다 — 말없이 가리지 않는다 */
+const ROOM_FOLD = 6
 const MAKEABLE = new Set<string>(MAKE_ROOM_GAMES.map((g) => BOARD_ALIAS[g] ?? g))
 
 /** 지금 열린 온라인 방 — 넓은 화면은 오른쪽 칸(따라 내려옴), 폰·태블릿은 인기 순위 바로 밑.
@@ -23,6 +25,7 @@ export function LiveRooms({ className = '' }: { className?: string }) {
   const [worlds, setWorlds] = useState<LiveWorld[]>([])
   /** 폰·태블릿은 두 줄(8개)만 — 나머지는 «전체 보기»(킹수학 «전체» 단추). 넓은 화면은 늘 전부 */
   const [all, setAll] = useState(false)
+  const [allRooms, setAllRooms] = useState(false)
 
   useEffect(() => {
     let alive = true
@@ -33,7 +36,7 @@ export function LiveRooms({ className = '' }: { className?: string }) {
         .then((r) => r.json())
         .then((j) => {
           if (!alive) return
-          setRooms(safeRooms(j, (g) => BY_SLUG.get(g)?.url).map((r) => ({ ...r, url: viaSsam(r.url) })))
+          setRooms(orderRooms(safeRooms(j, (g) => BY_SLUG.get(g)?.url)).map((r) => ({ ...r, url: viaSsam(r.url) })))
           setWorlds(safeWorlds(j, (g) => BY_SLUG.get(g)?.url).map((w) => ({ ...w, url: viaSsam(w.url) })))
         })
         .catch(() => alive && setRooms((prev) => prev ?? []))
@@ -52,6 +55,7 @@ export function LiveRooms({ className = '' }: { className?: string }) {
   const has = (!!rooms && rooms.length > 0) || worlds.length > 0
   const count = (rooms?.length ?? 0) + worlds.length
   const games = onlineGames(ONLINE_GAMES, rooms ?? [], worlds).filter((x) => BY_SLUG.get(x.g)?.url)
+  const roomFold = allRooms ? Infinity : ROOM_FOLD
   const people = games.reduce((a, x) => a + x.n, 0)
 
   return (
@@ -75,8 +79,8 @@ export function LiveRooms({ className = '' }: { className?: string }) {
         </p>
       ) : (
         /* 한 줄에 두 개씩(2026-12-14 사용자 «한줄에 두개씩 나타내~ 지금은 한줄이잖아») — 옆으로 미는 한 줄·세로 한 개씩을 2칸 격자로. 넘치면 칸 안에서 아래로 민다 · 🔒 tests/live-rooms.test.ts */
-        <ul data-testid="live-room-list" className="mt-2 grid grid-cols-2 gap-2 max-h-[13.5rem] overflow-y-auto">
-          {worlds.map((w) => {
+        <ul data-testid="live-room-list" className="mt-2 grid grid-cols-2 gap-2">
+          {worlds.slice(0, roomFold).map((w) => {
             const site = BY_SLUG.get(w.g)
             return (
               <li key={`world:${w.g}`} className="min-w-0">
@@ -107,7 +111,7 @@ export function LiveRooms({ className = '' }: { className?: string }) {
               </li>
             )
           })}
-          {(rooms ?? []).map((r) => {
+          {(rooms ?? []).slice(0, Math.max(0, roomFold - worlds.length)).map((r) => {
             const site = BY_SLUG.get(r.g)
             return (
               <li key={`${r.g}:${r.code}`} className="min-w-0">
@@ -140,6 +144,12 @@ export function LiveRooms({ className = '' }: { className?: string }) {
             )
           })}
         </ul>
+      )}
+
+      {count > ROOM_FOLD && (
+        <button type="button" data-testid="more-rooms" aria-expanded={allRooms} onClick={() => setAllRooms((v) => !v)} className="mt-2 w-full min-h-[44px] rounded-xl border border-line text-sm font-bold text-fg hover:border-emerald-500/60 transition-colors">
+          {allRooms ? '접기' : `방 ${count - ROOM_FOLD}개 더 보기`}
+        </button>
       )}
 
       {/* 온라인 게임 아이콘 — 방이 없어도 늘 보인다. 누르면 자리 남은 방이 있으면 바로 들어가고, 없으면 새 방(킹수학 «온라인 게임» 칸처럼) */}
