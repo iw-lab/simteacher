@@ -64,9 +64,9 @@ export function SiteCard({ site, i, views }: { site: LearningSite; i: number; vi
       </div>
 
       <div className="p-3 sm:p-6 flex flex-col flex-1">
-        <div className="flex items-center gap-2 mb-2 sm:mb-3 min-w-0">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 whitespace-nowrap mb-2 sm:mb-3 min-w-0">
           <Badge variant="primary">{site.subject}</Badge>
-          <span className="hidden sm:inline-flex"><Badge variant="outline">{site.target}</Badge></span>
+          <span className="hidden sm:inline-flex max-w-full min-w-0"><Badge variant="outline" className="max-w-full min-w-0"><span className="truncate" title={site.target}>{site.target}</span></Badge></span>
           <time
             dateTime={site.updated ?? site.added}
             className={`ml-auto shrink-0 text-xs tabular-nums ${site.updated ? 'font-semibold text-primary-600 dark:text-primary-300' : 'text-muted-fg'}`}
