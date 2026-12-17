@@ -36,6 +36,7 @@ try {
     await p.evaluate(() => localStorage.removeItem('ssam.meal'))
     await p.setRequestInterception(true); p.on('request', (r) => (/neis\.go\.kr|schooldesk-meal/.test(r.url()) ? r.abort() : r.continue()))
     await p.reload({ waitUntil: 'networkidle2' })
+    await p.waitForFunction(() => /못 불러왔어요/.test(document.querySelector('[data-testid=school-meal]')?.innerText || ''), { timeout: 15000 }).catch(() => {})
     ok(/못 불러왔어요/.test(await text(p, 'school-meal')), `${w}: 나이스가 막히면 «못 불러왔어요»`)
     ok(!errs.length, `${w}: 오류 0 ${errs[0] ?? ''}`)
     await ctx.close()
