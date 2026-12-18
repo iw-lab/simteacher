@@ -25,6 +25,11 @@ try {
     await p.evaluate(() => [...document.querySelectorAll('[data-testid=school-hit]')].find((x) => x.innerText.includes('서울옥수초')).click())
     const m = await meal(p); ok(!!m, `${w}: 고르면 급식 «${m.slice(0, 50)}»`)
     await p.reload({ waitUntil: 'networkidle2' }); ok(!!(await meal(p)), `${w}: 새로고침해도 남는다`)
+    // 전국 인기 급식(2026-12-18) — 넓은 화면은 줄 오른쪽 끝에 1~3위 · 폰은 숨김 · 급식 글을 밀어내지 않는다
+    const nat = await p.waitForSelector('[data-testid=meal-national]', { timeout: 15000 }).then(() => p.$eval('[data-testid=meal-national]', (e) => ({ on: e.getBoundingClientRect().width > 0, n: [...e.querySelectorAll('b')].filter((b) => b.getBoundingClientRect().width > 0).length }))).catch(() => null)
+    if (nat) ok(w >= 1536 ? nat.on && nat.n === 3 : !nat.on, `${w}: 전국 인기 ${nat.on ? nat.n + '개' : '숨김'}`)
+    else console.log(`   ${w}: 이번 주 표 없음 — 전국 인기 생략`)
+    if (w >= 1280) ok(await p.$eval('[data-testid=school-meal]', (e) => e.getBoundingClientRect().width) > 200, `${w}: 급식 글 자리 200px+`)
     const vac = await text(p, 'school-vacation'); console.log(`   ${w}: 방학 «${vac}»`)
     await p.click('[data-testid=school-today-open]')
     ok((await p.$$('[data-testid=school-today-panel] li')).length >= 1, `${w}: 펼치면 다음 급식`)

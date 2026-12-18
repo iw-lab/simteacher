@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { CalendarDays, ChevronDown, Search, UtensilsCrossed } from 'lucide-react'
 import { MY_SCHOOL_KEY, medalRank, readMySchool, type MySchool } from '@/lib/school-league'
 import { MealVote } from '@/components/home/MealVote'
-import { voteOpen, votedToday } from '@/lib/meal-vote'
+import { fetchVotes, voteOpen, votedToday, type Count } from '@/lib/meal-vote'
 import { AIR_DOT, SkyIcon, useLocal } from '@/components/home/Weather'
 import { AllergyPicker, Dishes, usePicks } from '@/components/home/Allergy'
 import { AIR_NAME, outdoor, SKY_NAME } from '@/lib/school-weather'
@@ -72,6 +72,14 @@ export function SchoolToday({ className = '' }: { className?: string }) {
   const lunch = voteOpen(now) ? meals?.find((m) => m.d === day) : undefined
   const ask = !!lunch && !votedToday(now)
   const searching = ready && (!school || finding)
+  // 이번 주 전국 인기 메뉴(급식 한 표 합계) — 넓은 화면 줄 오른쪽 끝에 작게(2026-12-18 «1~3위, 길면 1등만»). 표를 던지면 다시 받는다
+  const [top, setTop] = useState<Count[]>([])
+  useEffect(() => {
+    if (!school || !day) return
+    let dead = false
+    void fetchVotes(school.c).then((b) => { if (!dead && b) setTop(b.top) })
+    return () => { dead = true }
+  }, [school, day, voted])
 
   return (
     <section data-testid="school-today" aria-label="우리 학교 급식" className={`rounded-xl border border-line bg-card ${open ? 'xl:shadow-2xl' : ''} ${className}`}>
@@ -92,6 +100,7 @@ export function SchoolToday({ className = '' }: { className?: string }) {
             {ask && <span data-testid="meal-ask" className="shrink-0 rounded-full bg-orange-500 px-2.5 py-0.5 font-bold text-white dark:bg-orange-400 dark:text-orange-950">한 표</span>}
             {vac && <span data-testid="school-vacation" className="shrink-0 rounded-full bg-sky-500/15 px-2.5 py-0.5 font-bold text-sky-700 dark:text-sky-300 tabular-nums">{vac}</span>}
             {rank && <span className="hidden md:inline shrink-0 font-bold text-amber-600 dark:text-amber-400 tabular-nums">종합 {rank}위</span>}
+            <NationalTop top={top} />
             <ChevronDown className={`w-4 h-4 shrink-0 text-muted-fg transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden />
           </button>
         )}
@@ -137,6 +146,24 @@ export function SchoolToday({ className = '' }: { className?: string }) {
         </div>
       )}
     </section>
+  )
+}
+
+/** 전국 인기 메뉴 — 넓은 화면만. xl(1280~) = 1위만, 2xl(1536~) = 1~3위. 이름이 길면 자른다(줄의 급식 글이 먼저 보여야 한다) */
+function NationalTop({ top }: { top: Count[] }) {
+  if (!top.length) return null
+  const three = top.slice(0, 3)
+  return (
+    <span data-testid="meal-national" title={`이번 주 전국 인기 급식 — ${top.map((x, i) => `${i + 1}위 ${x.d} ${x.n}표`).join(' · ')}`}
+      className="hidden xl:inline-flex shrink-0 items-center gap-1.5 border-l border-line pl-2 text-xs text-muted-fg">
+      <span className="shrink-0">전국 인기</span>
+      {three.map((x, i) => (
+        <span key={x.d} className={`${i ? 'hidden 2xl:inline-flex' : 'inline-flex'} items-center gap-0.5 min-w-0`}>
+          <b className="text-orange-600 dark:text-orange-400 tabular-nums">{i + 1}</b>
+          <span className={`${i ? 'max-w-[6.5em]' : 'max-w-[9em]'} truncate text-fg`}>{x.d}</span>
+        </span>
+      ))}
+    </span>
   )
 }
 
