@@ -149,14 +149,14 @@ export function SchoolToday({ className = '' }: { className?: string }) {
   )
 }
 
-/** 전국 인기 메뉴 — 넓은 화면만. xl(1280~) = 1위만, 2xl(1536~) = 1~3위. 이름이 길면 자른다(줄의 급식 글이 먼저 보여야 한다) */
+/** 전국 친구들이 고른 메뉴(서버가 학교 3곳 넘게 고른 것만 준다 · 2026-12-18 «더 안전하게») — 넓은 화면만. xl(1280~) = 1위만, 2xl(1536~) = 1~3위. 이름이 길면 자른다(줄의 급식 글이 먼저 보여야 한다) */
 function NationalTop({ top }: { top: Count[] }) {
   if (!top.length) return null
   const three = top.slice(0, 3)
   return (
-    <span data-testid="meal-national" title={`이번 주 전국 인기 급식 — ${top.map((x, i) => `${i + 1}위 ${x.d} ${x.n}표`).join(' · ')}`}
+    <span data-testid="meal-national" title={`이번 주 전국 친구들이 «급식 한 표»로 고른 메뉴(학교 3곳 넘게 고른 것만 · 학교 이름은 안 나와요) — ${top.map((x, i) => `${i + 1}위 ${x.d} ${x.n}표`).join(' · ')}`}
       className="hidden xl:inline-flex shrink-0 items-center gap-1.5 border-l border-line pl-2 text-xs text-muted-fg">
-      <span className="shrink-0">전국 인기</span>
+      <span className="shrink-0">전국 친구들 투표</span>
       {three.map((x, i) => (
         <span key={x.d} className={`${i ? 'hidden 2xl:inline-flex' : 'inline-flex'} items-center gap-0.5 min-w-0`}>
           <b className="text-orange-600 dark:text-orange-400 tabular-nums">{i + 1}</b>
