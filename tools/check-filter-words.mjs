@@ -5,7 +5,8 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import path from 'node:path'
 const OUT = process.argv[2] || 'out'
-const WORDS = /게임|game/i
+// 해외 언어판(/en/ 등 · 2026-12-19)도 같은 필터에 걸린다 — 일·중·서·베 «게임» 낱말까지
+const WORDS = /게임|game|ゲーム|游戏|遊戲|juego|trò chơi/i
 const pages = []
 const walk = (d) => { for (const f of readdirSync(d)) { const p = path.join(d, f); if (statSync(p).isDirectory()) walk(p); else if (f === 'index.html') pages.push(p) } }
 walk(OUT)

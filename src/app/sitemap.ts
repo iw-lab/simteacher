@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next'
 import { getAllPosts } from '@/lib/blog'
 import { SITE_URL, IS_MAIN_SITE } from '@/lib/siteUrl'
+import { GLOBAL_LANGS } from '@/data/global'
 
 export const dynamic = 'force-static'
 
@@ -18,5 +19,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     changeFrequency: 'monthly' as const,
     priority: 0.5,
   }))
-  return [...pages, ...posts]
+  // 해외 언어판(2026-12-19) — src/data/global.ts
+  const langs = GLOBAL_LANGS.map((l) => ({ url: `${SITE_URL}/${l}/`, changeFrequency: 'weekly' as const, priority: 0.8 }))
+  return [...pages, ...langs, ...posts]
 }

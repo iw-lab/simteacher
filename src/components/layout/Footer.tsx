@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { GLOBAL_LANGS, LANG_LABEL } from '@/data/global'
 import { Github, Mail } from 'lucide-react'
 import { siteConfig } from '@/data/siteConfig'
 
@@ -109,6 +110,12 @@ export function Footer() {
         {/* Copyright */}
         <div className="mt-12 pt-8 border-t border-line">
           <div className="flex flex-col items-center gap-3">
+            {/* 해외 언어판 길 — 검색엔진이 링크로도 찾게(2026-12-19 · src/data/global.ts) */}
+            <nav aria-label="Languages" className="flex flex-wrap justify-center gap-x-3 gap-y-1 text-xs text-muted-fg">
+              {GLOBAL_LANGS.map((l) => (
+                <Link key={l} href={`/${l}/`} hrefLang={l} className="hover:text-fg hover:underline">{LANG_LABEL[l]}</Link>
+              ))}
+            </nav>
             <p className="text-center text-muted-fg text-sm">
               © {currentYear} 선행쌤. All rights reserved.
             </p>
