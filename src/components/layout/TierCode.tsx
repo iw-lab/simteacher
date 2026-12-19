@@ -67,8 +67,8 @@ export function TierCode() {
             <>
               <p className="mt-1 text-sm text-muted-fg">게임 첫 화면의 티어 배지를 누르면 «내 코드»가 있어요. 여기에 한 번 넣어 두면 선행쌤에서 여는 모든 게임에 티어가 이어져요.</p>
               <input value={typed} onChange={(e) => setTyped(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') void save() }} inputMode="text" autoCapitalize="characters" spellCheck={false} maxLength={9} placeholder="ABCD-2345"
-                className="mt-2 w-full min-h-[44px] rounded-xl border border-line bg-bg px-3 font-mono text-lg tracking-widest uppercase text-fg" aria-label="내 코드 8글자" />
-              <button type="button" onClick={() => void save()} className="mt-2 w-full min-h-[44px] rounded-xl bg-fg text-bg font-bold">넣기</button>
+                className="mt-2 w-full min-h-[44px] rounded-xl border border-line bg-[var(--background)] px-3 font-mono text-lg tracking-widest uppercase text-fg" aria-label="내 코드 8글자" />
+              <button type="button" onClick={() => void save()} className="mt-2 w-full min-h-[44px] rounded-xl bg-fg text-[var(--background)] font-bold">넣기</button>
               {msg && <p className="mt-1 text-sm text-red-500" role="status">{msg}</p>}
             </>
           )}

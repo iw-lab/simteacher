@@ -50,6 +50,7 @@
 @theme inline {
   --color-surface: var(--background);
   --color-fg: var(--foreground);
+  --color-bg: var(--background); /* bg-bg·text-bg — 없던 토큰이라 조용히 무시돼 글자가 안 보였다(2026-12-19) · 🔒 tools/check-color-tokens.mjs */
   --color-card: var(--card);
   --color-card-fg: var(--card-foreground);
   --color-muted: var(--muted);

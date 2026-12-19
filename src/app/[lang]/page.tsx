@@ -40,7 +40,7 @@ export default async function GlobalHome({ params }: { params: Promise<{ lang: s
     itemListElement: cards.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, url: c.url })),
   }
   return (
-    <div className="relative min-h-screen pt-20 md:pt-24 pb-12" lang={lang}>
+    <div className="relative min-h-screen pt-20 md:pt-24 pb-12 [word-break:normal] [overflow-wrap:anywhere]" lang={lang}>
       {/* 뿌리 레이아웃은 lang="ko" 하나 — 이 페이지 언어를 문서에 알린다(화면 읽기·번역기) */}
       <script dangerouslySetInnerHTML={{ __html: `document.documentElement.lang=${JSON.stringify(lang)}` }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
@@ -48,7 +48,7 @@ export default async function GlobalHome({ params }: { params: Promise<{ lang: s
         <nav aria-label="Language" className="mb-6 flex flex-wrap gap-2 text-sm">
           {GLOBAL_LANGS.map((l) => (
             <Link key={l} href={`/${l}/`} hrefLang={l} aria-current={l === lang ? 'page' : undefined}
-              className={`rounded-full border border-line px-3 py-1 ${l === lang ? 'bg-fg text-bg font-bold' : 'text-muted-fg hover:text-fg'}`}>
+              className={`rounded-full border border-line px-3 py-1 ${l === lang ? 'bg-primary-500 text-white font-bold' : 'text-muted-fg hover:text-fg'}`}>
               {LANG_LABEL[l]}
             </Link>
           ))}
@@ -67,7 +67,7 @@ export default async function GlobalHome({ params }: { params: Promise<{ lang: s
                 <div className="p-4">
                   <h2 className="text-lg font-bold text-fg">{c.name}</h2>
                   <p className="mt-1 text-sm text-muted-fg">{c.line}</p>
-                  <span className="mt-3 inline-block rounded-full bg-fg px-4 py-1.5 text-sm font-bold text-bg group-hover:opacity-90">▶ {ui.play}</span>
+                  <span className="mt-3 inline-block rounded-full bg-primary-500 px-4 py-1.5 text-sm font-bold text-white group-hover:opacity-90">▶ {ui.play}</span>
                 </div>
               </a>
             </li>
