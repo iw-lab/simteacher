@@ -185,7 +185,7 @@ export const learningSites: LearningSite[] = [
     target: '초등 3~6학년',
     tech: ['JavaScript', 'Canvas', 'Cloudflare Pages · Workers · Durable Objects'],
     image: '/images/portfolio/english-kingdom.webp',
-    url: 'https://english-kingdom.pages.dev/',
+    url: 'https://english-wangguk.pages.dev/',
   },
   {
     slug: 'gwisin-dungeon',
