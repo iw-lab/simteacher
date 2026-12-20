@@ -165,6 +165,29 @@ export const teacherTools: TeacherTool[] = [
 
 export const learningSites: LearningSite[] = [
   {
+    slug: 'english-kingdom',
+    added: '2026-12-20T12:01',
+    name: '영어왕국 키우기',
+    subject: '영어',
+    category: '영어',
+    tags: ['영어', '공부·연습', '학교 대항', '수업 보조 도구'],
+    tagline: '영어 문장을 읽고 물건을 제자리에 놓을 때마다 우리 학교 깃발이 지도에 서는 영어 읽기 땅따먹기',
+    description:
+      '“Put the red ball under the desk.” 같은 영어 지시문을 읽고 듣고, 맞는 물건을 맞는 자리에 놓는 영어 읽기 게임입니다. 맞히면 고른 공터에 우리 학교 물건이 쌓이고, 12자리 가운데 7자리를 채우면 학교 깃발이 섭니다. 깃발이 선 땅에 붙은 공터로 이어 가며 육각 한국 지도를 학교끼리 넓혀 갑니다. 타자왕국·셈왕국 키우기의 형제 게임입니다.',
+    features: [
+      '전국 육각 지도 75,775칸 — 깃발에 학교 글자 한 자, 이어서 딸 수 있는 칸은 반짝인다',
+      '문장 17단계 — 물건 고르기부터 두 가지 지시·대화 듣기·안내 방송·조건으로 고르기까지',
+      '맞히는 속도와 정확도를 함께 보고 단계를 올리고, 버거우면 다시 내린다',
+      '영어 문장을 소리로 읽어 준다(AI 목소리)',
+      '모드 4종 — 깃발 세우기 · 90초 읽기 · 하트 셋 · 오늘의 주문(전국이 같은 10문장)',
+      '계정·개인정보 없음 — 학교는 목록에서 고르기만, 순위에는 학교별 합계만 보인다',
+    ],
+    target: '초등 3~6학년',
+    tech: ['JavaScript', 'Canvas', 'Cloudflare Pages · Workers · Durable Objects'],
+    image: '/images/portfolio/english-kingdom.webp',
+    url: 'https://english-kingdom.pages.dev/',
+  },
+  {
     slug: 'gwisin-dungeon',
     added: '2026-11-26T13:30',
     updated: '2026-12-17',
