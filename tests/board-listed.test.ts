@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { execFileSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { learningSites } from '../src/data/projects'
+import { previewSites } from '../src/data/preview'
 import { BOARD_ALIAS, MAKE_ROOM_GAMES, NO_MAKE_ROOM, makeRoomUrl } from '../src/lib/live-rooms'
 
 // 커밋된 등록표를 읽는다 — 다른 세션이 등재하다 만 편집(작업 폴더)이 남의 배포까지 막지 않게(2026-12-17 zombie-jump)
@@ -15,9 +16,13 @@ describe('방 게시판 ↔ 선행쌤 목록', () => {
     expect(rows.length).toBeGreaterThan(5)
     const by = new Map(learningSites.map((s) => [s.slug, s.url && new URL(s.url).host]))
     for (const [g, slug] of Object.entries(BOARD_ALIAS)) by.set(g, by.get(slug))
-    expect(rows.filter(([g, h]) => by.get(g) !== h).map(([g]) => g)).toEqual([])
+    // «출시 전» 칸에 같은 주소로 있으면 등재 중간 단계 — 방 목록·방 만들기는 정식으로 옮길 때 붙인다(2026-12-22 주사위 땅사기)
+    const pre = new Map(previewSites.map((s) => [s.slug, s.url && new URL(s.url).host]))
+    const isPreview = ([g, h]: string[]) => !by.has(g) && pre.get(g) === h
+    const listed = rows.filter((r) => !isPreview(r))
+    expect(listed.filter(([g, h]) => by.get(g) !== h).map(([g]) => g)).toEqual([])
     // 🔴 선행쌤 «방 만들기»에도 전부 있어야 한다
-    expect(rows.map(([g]) => g).filter((g) => !(MAKE_ROOM_GAMES as readonly string[]).includes(g) && !NO_MAKE_ROOM[g])).toEqual([])
+    expect(listed.map(([g]) => g).filter((g) => !(MAKE_ROOM_GAMES as readonly string[]).includes(g) && !NO_MAKE_ROOM[g])).toEqual([])
   })
   it('한 게임은 «방 만들기 됨»·«아직 안 됨» 가운데 한 곳에만 있다 — 둘 다면 온라인 게임 칸에 두 번 뜬다(2026-12-11 귀신 던전)', () => {
     expect(MAKE_ROOM_GAMES.filter((g) => NO_MAKE_ROOM[g])).toEqual([])
