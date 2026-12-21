@@ -45,6 +45,9 @@ const ROWS: Row[] = [
     tagline: '숫자·무늬·색·낱말·계산·공간 — 여섯 가지 두뇌 놀이와 오늘의 미션' },
 
   // ── 놀며 배우기
+  // 2026-12-22 사용자 «일단 미출시 맨위에 올려줘. 선행쌤..» — 가장 늦게 올려 출시 전 탭 맨 위(갈래도 최근 것 먼저)
+  { slug: 'idol-dance', name: '아이돌 댄스 따라하기', kind: 'play', subject: '체육', target: '초등 1~6학년', url: 'https://idol-dance.pages.dev/',
+    tagline: '전자칠판 카메라 앞에서 화면 속 댄서를 따라 추면 몸짓을 읽어 점수와 별을 줘요 — 2~4명이 칸을 나눠 겨뤄요. 영상은 저장하지 않아요', added: '2026-12-22T08:30' },
   { slug: 'dotori-incremental', name: '도토리 키우기 인크리멘탈 게임', kind: 'play', subject: '수학', target: '초등 3~6학년', url: 'https://dotori-incremental.pages.dev/',
     tagline: '톡톡 도토리를 모으고 숲 친구를 불러 빈 언덕을 숲으로 — 셈 문제로 숲 기운을 채우고 만·억·조 큰 수를 읽어요', added: '2026-12-05T02:00' },
   { slug: 'civriver', name: '문명의 강', kind: 'play', subject: '사회', target: '초5~중3', url: 'https://civriver.pages.dev/',
@@ -119,3 +122,8 @@ export const PREVIEW_GROUPS: { kind: PreviewKind; title: string; note: string }[
   { kind: 'play', title: '놀며 배우기', note: '전략·방탈출·경주·교실 퀴즈 — 쉬는 시간에 먼저 해 보세요.' },
   { kind: 'teacher', title: '선생님 책상', note: '시험지·수업 설계·학급 업무.' },
 ];
+
+// 화면에 보이는 갈래 순서 — 가장 최근에 올린 카드가 있는 갈래가 먼저(2026-12-22 «미출시 맨위에» — 탭 맨 위 = 가장 늦게 올린 카드).
+//   같은 때면 PREVIEW_GROUPS 순서 그대로.
+const newest = (k: PreviewKind) => previewSites.find((s) => s.kind === k)?.added ?? '';
+export const previewGroupsShown = [...PREVIEW_GROUPS].sort((a, b) => newest(b.kind).localeCompare(newest(a.kind)));

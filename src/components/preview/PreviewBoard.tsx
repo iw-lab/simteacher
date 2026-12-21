@@ -3,9 +3,9 @@
 import { useEffect, useState } from 'react'
 import { fetchTotalCountsOnce } from '@/lib/community'
 import { SiteCard } from '@/components/home/Cards'
-import { PREVIEW_GROUPS, previewSites } from '@/data/preview'
+import { previewGroupsShown, previewSites } from '@/data/preview'
 
-// 출시 전 카드판 — 갈래마다 최근 올린 것이 맨 위(정렬은 data/preview.ts 의 previewSites).
+// 출시 전 카드판 — 갈래마다 최근 올린 것이 맨 위, 갈래도 최근 카드가 있는 쪽 먼저(정렬은 data/preview.ts).
 export function PreviewBoard() {
   const [totals, setTotals] = useState<Record<string, number> | null>(null)
   useEffect(() => {
@@ -19,7 +19,7 @@ export function PreviewBoard() {
   }, [])
   return (
     <div className="space-y-14">
-      {PREVIEW_GROUPS.map((g) => {
+      {previewGroupsShown.map((g) => {
         const sites = previewSites.filter((s) => s.kind === g.kind)
         return (
           <section key={g.kind} id={`preview-${g.kind}`} className="scroll-mt-24">
