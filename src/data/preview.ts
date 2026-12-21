@@ -18,6 +18,9 @@ const FIRST_BATCH = '2026-11-25T00:30';
 
 const ROWS: Row[] = [
   // ── 배우고 만들기
+  // 2026-12-22 사용자 «미출시 맨위에 올려봐» — 탭 첫 묶음(배우고 만들기) 맨 위에 선다
+  { slug: 'dice-land-buy-board', name: '주사위 땅사기 온라인 보드게임', kind: 'learn', subject: '사회·수학', target: '초등 3~6학년', url: 'https://dice-land-buy-board.pages.dev/',
+    tagline: '주사위를 굴려 세계 도시 20곳을 여행해요 — 도시 문제를 맞히면 반값에 땅을 사고, 통행료를 셈해 덤을 받아요. 봇·친구 방·반 전체로', added: '2026-12-22T04:00' },
   { slug: 'englishstep', name: '영어 말하기 스텝', kind: 'learn', subject: '영어', target: '초3~성인', url: 'https://english-speaking-step.pages.dev/',
     tagline: '왕초보가 첫날부터 입으로 말하는 영어 — 기기 안 인식기가 듣고, 대화 장면 6곳에서 볼일을 끝내요', added: '2026-11-27T02:44' },
   { slug: 'sonkkeut', name: '손끝공방', kind: 'learn', subject: '실과', target: '초1~중3', url: 'https://sonkkeut-enq.pages.dev/',

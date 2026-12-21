@@ -12,8 +12,9 @@ describe('출시 전 칸 — 최근 것이 맨 위', () => {
   it('노래 듣고 제목 가수 맞추기는 게임 칸으로 옮겼다 — 출시 전에 다시 넣지 않는다(2026-12-14 사용자 «출시전 말고 게임탭에»)', () => {
     expect(previewSites.some((s) => s.slug === 'song-title-singer-quiz')).toBe(false)
   })
-  it('가장 늦게 올린 영어 말하기 스텝이 배우고 만들기 첫 칸', () => {
-    expect(previewSites.filter((s) => s.kind === 'learn')[0].slug).toBe('englishstep')
+  it('가장 늦게 올린 주사위 땅사기가 출시 전 탭 맨 위(첫 묶음 첫 칸) — 2026-12-22 사용자 «미출시 맨위에»', () => {
+    expect(previewSites.filter((s) => s.kind === 'learn')[0].slug).toBe('dice-land-buy-board')
+    expect(previewSites.filter((s) => s.kind === 'learn')[1].slug).toBe('englishstep')
   })
   it('올린 때는 모두 날짜·시각 꼴', () => {
     for (const s of previewSites) expect(s.added).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/)
