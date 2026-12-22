@@ -12,8 +12,8 @@ describe('출시 전 칸 — 최근 것이 맨 위', () => {
   it('노래 듣고 제목 가수 맞추기는 게임 칸으로 옮겼다 — 출시 전에 다시 넣지 않는다(2026-12-14 사용자 «출시전 말고 게임탭에»)', () => {
     expect(previewSites.some((s) => s.slug === 'song-title-singer-quiz')).toBe(false)
   })
-  it('주사위 땅사기는 놀이 갈래 — 배우고 만들기에 두면 놀이 카드가 늘 때 통째로 아래로 밀린다(2026-12-22 사용자 «출시전에 없는데??»)', () => {
-    expect(previewSites.find((s) => s.slug === 'dice-land-buy-board')?.kind).toBe('play')
+  it('주사위 땅사기는 정식 칸으로 옮겼다 — 출시 전에 다시 넣지 않는다(2026-12-22 사용자 «정식으로 올려»)', () => {
+    expect(previewSites.some((s) => s.slug === 'dice-land-buy-board')).toBe(false)
   })
   it('온라인 3D 게임이 탭 맨 위 — 2026-12-22 사용자 «선행쌤 출시전 맨위에»', () => {
     expect(previewSites[0].slug).toBe('online-3d-rpg')
