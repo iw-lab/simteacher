@@ -18,9 +18,6 @@ const FIRST_BATCH = '2026-11-25T00:30';
 
 const ROWS: Row[] = [
   // ── 배우고 만들기
-  // 2026-12-22 사용자 «미출시 맨위에 올려봐» — 탭 첫 묶음(배우고 만들기) 맨 위에 선다
-  { slug: 'dice-land-buy-board', name: '주사위 땅사기 온라인 보드게임', kind: 'learn', subject: '사회·수학', target: '초등 3~6학년', url: 'https://dice-land-buy-board.pages.dev/',
-    tagline: '주사위를 굴려 세계 도시 20곳을 여행해요 — 도시 문제를 맞히면 반값에 땅을 사고, 통행료를 셈해 덤을 받아요. 봇·친구 방·반 전체로', added: '2026-12-22T04:00' },
   { slug: 'englishstep', name: '영어 말하기 스텝', kind: 'learn', subject: '영어', target: '초3~성인', url: 'https://english-speaking-step.pages.dev/',
     tagline: '왕초보가 첫날부터 입으로 말하는 영어 — 기기 안 인식기가 듣고, 대화 장면 6곳에서 볼일을 끝내요', added: '2026-11-27T02:44' },
   { slug: 'sonkkeut', name: '손끝공방', kind: 'learn', subject: '실과', target: '초1~중3', url: 'https://sonkkeut-enq.pages.dev/',
@@ -45,6 +42,9 @@ const ROWS: Row[] = [
     tagline: '숫자·무늬·색·낱말·계산·공간 — 여섯 가지 두뇌 놀이와 오늘의 미션' },
 
   // ── 놀며 배우기
+  // 2026-12-22 사용자 «미출시 맨위에» · «출시전에 없는데??» — 놀이인데 배우고 만들기에 두어 갈래째 아래로 밀렸다 → 놀이 갈래 · 때는 실제로 올린 08:33
+  { slug: 'dice-land-buy-board', name: '주사위 땅사기 온라인 보드게임', kind: 'play', subject: '사회·수학', target: '초등 3~6학년', url: 'https://dice-land-buy-board.pages.dev/',
+    tagline: '주사위를 굴려 세계 도시 20곳을 여행해요 — 도시 문제를 맞히면 반값에 땅을 사고, 통행료를 셈해 덤을 받아요. 봇·친구 방·반 전체로', added: '2026-12-22T08:33' },
   // 2026-12-22 사용자 «선행쌤 출시전 맨위에 일단 올려놔» — 가장 늦게 올린 카드 = 탭 맨 위
   { slug: 'online-3d-rpg', name: '온라인 3D 게임 · 메아리땅', kind: 'play', subject: '놀이', target: '초등 3학년~', url: 'https://online-3d-rpg.pages.dev/',
     tagline: '북지기·노래꾼·활시위 중 하나를 골라 넓은 들판을 누비는 3D 모험 — 부탁을 들어주고, 친구와 함께 흐려진 이름을 되찾아요', added: '2026-12-22T09:45' },
