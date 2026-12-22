@@ -16,8 +16,9 @@ describe('출시 전 칸 — 최근 것이 맨 위', () => {
     expect(previewSites.filter((s) => s.kind === 'learn')[0].slug).toBe('dice-land-buy-board')
     expect(previewSites.filter((s) => s.kind === 'learn')[1].slug).toBe('englishstep')
   })
-  it('어휘왕국 키우기가 탭 맨 위 — 2026-12-22 사용자 «선행쌤 출시전에 맨위에»', () => {
-    expect(previewSites[0].slug).toBe('eohwi-wangguk')
+  it('온라인 3D 게임이 탭 맨 위, 그다음 어휘왕국 — 2026-12-22 사용자 «선행쌤 출시전 맨위에»', () => {
+    expect(previewSites[0].slug).toBe('online-3d-rpg')
+    expect(previewSites[1].slug).toBe('eohwi-wangguk')
     expect(previewGroupsShown[0].kind).toBe(previewSites[0].kind)
   })
   it('올린 때는 모두 날짜·시각 꼴', () => {

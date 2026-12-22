@@ -45,6 +45,9 @@ const ROWS: Row[] = [
     tagline: '숫자·무늬·색·낱말·계산·공간 — 여섯 가지 두뇌 놀이와 오늘의 미션' },
 
   // ── 놀며 배우기
+  // 2026-12-22 사용자 «선행쌤 출시전 맨위에 일단 올려놔» — 가장 늦게 올린 카드 = 탭 맨 위
+  { slug: 'online-3d-rpg', name: '온라인 3D 게임 · 메아리땅', kind: 'play', subject: '놀이', target: '초등 3학년~', url: 'https://online-3d-rpg.pages.dev/',
+    tagline: '북지기·노래꾼·활시위 중 하나를 골라 넓은 들판을 누비는 3D 모험 — 부탁을 들어주고, 친구와 함께 흐려진 이름을 되찾아요', added: '2026-12-22T09:45' },
   // 2026-12-22 사용자 «선행쌤 출시전에 맨위에 일단 올려줘» — 가장 늦게 올린 카드 = 탭 맨 위
   { slug: 'eohwi-wangguk', name: '어휘왕국 키우기', kind: 'play', subject: '국어', target: '초등 1학년~성인', url: 'https://eohwi-wangguk.pages.dev/',
     tagline: '쉬운 낱말부터 속담·사자성어, 어른의 어려운 말까지 24단계 — 뜻을 맞혀 세계 지도에 우리 학교 깃발을 세워요', added: '2026-12-22T09:10' },
