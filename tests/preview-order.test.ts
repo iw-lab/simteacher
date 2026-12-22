@@ -15,10 +15,12 @@ describe('출시 전 칸 — 최근 것이 맨 위', () => {
   it('주사위 땅사기는 놀이 갈래 — 배우고 만들기에 두면 놀이 카드가 늘 때 통째로 아래로 밀린다(2026-12-22 사용자 «출시전에 없는데??»)', () => {
     expect(previewSites.find((s) => s.slug === 'dice-land-buy-board')?.kind).toBe('play')
   })
-  it('온라인 3D 게임이 탭 맨 위, 그다음 어휘왕국 — 2026-12-22 사용자 «선행쌤 출시전 맨위에»', () => {
+  it('온라인 3D 게임이 탭 맨 위 — 2026-12-22 사용자 «선행쌤 출시전 맨위에»', () => {
     expect(previewSites[0].slug).toBe('online-3d-rpg')
-    expect(previewSites[1].slug).toBe('eohwi-wangguk')
     expect(previewGroupsShown[0].kind).toBe(previewSites[0].kind)
+  })
+  it('어휘왕국 키우기는 정식 칸으로 옮겼다 — 출시 전에 다시 넣지 않는다(2026-12-22 사용자 «선행쌤에 정식으로 올려»)', () => {
+    expect(previewSites.some((s) => s.slug === 'eohwi-wangguk')).toBe(false)
   })
   it('올린 때는 모두 날짜·시각 꼴', () => {
     for (const s of previewSites) expect(s.added).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/)
