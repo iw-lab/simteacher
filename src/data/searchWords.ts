@@ -4,6 +4,7 @@
 //   «게임·놀이» 같은 말은 적지 않는다 — 찾기가 알아서 뺀다(lib/catalog.ts FILLER).
 export const SEARCH_WORDS: Record<string, string> = {
   // ── 교실 놀이·학습 사이트 · 수업 보조 도구
+  'rts-war-game': '전략 실시간 스타크래프트 전쟁 전투 군대 부대 지휘 기지 짓기 연필 지우개 문구 책상 셈 연산 사칙연산 덧셈 뺄셈 곱셈 나눗셈 구구단 분수 소수 수학 컴퓨터 대결 수준별 단계',
   'english-word-planet': '영단어 단어 스펠링 철자 숙어 속담 듣기 우주 로켓 외계 행성 땅따먹기 깃발 word english',
   'dice-land-buy-board': '부루마블 브루마블 모노폴리 보드게임 세계여행 세계 지리 도시 랜드마크 돈 경제 친구랑 온라인 멀티',
   'eohwi-wangguk': '어휘력 단어 국어 한국어 속담 사자성어 한자어 초성 맞춤법 세계지도 땅따먹기 깃발',
