@@ -31,3 +31,13 @@ export function safePulse(j: unknown): OpsPulse | null {
   const n = (v: unknown) => (typeof v === 'number' && Number.isInteger(v) && v >= 0 && v < 1e6 ? v : 0)
   return { asks: n(o.asks), review: n(o.review), flagged: n(o.flagged) }
 }
+
+let once: Promise<KidGame[] | null> | null = null
+/** 한 화면에서 여러 칸(학생이 만든 칸·찾기)이 불러도 요청은 한 번 — 못 읽으면 null */
+export function fetchKidGamesOnce(): Promise<KidGame[] | null> {
+  once ??= fetch(`${WHILEPLAY_ORIGIN}/api/showcase`)
+    .then((r) => (r.ok ? r.json() : null))
+    .then(safeGames)
+    .catch(() => null)
+  return once
+}

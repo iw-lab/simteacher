@@ -88,10 +88,11 @@ export function PopularStrip() {
   return (
     <section aria-labelledby="popular-title" className="mb-6">
       <div className="flex items-end justify-between gap-3 mb-3">
-        <h2 id="popular-title" className="inline-flex items-center gap-1.5 whitespace-nowrap text-lg md:text-xl font-extrabold text-fg">
+        {/* 넓은 화면은 두 줄로 접어(높이 42px) 오른쪽에 찾기 칸 자리를 낸다(2026-12-23) */}
+        <h2 id="popular-title" className="inline-flex items-center gap-1.5 whitespace-nowrap text-lg md:text-xl font-extrabold text-fg xl:grid xl:grid-cols-[auto_auto] xl:justify-start xl:gap-x-1.5 xl:gap-y-0 xl:leading-6">
           <Flame className="w-5 h-5 text-orange-500" />
           인기 순위
-          <span className="ml-1 text-sm font-medium text-muted-fg">48시간{grand > 0 && ` · 누적 ${grand.toLocaleString()}`}</span>
+          <span className="ml-1 text-sm font-medium text-muted-fg xl:ml-0 xl:col-span-2 xl:text-xs xl:leading-[18px] tabular-nums">48시간{grand > 0 && ` · 누적 ${grand.toLocaleString()}`}</span>
         </h2>
       </div>
 

@@ -3,9 +3,10 @@
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { Menu, X, Moon, Sun } from 'lucide-react'
+import { Menu, Search, X, Moon, Sun } from 'lucide-react'
 import { useTheme } from 'next-themes'
 import { navigation } from '@/data/siteConfig'
+import { FIND_EVENT } from '@/lib/home-search'
 import { VisitCounter } from '@/components/community/VisitCounter'
 
 export function Header() {
@@ -31,7 +32,7 @@ export function Header() {
   return (
     <header
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        isMenuOpen ? 'bg-card shadow-lg' : isScrolled ? 'glass shadow-lg' : 'bg-transparent'
+        isMenuOpen ? 'bg-card shadow-lg' : isScrolled ? 'bg-card/95 backdrop-blur-md border-b border-line shadow-lg' : 'bg-transparent'
       }`}
     >
       <div className="max-w-[1800px] mx-auto px-4 sm:px-6 lg:px-10">
@@ -74,7 +75,7 @@ export function Header() {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`px-4 py-2 rounded-lg text-[15px] font-medium transition-all duration-200 ${
+                  className={`px-3 2xl:px-4 py-2 rounded-lg whitespace-nowrap text-[15px] font-medium transition-all duration-200 ${
                     isActive
                       ? 'text-primary-600 dark:text-primary-300 bg-primary-100 dark:bg-primary-500/15'
                       : 'text-muted-fg hover:text-fg hover:bg-muted'
@@ -90,6 +91,22 @@ export function Header() {
           <div className="flex items-center space-x-0.5 min-[360px]:space-x-2">
             {/* 방문자 수 — 상단에 둔다(2026-10-23 «총 방문자와 오늘 방문자 수를 상단으로») */}
             <VisitCounter compact />
+
+            {/* 찾기 — 어느 쪽에서든, 얼마나 내려갔든(2026-12-23 «검색이 잘 안 보인다») */}
+            <Link
+              href="/#find"
+              data-testid="header-find"
+              aria-label="놀이·도구 찾기"
+              title="찾기"
+              onClick={(e) => {
+                if (pathname !== '/') return
+                e.preventDefault()
+                window.dispatchEvent(new CustomEvent(FIND_EVENT))
+              }}
+              className="hidden sm:inline-flex p-2 rounded-lg text-primary-600 dark:text-primary-300 hover:bg-muted transition-colors"
+            >
+              <Search className="w-5 h-5" />
+            </Link>
 
             {/* Theme Toggle */}
             {mounted && (
@@ -121,6 +138,19 @@ export function Header() {
         {isMenuOpen && (
           <div className="xl:hidden py-4 border-t border-line bg-card rounded-b-2xl">
             <nav className="flex flex-col space-y-1">
+              {/* 폰 머리말엔 돋보기 자리가 없다(방문자 수가 로고에 붙는다) — 메뉴 첫 줄에 */}
+              <Link
+                href="/#find"
+                onClick={(e) => {
+                  setIsMenuOpen(false)
+                  if (pathname !== '/') return
+                  e.preventDefault()
+                  window.dispatchEvent(new CustomEvent(FIND_EVENT))
+                }}
+                className="sm:hidden px-4 py-3 rounded-lg text-base font-bold text-primary-600 dark:text-primary-300 inline-flex items-center gap-2"
+              >
+                <Search className="w-5 h-5" /> 찾기
+              </Link>
               {navigation.map((item) => {
                 const isActive =
                   item.href === '/'

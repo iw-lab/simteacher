@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { ArrowRight, ChevronLeft, ChevronRight, Gamepad2 } from 'lucide-react'
 import { recordClick } from '@/lib/community'
 import { learningSites } from '@/data/projects'
-import { WHILEPLAY_ORIGIN, playUrl, safeGames, thumbUrl, type KidGame } from '@/lib/kid-games'
+import { fetchKidGamesOnce, playUrl, thumbUrl, type KidGame } from '@/lib/kid-games'
 import { AUTO_ADVANCE_MS } from '@/components/community/PopularStrip'
 import { OwnerWhileplayPulse } from '@/components/home/OwnerWhileplayPulse'
 
@@ -23,10 +23,7 @@ export function KidGames() {
   const hover = useRef(false)
   useEffect(() => {
     let alive = true
-    fetch(`${WHILEPLAY_ORIGIN}/api/showcase`)
-      .then((r) => (r.ok ? r.json() : null))
-      .then((j) => alive && setGames(safeGames(j)))
-      .catch(() => {})
+    void fetchKidGamesOnce().then((g) => alive && setGames(g))
     return () => { alive = false }
   }, [])
 

@@ -5,13 +5,12 @@ import Link from 'next/link'
 import { ArrowRight, ChevronDown, Lock, Search, X } from 'lucide-react'
 import { Badge } from '@/components/ui/Badge'
 import { fetchTotalCountsOnce } from '@/lib/community'
-import { newestFirst } from '@/lib/ranking'
-import { findElsewhere, findSites, gameSites, GAME_KINDS, GAME_SUBJECTS } from '@/lib/catalog'
+import { gameSites, searchAll, GAME_KINDS, GAME_SUBJECTS } from '@/lib/catalog'
+import { setHomeQuery, useHomeQuery } from '@/lib/home-search'
+import { SEARCH_ALL } from '@/components/home/HomeSearch'
 import { SiteCard, ToolCard } from '@/components/home/Cards'
-import { previewSites } from '@/data/preview'
 import {
   learningSites,
-  teacherTools,
   type LearningSite,
   type SiteTag,
 } from '@/data/projects'
@@ -116,7 +115,8 @@ function FilterMenu(props: Parameters<typeof ChipRow>[0]) {
 export function Catalog() {
   const [subject, setSubject] = useState<SiteTag | ''>('')
   const [kind, setKind] = useState<SiteTag | ''>('')
-  const [q, setQ] = useState('')
+  const q = useHomeQuery()   // 맨 위 찾기(HomeSearch)와 같은 말
+  const setQ = setHomeQuery
   const [totals, setTotals] = useState<Record<string, number> | null>(null)
   // 머리말의 «선행쌤»을 이미 첫 화면에서 누르면 길이 같아 Link 가 아무 일도 안 한다 —
   // 그때 찾는 말·과목·종류를 처음 상태로 되돌린다(2026-10-27 사용자 제보).
@@ -124,7 +124,7 @@ export function Catalog() {
     const reset = () => {
       setSubject('')
       setKind('')
-      setQ('')
+      setHomeQuery('')
     }
     window.addEventListener('ssamzip:home-reset', reset)
     return () => window.removeEventListener('ssamzip:home-reset', reset)
@@ -140,11 +140,11 @@ export function Catalog() {
   }, [])
   const views = (slug: string) => (totals ? totals[slug] ?? 0 : undefined)
 
-  // 새로 올린 곳이 맨 앞 — 위 인기 순위와 짝(2026-10-23 사용자)
-  const pool = useMemo(() => findSites(newestFirst(GAMES), q), [q])
+  // 새로 올린 곳이 맨 앞 — 위 인기 순위와 짝(2026-10-23 사용자). 찾는 말이 있으면 잘 맞는 것이 앞이고,
+  // 다른 세 탭(수업 보조 도구·선생님 도구·출시 전)도 같이 뒤진다 — 탭을 옮겨 다니며 찾지 않게(2026-11-30)
+  const other = useMemo(() => searchAll(q, SEARCH_ALL), [q])
+  const pool = other.games
   const sites = useMemo(() => pick(pool, subject, kind), [pool, subject, kind])
-  // 찾는 말이 있으면 다른 세 탭(수업 보조 도구·선생님 도구·출시 전)도 같이 뒤진다 — 탭을 옮겨 다니며 찾지 않게(2026-11-30)
-  const other = useMemo(() => findElsewhere(q, { sites: learningSites, teacher: teacherTools, preview: previewSites }), [q])
   const otherCount = other.tools.length + other.teacher.length + other.preview.length
   const GRID = 'grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-3 sm:gap-5'
   const otherHead = (testid: string, title: string, n: number, href: string) => (
@@ -164,7 +164,7 @@ export function Catalog() {
         <div className="mb-3 md:mb-4 flex flex-col md:flex-row md:items-center gap-3 md:gap-4">
         <h2 className="whitespace-nowrap text-xl md:text-2xl font-extrabold tracking-tight text-fg">
           <span className="gradient-text">교실 놀이·학습 사이트</span> {GAMES.length}개
-          <span className="ml-2 text-sm font-medium text-muted-fg">새로 올린 순</span>
+          <span className="ml-2 text-sm font-medium text-muted-fg">{q.trim() ? `찾은 것 ${sites.length}개` : '새로 올린 순'}</span>
         </h2>
 
         <label className="relative block w-full md:w-auto md:flex-1 md:min-w-0 max-w-md">
@@ -175,8 +175,8 @@ export function Catalog() {
             data-testid="catalog-search"
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="도구·출시 전까지 모두 찾기 (예: 구구단, 뽑기)"
-            className="[&::-webkit-search-cancel-button]:hidden w-full h-11 pl-11 pr-11 rounded-2xl border border-line bg-card text-[15px] text-fg placeholder:text-muted-fg focus:outline-none focus:border-primary-500/60"
+            placeholder="놀이·도구 찾기 (예: 축구, 구구단)"
+            className="[&::-webkit-search-cancel-button]:hidden w-full h-11 pl-11 pr-11 rounded-2xl border-2 border-primary-500/50 bg-card text-[15px] text-fg placeholder:text-muted-fg focus:outline-none focus:border-primary-500"
           />
           {q && (
             <button
@@ -214,6 +214,12 @@ export function Catalog() {
             pool={pick(pool, subject, '')}
           />
         </div>
+
+        {other.instead && (
+          <p className="pb-5 text-muted-fg" data-testid="catalog-instead">
+            «<b className="text-fg">{q.trim()}</b>» 놀이는 이 목록에 아직 없어요. 대신 다른 운동을 보여 드려요.
+          </p>
+        )}
 
         {sites.length === 0 && (
           <p className={`${otherCount ? 'py-6' : 'py-16'} text-center text-muted-fg`} data-testid="catalog-empty">

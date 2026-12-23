@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { PopularStrip } from '@/components/community/PopularStrip'
 import { LiveRooms } from '@/components/community/LiveRooms'
 import { Catalog } from '@/components/home/Catalog'
+import { HomeSearch } from '@/components/home/HomeSearch'
 import { HomeShelves } from '@/components/home/HomeShelves'
 import { KidGames } from '@/components/home/KidGames'
 import { RecentStrip } from '@/components/home/RecentStrip'
@@ -66,7 +67,9 @@ export default function Home() {
             <RecentStrip className="mb-3" />
             {/* 우리 학교 급식·방학 한 줄(2026-12-17 «선행쌤에 와야 하는 이유») · tests/school-today.test.ts · tools/check-school-today.mjs */}
             {/* 넓은 화면 = «인기 순위» 제목 오른쪽 빈자리(펼치면 겹쳐 뜬다) — 한 줄을 더 쌓으면 온라인 방이 첫 화면 위쪽 절반 밖으로 밀린다(505px 실측 🔒 check-live-rooms) */}
-            <div className="xl:relative xl:pt-3">
+            {/* 찾기 = 넓은 화면 «인기 순위» 제목과 급식 줄 사이 빈자리(2026-12-23 «검색이 잘 안 보인다») · 폰 = 맨 윗줄 */}
+            <div className="xl:relative">
+              <HomeSearch className="mb-3 z-40 xl:mb-0 xl:absolute xl:left-[168px] xl:right-[calc(62%+14px)] xl:-top-0.5" />
               <SchoolToday className="mb-3 xl:mb-0 xl:absolute xl:right-0 xl:-top-0.5 xl:z-30 xl:w-[62%]" />
               <PopularStrip />
             </div>
