@@ -23,6 +23,10 @@ describe('출시 전 칸 — 최근 것이 맨 위', () => {
   it('어휘왕국 키우기는 정식 칸으로 옮겼다 — 출시 전에 다시 넣지 않는다(2026-12-22 사용자 «선행쌤에 정식으로 올려»)', () => {
     expect(previewSites.some((s) => s.slug === 'eohwi-wangguk')).toBe(false)
   })
+  it('영어어휘 행성정복은 정식 칸에 있다 — 출시 전에 겹쳐 넣지 않는다(2026-12-23 사용자 «선행쌤에 올려정식으로»)', () => {
+    expect(learningSites.some((s) => s.slug === 'english-word-planet')).toBe(true)
+    expect(previewSites.some((s) => s.slug === 'english-word-planet')).toBe(false)
+  })
   it('정식 카드 이름에 «게임»이 없다 — 첫 화면에 나와 학교 망이 사이트를 막는다. 긴 빌드 끝(check-filter-words)이 아니라 여기서 먼저 잡는다(2026-12-22)', () => {
     expect(learningSites.filter((s) => /게임|game/i.test(s.name)).map((s) => s.name)).toEqual([])
   })
