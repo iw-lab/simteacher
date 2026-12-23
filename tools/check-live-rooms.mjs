@@ -62,6 +62,7 @@ try {
     console.log(`  ${w}px: 온라인 놀이 아이콘 ${og.shown}개 · ${og.people.trim()} · 첫 칸 ${og.first}`)
     // 🔒 2026-11-03 «학교 순위 있는 게임은 인기 순위에도 최신순처럼 이번 주 1위를» — 최신순 카드에 1위 줄이 있는 게임은 인기 순위 카드에도
     await p.waitForSelector('[data-slug] [data-card-leader]', { timeout: 15000 }).catch(() => null)
+    await p.waitForSelector('[data-testid=popular-rail] a[data-slug] [data-card-leader]', { timeout: 15000 }).catch(() => null)   /* 인기 순위는 최신순보다 한 박자 늦게 온다 — 안 기다려 폰에서 «0장» 거짓 빨강(2026-12-23) */
     const lead = await p.evaluate(() => { const has = (el) => !!el.querySelector('[data-card-leader]'); const cat = new Map([...document.querySelectorAll('div[data-slug], a[data-slug]')].filter((e) => !e.closest('[data-testid=popular-rail]')).map((e) => [e.dataset.slug, has(e)]));
       const pop = [...document.querySelectorAll('[data-testid=popular-rail] a[data-slug]')].map((e) => ({ s: e.dataset.slug, has: has(e) })); return { pn: pop.length, n: [...cat.values()].filter(Boolean).length, miss: pop.filter((q) => cat.get(q.s) && !q.has).map((q) => q.s), popHas: pop.filter((q) => q.has).length }; })
     if (!lead.n) fails.push(`${w}: 최신순 카드에 이번 주 1위 줄이 하나도 없다(판을 못 읽음?)`)
