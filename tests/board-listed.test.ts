@@ -9,6 +9,9 @@ import { BOARD_ALIAS, MAKE_ROOM_GAMES, NO_MAKE_ROOM, makeRoomUrl } from '../src/
 
 // 커밋된 등록표를 읽는다 — 다른 세션이 등재하다 만 편집(작업 폴더)이 남의 배포까지 막지 않게(2026-12-17 zombie-jump)
 const BOARD = process.env.ROOM_BOARD_DIR || `${process.env.HOME}/Documents/dev/room-board`
+/** 배포는 됐지만 선행쌤에 올릴지 사용자 말이 아직 없는 게임 — 등재는 사용자만 정한다. 그동안 그 게임 방은 선행쌤에 안 뜰 뿐이다.
+ *  등재(정식·출시 전)되면 아래 시험이 빨강 → 이 줄을 지운다. 까닭 없이 넣지 않는다. */
+const WAIT_LISTING: Record<string, string> = { 'zodiac-fighting-game': '2026-12-24 배포 · 선행쌤 등재 말씀 없음(검수 12-29 뒤)' }
 describe('방 게시판 ↔ 선행쌤 목록', () => {
   it.runIf(existsSync(BOARD))('게시판 게임은 전부 같은 주소로 등재돼 있다', () => {
     const src = execFileSync('git', ['-C', BOARD, 'show', 'HEAD:src/games.js'], { encoding: 'utf8' })
@@ -19,7 +22,8 @@ describe('방 게시판 ↔ 선행쌤 목록', () => {
     // «출시 전» 칸에 같은 주소로 있으면 등재 중간 단계 — 방 목록·방 만들기는 정식으로 옮길 때 붙인다(2026-12-22 주사위 땅사기)
     const pre = new Map(previewSites.map((s) => [s.slug, s.url && new URL(s.url).host]))
     const isPreview = ([g, h]: string[]) => !by.has(g) && pre.get(g) === h
-    const listed = rows.filter((r) => !isPreview(r))
+    const listed = rows.filter((r) => !isPreview(r) && !(WAIT_LISTING[r[0]] && !by.has(r[0])))
+    expect(Object.keys(WAIT_LISTING).filter((g) => by.has(g) || pre.has(g))).toEqual([])   // 등재됐는데 남은 줄
     expect(listed.filter(([g, h]) => by.get(g) !== h).map(([g]) => g)).toEqual([])
     // 🔴 선행쌤 «방 만들기»에도 전부 있어야 한다
     expect(listed.map(([g]) => g).filter((g) => !(MAKE_ROOM_GAMES as readonly string[]).includes(g) && !NO_MAKE_ROOM[g])).toEqual([])
