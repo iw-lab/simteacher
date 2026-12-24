@@ -2883,6 +2883,29 @@ export const learningSites: LearningSite[] = [
     image: '/images/portfolio/zombie-jump.webp',
     url: 'https://zombie-jump.pages.dev/',
   },
+  {
+    slug: 'silverwing',
+    added: '2026-12-24T22:21',
+    name: '은빛 편대',
+    subject: '여러 과목',
+    category: '미술·놀이',
+    tags: ['여러 과목', '액션', '3D', '학교 대항'],
+    tagline: '낮게 나는 3D 하늘에서 여덟 지역을 되찾는 비행 작전 — 조난자를 구하면 동료기가 옆에 붙어 함께 날아요',
+    description:
+      '은빛 비행기를 손가락 하나로 끌어 산호섬·사막·얼음 바다·밤의 도시 같은 여덟 지역을 날아가는 놀이입니다. 총은 저절로 나가니 피하고 구하는 데만 마음을 쓰면 됩니다. 구명정 위에 잠깐 머물면 조난자를 구하고, 구한 조종사는 동료기를 타고 옆에서 함께 납니다. 공세 사이에 내려오는 보급 문제를 맞히면 장갑이 고쳐지고 화력이 오릅니다. 지역마다 서로 다른 거대한 상대가 기다리고, 져도 그 지역부터 다시 날 수 있습니다.',
+    features: [
+      '여덟 지역 · 큰 상대 8종 — 땅·바다·구름 위를 낮게 나는 3D 화면',
+      '보급 문제 240개 — 셈·영단어·우리말·상식 60개씩, 맞히면 장갑과 화력이 올라요',
+      '놀이 6가지 — 작전 · 3분 돌격 · 끝없는 하늘 · 보스 연속전 · 오늘의 작전 · 한 기기에서 둘이서',
+      '비행기 3종과 격납고 강화 6갈래 · 지역마다 훈장 4개 · 또리와 하람의 이야기',
+      '난이도 훈련·정규·에이스, 가속이 꺼진 학교 PC에서는 평면 화면으로 바뀌어요',
+      '가입·로그인 없음 · 광고·결제 없음 · 순위는 우리 학교 점수로만',
+    ],
+    target: '초등 전 학년',
+    tech: ['TypeScript', 'Vite', 'Three.js', 'Cloudflare Pages · Workers · Durable Objects'],
+    image: '/images/portfolio/silverwing.webp',
+    url: 'https://silverwing.pages.dev/',
+  },
 ];
 
 // 🔴 썸네일 주소 = 파일 + 내용 해시(tools/img-versions.mjs). 이미지가 1년 immutable 캐시라

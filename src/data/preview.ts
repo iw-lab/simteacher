@@ -66,8 +66,6 @@ const ROWS: Row[] = [
     tagline: '멈추지 않고 달리며 정답 빛알을 주워 룬을 채우는 학습 액션' },
   { slug: 'booster-island', name: '부스터 아일랜드', kind: 'play', subject: '여러 과목', target: '초등', url: 'https://booster-island.pages.dev/',
     tagline: '드리프트로 달리다 문제를 맞히면 부스터가 하나 더 켜지는 카트 경주' },
-  { slug: 'silverwing', name: '은빛 편대', kind: 'play', subject: '여러 과목', target: '초등', url: 'https://silverwing.pages.dev/',
-    tagline: '8단계를 나는 비행기 놀이 — 보급 상자의 문제를 맞히면 화력이 열려요. 한 기계로 둘이서도' },
   { slug: 'wordguard', name: '워드가드', kind: 'play', subject: '영어', target: '초등 3학년~', url: 'https://wordguard.pages.dev/',
     tagline: '영단어를 맞혀 마법의 왕국을 지키는 디펜스 놀이' },
   { slug: 'runegard', name: '룬가르드 연대기', kind: 'play', subject: '여러 과목', target: '초등 4~6학년', url: 'https://runegard.pages.dev/',
