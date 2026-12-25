@@ -2,6 +2,7 @@
 // 정적 사이트(next export)라 서버가 없다 — 전부 브라우저에서 Firestore 로 직접 읽고 쓴다.
 // 그래서 "무엇을 쓸 수 있는가"의 진짜 경계선은 firestore.rules 다. 이 파일은 편의 계층일 뿐,
 // 여기서 막는 것(길이·쿨다운)은 규칙에서도 한 번 더 막혀 있어야 한다.
+import { patientGet, within } from './patient'
 import {
   addDoc,
   collection,
@@ -198,12 +199,14 @@ export async function recordVisit(): Promise<void> {
   // 머리글 «오늘·전체» 칸이 통째로 사라졌다(2026-11-18 사용자 «입장 수 어디로 감»). REST 가 안 되면 SDK 로 한 번 더.
   try {
     await restCommitVisit(day)
-  } catch {
+  } catch (e) {
+    // 답이 늦은 것뿐이면 이미 세어졌을 수 있다 — 두 번 세지 않는다. 막힌 망의 SDK 는 끝나지 않으니 6초만 기다린다(2026-12-25)
+    if ((e as Error)?.name === 'TimeoutError') throw e
     const db = getDb()
-    await Promise.all([
+    await within(Promise.all([
       setDoc(doc(db, 'stats', `d_${day}`), { count: increment(1) }, { merge: true }),
       setDoc(doc(db, 'stats', 'total'), { count: increment(1) }, { merge: true }),
-    ])
+    ]), 6000)
   }
 
   // 쓰기가 성공한 뒤에 표시한다. 먼저 표시해 버리면 규칙 거절·네트워크 실패로 못 센 방문이
@@ -220,7 +223,7 @@ const FS_KEY = process.env.NEXT_PUBLIC_FIREBASE_API_KEY ?? ''
 
 /** REST 로 문서 하나의 count — 없으면 0(그날 첫 방문 전). 규칙상 stats 는 누구나 읽는다. */
 async function restCount(id: string): Promise<number> {
-  const r = await fetch(`${FS_DOCS}/stats/${id}?key=${FS_KEY}`, { cache: 'no-store', signal: AbortSignal.timeout(6000) })
+  const r = await patientGet(`${FS_DOCS}/stats/${id}?key=${FS_KEY}`)
   if (r.status === 404) return 0
   if (!r.ok) throw new Error(`stats ${id} ${r.status}`)
   const j = (await r.json()) as { fields?: { count?: { integerValue?: string; doubleValue?: number } } }
@@ -236,7 +239,7 @@ async function restCommitVisit(day: string): Promise<void> {
 
 /** 오늘 앱별 클릭 수(REST · 합계 문서 1개) — slug → 수. 그날 첫 클릭 전이면 빈 칸. */
 export async function fetchTodayClicks(day = todayKey()): Promise<Record<string, number>> {
-  const r = await fetch(`${FS_DOCS}/clickSum/${day}?key=${FS_KEY}`, { cache: 'no-store', signal: AbortSignal.timeout(6000) })
+  const r = await patientGet(`${FS_DOCS}/clickSum/${day}?key=${FS_KEY}`)
   if (r.status === 404) return {}
   if (!r.ok) throw new Error(`clickSum ${day} ${r.status}`)
   const j = (await r.json()) as { fields?: { c?: { mapValue?: { fields?: Record<string, { integerValue?: string; doubleValue?: number }> } } } }
@@ -253,10 +256,10 @@ export async function fetchVisitCounts(): Promise<VisitCounts> {
     /* REST 가 막힌 망이면 SDK 로 */
   }
   const db = getDb()
-  const [t, all] = await Promise.all([
+  const [t, all] = await within(Promise.all([
     getDoc(doc(db, 'stats', `d_${todayKey()}`)),
     getDoc(doc(db, 'stats', 'total')),
-  ])
+  ]), 10000)
   return {
     today: Number(t.data()?.count ?? 0),
     total: Number(all.data()?.count ?? 0),
