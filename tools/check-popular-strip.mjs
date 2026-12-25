@@ -7,6 +7,7 @@
 //   ⑥ 넘기기 단추 «‹» 는 1등 카드 왼쪽 가운데, «›» 는 7등 카드 오른쪽 가운데 — 2026-10-23 «그게 더 직관적이야»
 //   ⑤ 아래 카드(학습 게임·선생님 프로그램) 하나하나 밑에 «누적 N번» 조회수가 있다 — 2026-10-23 «모든 카드 밑에 누적 조회수»
 //   ⑦ 새로 올리거나 크게 고친 곳이 3칸마다 한 자리 — 첫 7장에 2곳 · 당겨 온 카드엔 순위 숫자가 없다 · 목록도 마지막 소식 순(2026-12-25)
+//   ⑧ 딱지가 썸네일을 가리지 않는다(2026-12-25 «썸네일 가림»)
 // 쓰기: node tools/check-popular-strip.mjs <주소>   (종료코드 0 통과 · 1 실패)
 import { createRequire } from 'node:module'
 import os from 'node:os'
@@ -30,6 +31,11 @@ for (const [w, lo, hi] of [[390, 3, 3], [1280, 7, 7], [1600, 7, 7]]) {
   const p = await open(w)
   const n = await visible(p)
   console.log(`① ${w}px 한 번에 ${n}장`)
+  const over = await p.$$eval('[data-fresh-badge]', (els) => ({ n: els.length, bad: els.filter((e) => { const g = e.closest('a').querySelector('img').parentElement.getBoundingClientRect(), r = e.getBoundingClientRect(); return r.top < g.bottom - 1 || e.scrollWidth > e.clientWidth + 1 }).length }))
+  console.log(`⑧ ${w}px 딱지 ${over.n}개 · 그림을 가리거나 잘린 것 ${over.bad}개`)
+  const skew = await p.$$eval('[data-testid=popular-rail] > li', (lis) => lis.filter((l) => { const n = l.querySelector('p.font-bold'), c = [...l.querySelectorAll('p')].find((x) => x.textContent.startsWith('48시간')); return Math.abs(n.getBoundingClientRect().left - c.getBoundingClientRect().left) > 2 }).length)
+  if (skew) fails.push(`⑧ ${w}px «48시간» 글자가 이름과 왼쪽 줄이 안 맞는다 ${skew}장`)
+  if (over.bad) fails.push(`⑧ ${w}px «새 소식»·«새로 나옴» 딱지가 그림을 가리거나 잘린다 ${over.bad}개`)
   if (n < lo || n > hi) fails.push(`① ${w}px ${n}장 (기대 ${lo}~${hi})`)
   if (w >= 1280) {
     const cw = await p.$eval('[data-testid=popular-rail] > li', (li) => li.getBoundingClientRect().width)
@@ -37,6 +43,8 @@ for (const [w, lo, hi] of [[390, 3, 3], [1280, 7, 7], [1600, 7, 7]]) {
   }
   if (w === 1280) {
     const a = await p.evaluate(() => {
+      // 맥이 바쁘면 재기 전에 저절로 넘어가 있다 — 처음으로 돌려놓고 같은 순간에 잰다(2026-12-25)
+      const el0 = document.querySelector('[data-testid=popular-rail]'); el0.style.scrollBehavior = 'auto'; el0.scrollLeft = 0; el0.style.scrollBehavior = ''
       const rail = document.querySelector('[data-testid=popular-rail]').getBoundingClientRect()
       const plain = (r) => r && { left: r.left, right: r.right, top: r.top, width: r.width, height: r.height }
       const box = (id) => plain(document.querySelector(`[data-testid=${id}]`)?.getBoundingClientRect())
@@ -65,7 +73,7 @@ for (const [w, lo, hi] of [[390, 3, 3], [1280, 7, 7], [1600, 7, 7]]) {
       const cut = new Date(Date.now() - 12 * 864e5).toISOString().slice(0, 10)
       const clip = [...document.querySelectorAll('[data-fresh-badge]')].slice(0, 7).filter((e) => { const a = e.getBoundingClientRect(), c = e.closest('a').getBoundingClientRect(); return a.left < c.left || a.right > c.right }).length
       return { recent: dates.filter((d) => d.slice(0, 10) > cut).length, first7: lis.slice(0, 7).filter((l) => l.dataset.fresh).length, names: lis.slice(0, 7).map((l) => (l.querySelector('p')?.textContent || '') + (l.dataset.promoted ? '*' : '')),
-        fake: lis.filter((l) => l.dataset.promoted && /^\d/.test(l.querySelector('span')?.textContent || '')).length, order: dates.every((d, i) => !i || dates[i - 1].slice(0, 10) >= d.slice(0, 10)), clip }
+        fake: lis.filter((l) => l.dataset.promoted && l.querySelector('[data-rank-badge]')).length, order: dates.every((d, i) => !i || dates[i - 1].slice(0, 10) >= d.slice(0, 10)), clip }
     })
     console.log(`⑦ 14일 안 소식 ${fr.recent}곳 · 첫 7장에 ${fr.first7}곳 · ${fr.names.join(' | ')}`)
     if (fr.recent >= 9 && fr.first7 < 2) fails.push(`⑦ 새 소식이 ${fr.recent}곳인데 첫 7장에 ${fr.first7}곳뿐`)
@@ -73,7 +81,7 @@ for (const [w, lo, hi] of [[390, 3, 3], [1280, 7, 7], [1600, 7, 7]]) {
     if (!fr.order) fails.push('⑦ 목록이 마지막 소식 순서가 아니다')
     if (fr.clip) fails.push(`⑦ 딱지가 카드 밖으로 나간다 ${fr.clip}장`)
     const ms = Number(await p.$eval('[data-testid=popular-rail]', (el) => el.dataset.autoMs || 0))
-    const x0 = await p.$eval('[data-testid=popular-rail]', (el) => el.scrollLeft)
+    const x0 = await p.$eval('[data-testid=popular-rail]', (el) => { el.style.scrollBehavior = 'auto'; el.scrollLeft = 0; el.style.scrollBehavior = ''; return el.scrollLeft })
     // 첫 넘김이 시작되는 순간을 잡고(간격 안에 두 번 넘어가는 것을 세지 않도록) 부드럽게 멈출 때까지 기다린다
     const t0 = Date.now()
     while (Date.now() - t0 < (ms || 4000) + 1500) {

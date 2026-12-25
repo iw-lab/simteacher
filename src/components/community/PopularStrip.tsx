@@ -146,6 +146,7 @@ export function PopularStrip() {
                   />
                   {!site.promoted && (
                     <span
+                      data-rank-badge
                       className={`absolute top-1 left-1 min-w-6 h-6 px-1 rounded-full inline-flex items-center justify-center text-xs font-extrabold tabular-nums shadow ${
                         site.rank === 1
                           ? 'bg-amber-400 text-amber-950'
@@ -159,22 +160,20 @@ export function PopularStrip() {
                       {site.rank}
                     </span>
                   )}
-                  {site.fresh && (
-                    <span
-                      data-fresh-badge
-                      className={`absolute top-1 h-6 px-1.5 rounded-full inline-flex items-center text-xs font-extrabold text-white shadow whitespace-nowrap ${
-                        site.promoted ? 'left-1' : 'right-1'
-                      } ${site.fresh === 'new' ? 'bg-pink-700' : 'bg-blue-700'}`}
-                    >
-                      {site.fresh === 'new' ? '새로 나옴' : '새 소식'}
-                    </span>
-                  )}
                 </div>
                 <div className="px-2 py-1.5">
                   <p className="text-[13px] sm:text-sm font-bold text-fg leading-snug line-clamp-1">{site.name}</p>
-                  <p className="mt-0.5 text-xs text-muted-fg tabular-nums line-clamp-1">
-                    {site.count > 0 ? `48시간 ${site.count.toLocaleString()}번` : '48시간 기록 없음'}
-                  </p>
+                  {/* 딱지는 그림 위에 올리지 않는다(2026-12-25 «썸네일 가림») — 좁은 화면은 이름 밑 한 줄, 넓은 화면은 48시간 줄 오른쪽 끝(높이 그대로) */}
+                  <div className="mt-0.5 text-xs xl:flex xl:gap-1">
+                    {site.fresh && (
+                      <p data-fresh-badge className={`font-bold whitespace-nowrap xl:order-2 xl:ml-auto ${site.fresh === 'new' ? 'text-pink-700 dark:text-pink-300' : 'text-blue-700 dark:text-blue-300'}`}>
+                        {site.fresh === 'new' ? '새로 나옴' : '새 소식'}
+                      </p>
+                    )}
+                    <p className="text-muted-fg tabular-nums line-clamp-1">
+                      {site.count > 0 ? `48시간 ${site.count.toLocaleString()}번` : '48시간 기록 없음'}
+                    </p>
+                  </div>
                   <p className="text-xs text-muted-fg/80 tabular-nums line-clamp-1">
                     누적 {(totals[site.slug] ?? 0).toLocaleString()}번
                   </p>
