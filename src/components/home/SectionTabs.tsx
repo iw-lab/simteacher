@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { OwnerNovelTab } from '@/components/home/OwnerNovelTab'
 import { previewSites } from '@/data/preview'
 import { learningSites, teacherTools } from '@/data/projects'
 import { classToolSites, gameSites } from '@/lib/catalog'
@@ -29,11 +30,15 @@ export function SectionTabs({ active }: { active: TabKey }) {
     </Link>
   )
   return (
-    <nav aria-label="교실 놀이·수업 보조 도구·선생님 도구·출시 전" className="inline-flex flex-nowrap max-w-full items-center gap-0.5 sm:gap-1 p-1 rounded-full bg-card border border-line">
-      {tab('games', '/', '교실 놀이', GAME_COUNT)}
-      {tab('tools', '/tools/', '수업 보조 도구', TOOL_COUNT)}
-      {tab('teacher', '/teacher/', '선생님 도구', TEACHER_COUNT)}
-      {tab('preview', '/preview/', '출시 전', PREVIEW_COUNT)}
-    </nav>
+    <>
+      <nav aria-label="교실 놀이·수업 보조 도구·선생님 도구·출시 전" className="inline-flex flex-nowrap max-w-full items-center gap-0.5 sm:gap-1 p-1 rounded-full bg-card border border-line">
+        {tab('games', '/', '교실 놀이', GAME_COUNT)}
+        {tab('tools', '/tools/', '수업 보조 도구', TOOL_COUNT)}
+        {tab('teacher', '/teacher/', '선생님 도구', TEACHER_COUNT)}
+        {tab('preview', '/preview/', '출시 전', PREVIEW_COUNT)}
+      </nav>
+      {/* 탭 줄 밖(옆) — 폰에서 네 탭이 이미 한 줄에 꽉 차서 안에 넣으면 넘친다 */}
+      <OwnerNovelTab />
+    </>
   )
 }

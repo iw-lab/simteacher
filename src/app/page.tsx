@@ -45,7 +45,7 @@ export default function Home() {
       <div className="relative max-w-[1800px] mx-auto px-4 sm:px-6 lg:px-10">
         {/* 글씨 최소·한 줄(2026-10-23 사용자 «첫화면 글씨좀 최소화 · 최대한 한줄로») */}
         {/* 게임 | 수업 도구 두 갈래(2026-10-24) — 폰에선 제목 글씨를 숨기고(검색엔진에는 남긴다) 갈래 단추만 */}
-        <div className="mb-4 flex items-center gap-3 whitespace-nowrap">
+        <div className="mb-4 flex has-[[data-testid=tab-owner-novel]]:flex-wrap items-center gap-3 whitespace-nowrap">
           <SectionTabs active="games" />
           <h1 className="sr-only 2xl:not-sr-only shrink-0 text-base md:text-lg font-bold text-fg">교실에서 바로 쓰는 놀이·학습 사이트</h1>
           {/* 학교 종합 1~5위 한 줄(2026-11-03 «학교 성적 너무 과해 · 간단하게») — 폰은 아래 줄 */}
