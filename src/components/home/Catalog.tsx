@@ -140,7 +140,7 @@ export function Catalog() {
   }, [])
   const views = (slug: string) => (totals ? totals[slug] ?? 0 : undefined)
 
-  // 새로 올린 곳이 맨 앞 — 위 인기 순위와 짝(2026-10-23 사용자). 찾는 말이 있으면 잘 맞는 것이 앞이고,
+  // 새로 올리거나 크게 고친 곳이 맨 앞(2026-12-25) — 위 인기 순위와 짝(2026-10-23 사용자). 찾는 말이 있으면 잘 맞는 것이 앞이고,
   // 다른 세 탭(수업 보조 도구·선생님 도구·출시 전)도 같이 뒤진다 — 탭을 옮겨 다니며 찾지 않게(2026-11-30)
   const other = useMemo(() => searchAll(q, SEARCH_ALL), [q])
   const pool = other.games
@@ -164,7 +164,7 @@ export function Catalog() {
         <div className="mb-3 md:mb-4 flex flex-col md:flex-row md:items-center gap-3 md:gap-4">
         <h2 className="whitespace-nowrap text-xl md:text-2xl font-extrabold tracking-tight text-fg">
           <span className="gradient-text">교실 놀이·학습 사이트</span> {GAMES.length}개
-          <span className="ml-2 text-sm font-medium text-muted-fg">{q.trim() ? `찾은 것 ${sites.length}개` : '새로 올린 순'}</span>
+          <span className="ml-2 text-sm font-medium text-muted-fg">{q.trim() ? `찾은 것 ${sites.length}개` : '새로 올리거나 고친 순'}</span>
         </h2>
 
         <label className="relative block w-full md:w-auto md:flex-1 md:min-w-0 max-w-md">

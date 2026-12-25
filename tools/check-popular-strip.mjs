@@ -6,6 +6,7 @@
 //   ④ 끝에서 1등으로 돌아갈 때 되감지 않는다(중간 위치를 지나지 않고 바로 0) — «다시 뒤감기 말고 1번부터 시작»
 //   ⑥ 넘기기 단추 «‹» 는 1등 카드 왼쪽 가운데, «›» 는 7등 카드 오른쪽 가운데 — 2026-10-23 «그게 더 직관적이야»
 //   ⑤ 아래 카드(학습 게임·선생님 프로그램) 하나하나 밑에 «누적 N번» 조회수가 있다 — 2026-10-23 «모든 카드 밑에 누적 조회수»
+//   ⑦ 새로 올리거나 크게 고친 곳이 3칸마다 한 자리 — 첫 7장에 2곳 · 당겨 온 카드엔 순위 숫자가 없다 · 목록도 마지막 소식 순(2026-12-25)
 // 쓰기: node tools/check-popular-strip.mjs <주소>   (종료코드 0 통과 · 1 실패)
 import { createRequire } from 'node:module'
 import os from 'node:os'
@@ -58,6 +59,19 @@ for (const [w, lo, hi] of [[390, 3, 3], [1280, 7, 7], [1600, 7, 7]]) {
     console.log(`⑤ 카드 ${v.cards}장 중 조회수 없는 카드 ${v.miss}장`)
     if (!v.cards) fails.push('⑤ 아래 카드를 못 찾았다')
     else if (v.miss) fails.push(`⑤ 누적 조회수가 없는 카드 ${v.miss}장(예: ${v.ex})`)
+    const fr = await p.evaluate(() => {
+      const lis = [...document.querySelectorAll('[data-testid=popular-rail] > li')]
+      const dates = [...document.querySelectorAll('#learning-sites a[data-slug] time')].map((x) => x.dateTime)
+      const cut = new Date(Date.now() - 12 * 864e5).toISOString().slice(0, 10)
+      const clip = [...document.querySelectorAll('[data-fresh-badge]')].slice(0, 7).filter((e) => { const a = e.getBoundingClientRect(), c = e.closest('a').getBoundingClientRect(); return a.left < c.left || a.right > c.right }).length
+      return { recent: dates.filter((d) => d.slice(0, 10) > cut).length, first7: lis.slice(0, 7).filter((l) => l.dataset.fresh).length, names: lis.slice(0, 7).map((l) => (l.querySelector('p')?.textContent || '') + (l.dataset.promoted ? '*' : '')),
+        fake: lis.filter((l) => l.dataset.promoted && /^\d/.test(l.querySelector('span')?.textContent || '')).length, order: dates.every((d, i) => !i || dates[i - 1].slice(0, 10) >= d.slice(0, 10)), clip }
+    })
+    console.log(`⑦ 14일 안 소식 ${fr.recent}곳 · 첫 7장에 ${fr.first7}곳 · ${fr.names.join(' | ')}`)
+    if (fr.recent >= 9 && fr.first7 < 2) fails.push(`⑦ 새 소식이 ${fr.recent}곳인데 첫 7장에 ${fr.first7}곳뿐`)
+    if (fr.fake) fails.push(`⑦ 당겨 온 카드에 순위 숫자 ${fr.fake}장`)
+    if (!fr.order) fails.push('⑦ 목록이 마지막 소식 순서가 아니다')
+    if (fr.clip) fails.push(`⑦ 딱지가 카드 밖으로 나간다 ${fr.clip}장`)
     const ms = Number(await p.$eval('[data-testid=popular-rail]', (el) => el.dataset.autoMs || 0))
     const x0 = await p.$eval('[data-testid=popular-rail]', (el) => el.scrollLeft)
     // 첫 넘김이 시작되는 순간을 잡고(간격 안에 두 번 넘어가는 것을 세지 않도록) 부드럽게 멈출 때까지 기다린다
@@ -71,12 +85,12 @@ for (const [w, lo, hi] of [[390, 3, 3], [1280, 7, 7], [1600, 7, 7]]) {
     const firstRank = await p.$eval('[data-testid=popular-rail]', (el) => {
       const r = el.getBoundingClientRect()
       const li = [...el.children].find((c) => c.getBoundingClientRect().left >= r.left - 2)
-      return li ? Number(li.querySelector('span')?.textContent) : null
+      return li ? Number(li.dataset.pos) : null
     })
-    console.log(`② 간격 ${ms}ms · scrollLeft ${x0} → ${x1} · 첫 카드 ${firstRank}등`)
+    console.log(`② 간격 ${ms}ms · scrollLeft ${x0} → ${x1} · 첫 카드 ${firstRank}번째`)
     if (!ms || ms < 2000 || ms > 8000) fails.push(`② 간격 ${ms}ms (2~8초여야)`)
     if (!(x1 > x0)) fails.push('② 자동으로 넘어가지 않는다')
-    else if (firstRank !== 8) fails.push(`② 한 번에 7장 넘기지 않는다(넘긴 뒤 첫 카드 ${firstRank}등)`)
+    else if (firstRank !== 8) fails.push(`② 한 번에 7장 넘기지 않는다(넘긴 뒤 첫 카드 ${firstRank}번째)`)
     const box = await p.$eval('[data-testid=popular-rail]', (el) => { const r = el.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 } })
     await p.mouse.move(box.x, box.y)
     await wait(600)

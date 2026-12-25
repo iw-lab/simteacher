@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
 import { ChevronLeft, ChevronRight, Flame } from 'lucide-react'
 import { fetchRecentCounts, fetchTotalCountsOnce, recordClick } from '@/lib/community'
-import { rankByClicks } from '@/lib/ranking'
+import { placeFresh, rankByClicks } from '@/lib/ranking'
 import { learningSites } from '@/data/projects'
 import { rankingSites } from '@/lib/catalog'
 import { CardLeader } from '@/components/home/SchoolLeague'
@@ -20,6 +20,7 @@ const RESUME_AFTER_MS = 8000
 /** 맨 위 인기 순위 — 최근 48시간 조회수 1등부터 마지막까지 썸네일 카드를 가로로 민다.
  *  한 번에 폰 3 · 태블릿 4~5 · 넓은 화면 7장(2026-10-23 «글자 깨진다 7개로 줄이고 7개 한번에 넘어가게»).
  *  AUTO_ADVANCE_MS 마다 보이는 장수만큼(한 화면) 다음 순위로 넘기고, 끝에 닿으면 1등으로 돌아간다.
+ *  3칸마다 한 자리는 14일 안에 새로 올리거나 크게 고친 곳(2026-12-25) — 순위 숫자 없이 «새로 나옴»·«새 소식».
  *  마우스를 올리거나 손으로 밀면 잠시 멈춘다. 집계를 못 읽으면 순위를 지어낼 수 없으니 아예 숨긴다. */
 export function PopularStrip() {
   const [counts, setCounts] = useState<Record<string, number> | null>(null)
@@ -75,7 +76,7 @@ export function PopularStrip() {
   }
 
   if (failed) return null
-  const ranked = counts ? rankByClicks(ALL, counts) : []
+  const ranked = counts ? placeFresh(rankByClicks(ALL, counts)) : []
   const grand = ALL.reduce((n, s) => n + (totals[s.slug] ?? 0), 0)
 
   // 한 번에 보이는 너비만큼 넘긴다
@@ -120,6 +121,9 @@ export function PopularStrip() {
         {(counts ? ranked : Array.from({ length: 7 }, () => null)).map((site, i) => (
           <li
             key={site?.slug ?? `skeleton-${i}`}
+            data-pos={i + 1}
+            data-fresh={site?.fresh ?? undefined}
+            data-promoted={site?.promoted || undefined}
             className="snap-start shrink-0 basis-[30%] sm:basis-[calc((100%-3*0.5rem)/4)] md:basis-[calc((100%-4*0.75rem)/5)] lg:basis-[calc((100%-6*0.75rem)/7)]"
           >
             {site ? (
@@ -140,19 +144,31 @@ export function PopularStrip() {
                     sizes="(max-width: 640px) 30vw, (max-width: 768px) 25vw, (max-width: 1024px) 20vw, 14vw"
                     className="object-cover object-top group-hover:scale-[1.04] transition-transform duration-300"
                   />
-                  <span
-                    className={`absolute top-1 left-1 min-w-6 h-6 px-1 rounded-full inline-flex items-center justify-center text-xs font-extrabold tabular-nums shadow ${
-                      site.rank === 1
-                        ? 'bg-amber-400 text-amber-950'
-                        : site.rank === 2
-                          ? 'bg-slate-300 text-slate-900'
-                          : site.rank === 3
-                            ? 'bg-orange-400 text-orange-950'
-                            : 'bg-black/60 text-white'
-                    }`}
-                  >
-                    {site.rank}
-                  </span>
+                  {!site.promoted && (
+                    <span
+                      className={`absolute top-1 left-1 min-w-6 h-6 px-1 rounded-full inline-flex items-center justify-center text-xs font-extrabold tabular-nums shadow ${
+                        site.rank === 1
+                          ? 'bg-amber-400 text-amber-950'
+                          : site.rank === 2
+                            ? 'bg-slate-300 text-slate-900'
+                            : site.rank === 3
+                              ? 'bg-orange-400 text-orange-950'
+                              : 'bg-black/60 text-white'
+                      }`}
+                    >
+                      {site.rank}
+                    </span>
+                  )}
+                  {site.fresh && (
+                    <span
+                      data-fresh-badge
+                      className={`absolute top-1 h-6 px-1.5 rounded-full inline-flex items-center text-xs font-extrabold text-white shadow whitespace-nowrap ${
+                        site.promoted ? 'left-1' : 'right-1'
+                      } ${site.fresh === 'new' ? 'bg-pink-700' : 'bg-blue-700'}`}
+                    >
+                      {site.fresh === 'new' ? '새로 나옴' : '새 소식'}
+                    </span>
+                  )}
                 </div>
                 <div className="px-2 py-1.5">
                   <p className="text-[13px] sm:text-sm font-bold text-fg leading-snug line-clamp-1">{site.name}</p>

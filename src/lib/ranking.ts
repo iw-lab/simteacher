@@ -19,6 +19,53 @@ export function newestFirst<T extends { added: string }>(sites: T[]): T[] {
 
 const KST_MS = 9 * 60 * 60 * 1000
 const DAY_MS = 24 * 60 * 60 * 1000
+
+// 새로 만든·새로 고친 곳 노출(2026-12-25 사용자 «학생 게임처럼 새로 만든·업데이트한 것도 순위에 올려 줘»)
+export const FRESH_DAYS = 14
+export const FRESH_EVERY = 3
+type Dated = { added?: string; updated?: string }
+/** 마지막 소식 — 올린 때와 크게 고친 날 가운데 늦은 쪽 */
+export const lastNews = (s: Dated) => ((s.updated ?? '') > (s.added ?? '') ? s.updated! : s.added ?? '')
+/** 새로 올리거나 크게 고친 순서(가장 최근이 맨 앞) — 홈 목록 */
+export function newsFirst<T extends Dated>(sites: T[]): T[] {
+  return [...sites].sort((a, b) => lastNews(b).localeCompare(lastNews(a)))
+}
+/** 14일 안에 올렸으면 'new', 그전에 올렸는데 14일 안에 크게 고쳤으면 'updated' */
+export function freshKind(s: Dated, now = Date.now()): 'new' | 'updated' | null {
+  const within = (d?: string) => {
+    if (!d) return false
+    const t = Date.parse(`${d.length > 10 ? d : `${d}T00:00`}:00+09:00`)
+    return t <= now && now - t < FRESH_DAYS * DAY_MS
+  }
+  return within(s.added) ? 'new' : within(s.updated) ? 'updated' : null
+}
+/** 순위 줄에 새 것 자리를 낸다 — 3칸마다 한 자리(와일플레이 학생 게임과 같은 규칙), 최근 소식부터.
+ *  앞 7등 안은 이미 잘 보이니 제 순위에 둔다. 당겨 온 것은 promoted = 순위 숫자를 안 붙인다(가짜 순위 금지). */
+export function placeFresh<T extends Dated & { slug: string; rank: number }>(
+  ranked: T[],
+  now = Date.now()
+): (T & { fresh: 'new' | 'updated' | null; promoted: boolean })[] {
+  const all = ranked.map((s) => ({ ...s, fresh: freshKind(s, now), promoted: false }))
+  const lift = newsFirst(all.filter((s) => s.fresh && s.rank > 7))
+  const used = new Set<string>()
+  const out: typeof all = []
+  let r = 0
+  let f = 0
+  while (out.length < all.length) {
+    if ((out.length + 1) % FRESH_EVERY === 0) {
+      while (f < lift.length && used.has(lift[f].slug)) f++
+      if (f < lift.length) {
+        used.add(lift[f].slug)
+        out.push({ ...lift[f++], promoted: true })
+        continue
+      }
+    }
+    while (used.has(all[r].slug)) r++
+    used.add(all[r].slug)
+    out.push(all[r++])
+  }
+  return out
+}
 const kstDay = (ms: number) => new Date(ms + KST_MS).toISOString().slice(0, 10).replace(/-/g, '')
 
 /** 최근 48시간 창 — 집계가 KST 하루 단위(clicksDaily)라 «오늘 전부 + 어제 전부 + 그제는 창에 걸친 만큼»으로 나눈다.

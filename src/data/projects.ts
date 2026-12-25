@@ -18,7 +18,8 @@ export interface LearningSite {
   slug: string;
   /** 올린 때(KST, 'YYYY-MM-DDTHH:mm') — 홈 목록이 새로 올린 순서로 선다. 처음 값은 git 에서 slug 가 처음 들어온 커밋 시각 */
   added: string;
-  /** 크게 고친 날(KST, 'YYYY-MM-DD') — 카드의 «n.n 올림» 자리에 «n.n 새 소식»이 선다. 차례(added)는 안 바뀐다 */
+  /** 크게 고친 날(KST, 'YYYY-MM-DD') — 카드 «n.n 새 소식» · 목록 앞으로 · 14일 동안 인기 순위 3칸마다 한 자리(2026-12-25).
+   *  놀이가 눈에 띄게 달라지고 «배포까지 된» 날만 적는다(고칠 후보 = tools/suggest-updates.mjs) */
   updated?: string;
   name: string;
   subject: string;
@@ -494,6 +495,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'kongkong-cloud',
     added: '2026-11-05T13:00',
+    updated: '2026-12-16',
     name: '콩콩 구름계단',
     subject: '수학',
     category: '수학',
@@ -650,6 +652,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'beaton',
     added: '2026-09-02T08:50',
+    updated: '2026-12-15',
     name: '비트:온 BEAT:ON',
     subject: '음악',
     category: '미술·놀이',
@@ -1032,6 +1035,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'reloadarena',
     added: '2026-08-30T15:04',
+    updated: '2026-12-22',
     name: '리로드 아레나 Reload Arena',
     subject: '교과 대항전',
     category: '국어·통합',
@@ -1243,6 +1247,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'baton',
     added: '2026-09-17T08:45',
+    updated: '2026-12-24',
     name: '배트온 BatOn',
     subject: '교과 통합',
     category: '국어·통합',
@@ -1290,6 +1295,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'golden-whistle',
     added: '2026-09-22T09:46',
+    updated: '2026-12-24',
     name: '골든 휘슬 Golden Whistle',
     subject: '수학',
     category: '수학',
@@ -1452,6 +1458,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'schoolstars',
     added: '2026-10-01T09:24',
+    updated: '2026-12-13',
     name: '스쿨 스타즈',
     subject: '5과목 통합',
     category: '국어·통합',
@@ -1619,6 +1626,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'bingle-step',
     added: '2026-10-15T22:20',
+    updated: '2026-12-24',
     name: '빙글스텝',
     subject: '음악',
     category: '미술·놀이',
@@ -1644,6 +1652,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'blocknuri',
     added: '2026-10-15T22:35',
+    updated: '2026-12-22',
     name: '블록누리',
     subject: '수학·영어',
     category: '미술·놀이',
@@ -1693,6 +1702,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'starlight-heroes',
     added: '2026-10-15T22:38',
+    updated: '2026-12-16',
     name: '별빛 용사단',
     subject: '수학·영어·국어·과학·사회',
     category: '국어·통합',
@@ -1718,6 +1728,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'tajawangguk',
     added: '2026-10-17T17:11',
+    updated: '2026-12-22',
     name: '타자왕국 키우기',
     subject: '타자',
     category: '국어·통합',
@@ -1741,6 +1752,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'kkeutjinhwa',
     added: '2026-10-18T10:27',
+    updated: '2026-12-15',
     name: '끝까지 진화',
     subject: '5과목 통합',
     category: '국어·통합',
@@ -1859,6 +1871,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'dokkaebi-road',
     added: '2026-10-18T21:24',
+    updated: '2026-12-16',
     name: '도깨비 장터길',
     subject: '5과목 통합',
     category: '국어·통합',
@@ -1928,6 +1941,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'neokja',
     added: '2026-11-10T20:30',
+    updated: '2026-12-25',
     name: '글빛 정령단',
     subject: '국어',
     category: '국어·통합',
@@ -1952,6 +1966,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'dokkaebi-circuit',
     added: '2026-10-23T13:56',
+    updated: '2026-12-14',
     name: '도깨비 서킷',
     subject: '5과목 통합',
     category: '국어·통합',
@@ -2064,6 +2079,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'semwangguk',
     added: '2026-11-03T22:30',
+    updated: '2026-12-22',
     name: '셈왕국 키우기',
     subject: '수학',
     category: '수학',
@@ -2133,6 +2149,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'sullae',
     added: '2026-11-03T19:00',
+    updated: '2026-12-16',
     name: '술래가 번진다',
     subject: '교과 대항전',
     category: '국어·통합',
@@ -2204,6 +2221,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'dawnlight',
     added: '2026-11-03T22:20',
+    updated: '2026-12-22',
     name: '눈보라 마을 지키기',
     subject: '교과 대항전',
     category: '국어·통합',
@@ -2300,6 +2318,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'snowballarena',
     added: '2026-11-10T15:30',
+    updated: '2026-12-22',
     name: '눈싸움 대작전 Snowball Arena',
     subject: '교과 대항전',
     category: '국어·통합',
@@ -2326,6 +2345,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'bbang-parking',
     added: '2026-11-14T17:30',
+    updated: '2026-12-16',
     name: '빵빵 주차탈출',
     subject: '퍼즐',
     category: '미술·놀이',
@@ -2535,6 +2555,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'uju-simulator',
     added: '2026-12-10T09:10',
+    updated: '2026-12-22',
     name: '우주시뮬레이터',
     subject: '과학',
     category: '국어·통합',
@@ -2629,6 +2650,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'urimom-simulator',
     added: '2026-12-12T09:00',
+    updated: '2026-12-23',
     name: '우리몸 시뮬레이터',
     subject: '우리 몸의 구조와 기능',
     category: '국어·통합',
@@ -2747,6 +2769,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'english-word-hunt-rpg',
     added: '2026-12-15T08:00',
+    updated: '2026-12-21',
     name: '영단어 사냥 RPG',
     subject: '영어',
     category: '영어',

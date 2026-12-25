@@ -2,7 +2,7 @@
  * 홈 맨 위 인기 순위·아래 새로 올린 순서 — 2026-10-23 사용자 «인기 순서대로 1등부터 마지막 순위까지 · 아래는 새로 올린 순서대로».
  */
 import { describe, expect, it } from 'vitest'
-import { newestFirst, rankByClicks, rankSongs, songsNewestFirst, sumWindow, window48 } from '../src/lib/ranking'
+import { freshKind, lastNews, newestFirst, newsFirst, placeFresh, rankByClicks, rankSongs, songsNewestFirst, sumWindow, window48 } from '../src/lib/ranking'
 import { learningSites, teacherTools } from '../src/data/projects'
 
 describe('인기 순위', () => {
@@ -124,5 +124,41 @@ describe('서재 인기 순위', () => {
     const r = rankBooks(b, { a: 2, c: 2 }, { a: 5, c: 9 })
     expect(r.map((x) => x.slug)).toEqual(['c', 'a', 'd', 'b'])
     expect(r.map((x) => x.rank)).toEqual([1, 2, 3, 4])
+  })
+})
+
+describe('새로 만든·새로 고친 곳을 순위 줄에(2026-12-25)', () => {
+  const now = Date.parse('2026-12-25T12:00:00+09:00')
+  const old = (i: number) => ({ slug: `o${i}`, added: '2026-08-01T00:00' })
+  const base = [...Array.from({ length: 12 }, (_, i) => old(i)),
+    { slug: 'n1', added: '2026-12-20T10:00' },
+    { slug: 'u1', added: '2026-09-01T00:00', updated: '2026-12-24' },
+    { slug: 'stale', added: '2026-09-01T00:00', updated: '2026-12-01' }]
+  const counts = Object.fromEntries(base.map((s, i) => [s.slug, 100 - i]))
+  it('14일 안에 올림 = new · 14일 안에 고침 = updated · 오래됐거나 앞날이면 없음', () => {
+    expect(freshKind({ added: '2026-12-20T10:00', updated: '2026-12-24' }, now)).toBe('new')
+    expect(freshKind({ added: '2026-09-01T00:00', updated: '2026-12-24' }, now)).toBe('updated')
+    expect(freshKind({ added: '2026-09-01T00:00', updated: '2026-12-01' }, now)).toBe(null)
+    expect(freshKind({ added: '2027-01-09T00:00' }, now)).toBe(null)
+  })
+  it('3칸마다 최근 소식부터 · 당겨 온 것만 promoted · 빠짐·겹침 없음 · 나머지는 순위 그대로', () => {
+    const r = placeFresh(rankByClicks(base, counts), now)
+    expect([r[2].slug, r[5].slug]).toEqual(['u1', 'n1'])
+    expect(r.filter((s) => s.promoted).map((s) => s.slug)).toEqual(['u1', 'n1'])
+    expect(new Set(r.map((s) => s.slug)).size).toBe(base.length)
+    const rest = r.filter((s) => !s.promoted).map((s) => s.rank)
+    expect(rest).toEqual([...rest].sort((a, b) => a - b))
+  })
+  it('앞 7등 안에 든 새 것은 제 순위 그대로', () => {
+    const r = placeFresh(rankByClicks(base, { ...counts, n1: 999 }), now)
+    expect(r[0]).toMatchObject({ slug: 'n1', rank: 1, promoted: false, fresh: 'new' })
+  })
+  it('진짜 목록에서도 한 곳도 안 빠진다 · 고친 날은 올린 날보다 늦다', () => {
+    expect(placeFresh(rankByClicks(learningSites, {}), now).length).toBe(learningSites.length)
+    for (const s of learningSites) if (s.updated) expect(s.updated > s.added.slice(0, 10), s.slug).toBe(true)
+  })
+  it('목록은 크게 고친 곳도 앞으로', () => {
+    const n = newsFirst(learningSites)
+    for (let i = 1; i < n.length; i++) expect(lastNews(n[i - 1]) >= lastNews(n[i])).toBe(true)
   })
 })

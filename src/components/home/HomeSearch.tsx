@@ -3,14 +3,14 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowDown, ExternalLink, Search, X } from 'lucide-react'
 import { recordClick } from '@/lib/community'
-import { newestFirst } from '@/lib/ranking'
+import { newsFirst } from '@/lib/ranking'
 import { findTitles, gameSites, searchAll } from '@/lib/catalog'
 import { FIND_EVENT, FIND_HASH, setHomeQuery, useHomeQuery } from '@/lib/home-search'
 import { fetchKidGamesOnce, playUrl, thumbUrl, type KidGame } from '@/lib/kid-games'
 import { learningSites, teacherTools } from '@/data/projects'
 import { previewSites } from '@/data/preview'
 
-const GAMES = newestFirst(gameSites(learningSites))
+const GAMES = newsFirst(gameSites(learningSites))
 export const SEARCH_ALL = { games: GAMES, sites: learningSites, teacher: teacherTools, preview: previewSites }
 const WHILEPLAY = learningSites.find((s) => s.slug === 'whileplay')
 /** 처음 누르면 보이는 말 — 전부 실제로 나오는 말(tests/catalog-search.test.ts) */
