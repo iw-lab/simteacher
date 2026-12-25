@@ -26,5 +26,6 @@ describe('선택형 소설 탭은 주인에게만', () => {
     const OUT = process.env.OUT_DIR || 'out'
     if (!existsSync(OUT)) return
     for (const f of files(OUT).filter((f) => /\.(html|xml|json|txt)$/.test(f))) expect(readFileSync(f, 'utf8').includes(HOST), f).toBe(false)
-  })
+  // 빌드 산출물 수천 개를 다 읽는다 — 맥이 바쁘면 기본 5초를 넘겨 배포가 막혔다(2026-12-25)
+  }, 120_000)
 })
