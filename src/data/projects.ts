@@ -2934,6 +2934,29 @@ export const learningSites: LearningSite[] = [
     image: '/images/portfolio/silverwing.webp',
     url: 'https://silverwing.pages.dev/',
   },
+  {
+    slug: 'gimje-kid',
+    added: '2026-12-26T03:26',
+    name: '김제 꼬마 해결사',
+    subject: '사회',
+    category: '국어·통합',
+    tags: ['사회', '3D', '액션'],
+    tagline: '실제 지도 크기 그대로 옮긴 김제를 자전거·트랙터·버스로 누비며 이웃의 부탁을 들어주는 3D 동네 모험',
+    description:
+      '전북 김제의 길·건물·논·물길을 공개 지도(OpenStreetMap) 자료로 실제 크기 그대로 옮긴 3D 마을을 자유롭게 돌아다니는 놀이입니다. 킥보드로 시작해 이웃의 부탁을 들어주면 새 탈것이 열리고, 벽골제·금산사·아리랑문학마을·망해사 같은 실제 장소를 찾아가 사진으로 도감을 채웁니다. 시내에서는 사람 가까이 가면 탈것이 저절로 느려지고, 묘기와 술래잡기는 놀이 구역에서 마음껏 합니다. 가게 이름과 건물 겉모습은 지어낸 것이라 실제와 다릅니다.',
+    features: [
+      '김제역·전통시장·벽골제·금산사·심포항 등 실제 자리에 놓인 장소 32곳',
+      '탈것 21가지 — 자전거·배달 스쿠터·트랙터·콤바인·버스·소방차·보트·헬리콥터 등',
+      '이웃 30명의 부탁(배달·손님 태우기·농사 돕기·불 끄기·청소 등)과 이야기 임무 5편',
+      '놀이 구역 14곳 — 스턴트 공원·범퍼카·물총·경주장·술래잡기 등',
+      '무기·훔치기·사람 치기 없음 · 문제 풀이 창 없음 · 안전띠와 헬멧은 저절로',
+      '가입·로그인 없음 · 광고·결제 없음 · 진행은 이 기기 안에만',
+    ],
+    target: '초등 전 학년',
+    tech: ['JavaScript', 'Vite', 'Three.js', 'Cloudflare Pages'],
+    image: '/images/portfolio/gimje-kid.webp',
+    url: 'https://gimje-kid.pages.dev/',
+  },
 ];
 
 // 🔴 썸네일 주소 = 파일 + 내용 해시(tools/img-versions.mjs). 이미지가 1년 immutable 캐시라

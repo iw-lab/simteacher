@@ -60,8 +60,6 @@ const ROWS: Row[] = [
     tagline: '교과 개념을 손으로 움직이면 자물쇠가 열리는 방탈출' },
   { slug: 'munje-sanyang', name: '문제 사냥', kind: 'play', subject: '여러 과목', target: '초등', url: 'https://munje-sanyang.pages.dev/',
     tagline: '가위바위보와 문제로 카드를 모으는 교실 놀이 — 방을 열어 다 같이 해요' },
-  { slug: 'gimje-kid', name: '김제 꼬마 해결사', kind: 'play', subject: '사회', target: '초등', url: 'https://gimje-kid.pages.dev/',
-    tagline: '김제 거리를 3D로 달리며 의뢰를 해결하고 사진을 모으는 동네 모험' },
   { slug: 'lumenheim', name: '루멘하임', kind: 'play', subject: '수학', target: '초등 3~6학년', url: 'https://lumenheim.pages.dev/',
     tagline: '멈추지 않고 달리며 정답 빛알을 주워 룬을 채우는 학습 액션' },
   { slug: 'booster-island', name: '부스터 아일랜드', kind: 'play', subject: '여러 과목', target: '초등', url: 'https://booster-island.pages.dev/',
