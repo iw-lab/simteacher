@@ -168,6 +168,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'rts-war-game',
     added: '2026-12-23T17:55',
+    updated: '2026-12-25',
     // 앱 이름은 «문구 전쟁 rts게임» — 첫 화면에 «게임»이 있으면 학교 망이 사이트를 막아 카드에서만 «RTS»(check-filter-words)
     name: '문구 전쟁 RTS',
     subject: '수학',
@@ -193,6 +194,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'english-word-planet',
     added: '2026-12-23T10:17',
+    updated: '2026-12-25',
     name: '영어어휘 행성정복',
     subject: '영어',
     category: '영어',
@@ -263,6 +265,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'english-kingdom',
     added: '2026-12-20T12:01',
+    updated: '2026-12-22',
     name: '영어왕국 키우기',
     subject: '영어',
     category: '영어',
@@ -2149,7 +2152,6 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'sullae',
     added: '2026-11-03T19:00',
-    updated: '2026-12-16',
     name: '술래가 번진다',
     subject: '교과 대항전',
     category: '국어·통합',
@@ -2581,6 +2583,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'pulgi-puzzle',
     added: '2026-12-10T10:00',
+    updated: '2026-12-12',
     name: '풀기 퍼즐',
     subject: '논리 퍼즐',
     category: '미술·놀이',
@@ -2604,6 +2607,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'water-bottle-flip',
     added: '2026-12-11T09:00',
+    updated: '2026-12-13',
     name: '물병 던지기',
     subject: '물병 세우기',
     category: '미술·놀이',
@@ -2885,6 +2889,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'zombie-jump',
     added: '2026-12-17T19:30',
+    updated: '2026-12-20',
     name: '좀비 점프 빌딩 오르기',
     subject: '놀이',
     category: '미술·놀이',
