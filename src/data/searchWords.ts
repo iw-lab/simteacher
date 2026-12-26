@@ -148,6 +148,7 @@ export const SEARCH_WORDS: Record<string, string> = {
   'proof-kingdom': '수학 증명 수학자 공식 정리',
   'knowledge-room': '방탈출 자물쇠 비밀번호 추리',
   'munje-sanyang': '가위바위보 카드 퀴즈 반 전체 방',
+  'downhill-skateboard': '스케이트보드 롱보드 킥보드 보드 타기 레이싱 자동차 경주 달리기 점프 묘기 바다 노을 속도 스피드 운동',
   'gimje-kid': '김제 전북 지도 실제 자동차 운전 자전거 트랙터 동네 마을 사진 벽골제 금산사 오픈월드',
   lumenheim: '달리기 러너 룬 마법 퀴즈',
   'booster-island': '카트라이더 자동차 레이싱 경주 드리프트 마리오카트',

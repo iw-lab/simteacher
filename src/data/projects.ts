@@ -2981,6 +2981,30 @@ export const learningSites: LearningSite[] = [
     image: '/images/portfolio/gimje-kid.webp',
     url: 'https://gimje-kid.pages.dev/',
   },
+  {
+    slug: 'downhill-skateboard',
+    added: '2026-12-26T14:25',
+    name: '내리막 스케이트',
+    subject: '놀이',
+    category: '미술·놀이',
+    tags: ['액션', '3D', '학교 대항'],
+    tagline: '노을 지는 바닷가 내리막을 보드로 달리며 편지를 모으는 3D 경주 — 커브마다 손을 짚고 미끄러져 도윤이보다 먼저 닿아요',
+    description:
+      '하람이가 되어 섬마을 내리막길을 스케이트보드로 달립니다. 몸을 기울여 커브를 돌고, 웅크려 빨라지고, 급커브 앞에서는 손을 짚고 미끄러져 속도를 줄입니다. 길 위의 편지를 끊기지 않게 이어 모으면 점수가 5배까지 오르고, 점프대에서는 보드 잡기·뒤집기·한 바퀴를 할 수 있습니다. 맞은편에서 오는 버스와 트럭, 고깔을 피하며 도윤이보다 먼저 닿으면 이깁니다. 모은 편지로는 바퀴·굴대·장갑·깃발을 손봅니다. 넘어져도 다시 일어나 달리고, 다치는 모습은 나오지 않습니다.',
+    features: [
+      '놀이 4가지 — 이야기 12판 · 기록 재기(지난 내 기록과 나란히) · 끝없는 길(점점 가팔라져요) · 오늘의 길(모두 같은 길)',
+      '길 3곳 — 해안길 · 다랑논 고개 · 해송 숲길',
+      '편지 이어 모으기(점수 5배까지) · 금빛 편지 · 점프대와 공중 기술 3가지',
+      '보드 9종은 모은 별로 바꾸고, 보드 손보기 4갈래는 편지로 5단계까지',
+      '화면 단추와 키보드 모두 됨 · 그래픽 가속이 꺼진 학교 PC에서는 평면 화면으로 바뀌어요',
+      '오늘 할 일 · 도장판 · 학교 순위(학교 이름만)',
+      '가입·로그인·이름 입력 없음 · 광고·결제 없음 · 진행은 이 기기 안에만',
+    ],
+    target: '초등 3학년 ~ 중학생',
+    tech: ['JavaScript', 'Vite', 'Three.js', 'Cloudflare Pages · Workers'],
+    image: '/images/portfolio/downhill-skateboard.webp',
+    url: 'https://downhill-skateboard.pages.dev/',
+  },
 ];
 
 // 🔴 썸네일 주소 = 파일 + 내용 해시(tools/img-versions.mjs). 이미지가 1년 immutable 캐시라
