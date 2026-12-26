@@ -75,7 +75,7 @@ export const NO_MAKE_ROOM: Record<string, string> = {}
 
 /** 열린 세계 게임 — 방 코드 없이 채널에 모인다(게시판 WORLDS). 아이콘 줄에 늘 보이고, 누르면 게임 첫 화면(방 만들기 아님).
  *  2026-12-15 사용자 «영단어 사냥 RPG 도 선행쌤 온라인방에 추가해줘» */
-export const WORLD_GAMES = ['english-word-hunt-rpg'] as const
+export const WORLD_GAMES = ['english-word-hunt-rpg', 'online-3d-rpg'] as const
 
 /** 게임 주소 → 곧장 방을 만드는 주소(?make=1) */
 export function makeRoomUrl(url: string): string {
