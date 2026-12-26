@@ -1364,7 +1364,7 @@ export const learningSites: LearningSite[] = [
     target: '초등 3~6학년(전연령)',
     tech: ['JavaScript', 'Three.js', 'Cloudflare Pages/Workers/Durable Objects'],
     image: '/images/portfolio/seolbong.webp',
-    url: 'https://seolbong-rush.pages.dev/',
+    url: 'https://seolbong-rush.simssijjang-korea.workers.dev/',
   },
   {
     slug: 'pinthunder',
