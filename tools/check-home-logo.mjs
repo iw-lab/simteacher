@@ -168,7 +168,8 @@ async function checkSub(page, base, path) {
   return p === '/' ? [] : [`${path} 에서 눌렀더니 «${p}» 로 갔다`];
 }
 
-async function run(base) {
+const LIMIT_MS = (+process.env.LOGO_LIMIT_SEC || 480) * 1000;
+async function run(base, attempt = 1) {
   const browser = await puppeteer.launch({ headless: 'new' });
   const page = await browser.newPage();
   await page.setViewport({ width: 1400, height: 900 });
@@ -177,12 +178,26 @@ async function run(base) {
   if (process.argv.includes('--selftest-noreact')) await page.evaluateOnNewDocument(() => { addEventListener('DOMContentLoaded', () => { const st = document.createElement('style'); st.textContent = '.brand-tap{animation:none!important;transform:none!important;filter:none!important}'; document.head.append(st); }); });
   // --selftest-nologo = 머리말 «선행쌤»이 아예 없는 빌드 흉내 — 기다림(waitLogo)을 늘려도 빨강이어야
   if (process.argv.includes('--selftest-nologo')) await page.evaluateOnNewDocument(() => { setInterval(() => { for (const x of document.querySelectorAll('a')) if (/선행\s*쌤/.test(x.textContent || '')) x.remove(); }, 50); });
-  const bad = [
-    ...(await checkHome(page, base)),
-    ...(await checkTapFeedback(page, base)),
-    ...(await checkSub(page, base, '/about/')),
-  ];
-  await browser.close();
+  // 전체 제한 시간 — 크롬이 응답을 멈추면 page.evaluate·mouse 는 끝없이 기다린다(2026-12-26 배포가 여기서 한 시간 섰다).
+  //  시계는 크롬이 켜진 뒤부터(대기줄 기다림은 안 센다). 멈추면 새 크롬으로 한 번 더, 또 멈추면 빨강.
+  let timer;
+  const bad = await Promise.race([
+    (async () => [
+      ...(process.argv.includes('--selftest-hang') ? await new Promise(() => {}) : []),
+      ...(await checkHome(page, base)),
+      ...(await checkTapFeedback(page, base)),
+      ...(await checkSub(page, base, '/about/')),
+    ])(),
+    new Promise((r) => { timer = setTimeout(() => r(null), LIMIT_MS); }),
+  ]).finally(() => clearTimeout(timer));
+  if (!bad) {
+    browser.process()?.kill('SIGKILL');
+    console.error(`⚠ 크롬이 ${LIMIT_MS / 1000}초 안에 못 끝냈다 (${attempt}번째)`);
+    if (attempt < 2) return run(base, attempt + 1);
+    console.error('✖ 로고 검사가 두 번 멈췄다');
+    return 1;
+  }
+  await Promise.race([browser.close(), new Promise((r) => setTimeout(r, 10000))]);
   if (bad.length) {
     for (const b of bad) console.error(`✖ ${b}`);
     console.error('✖ 머리말 «선행쌤» 이 첫 화면으로 못 데려간다');
