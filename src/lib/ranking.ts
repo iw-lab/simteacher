@@ -39,14 +39,25 @@ export function freshKind(s: Dated, now = Date.now()): 'new' | 'updated' | null 
   }
   return within(s.added) ? 'new' : within(s.updated) ? 'updated' : null
 }
-/** 순위 줄에 새 것 자리를 낸다 — 3칸마다 한 자리(와일플레이 학생 게임과 같은 규칙), 최근 소식부터.
+/** 홈 목록·순위 줄이 같이 쓰는 새 것 순서(2026-12-28 사용자 «새로 나옴이 새 소식보다 앞 · 새 소식은 48시간 클릭 많은 것부터»):
+ *  ① 새로 나옴 — 최근에 올린 순 ② 새 소식 — 48시간 클릭 많은 순(같으면 최근 소식) ③ 나머지 — 마지막 소식 순.
+ *  자동 새 소식이 하루에 23곳씩 붙자 날짜순만으로는 새 게임이 뒤로 밀렸다. */
+export function shelfOrder<T extends Dated & { slug: string }>(sites: T[], counts: Record<string, number>, now = Date.now()): T[] {
+  const of = (k: 'new' | 'updated' | null) => newsFirst(sites.filter((s) => freshKind(s, now) === k))
+  return [
+    ...of('new').sort((a, b) => (b.added ?? '').localeCompare(a.added ?? '')),
+    ...of('updated').sort((a, b) => (counts[b.slug] ?? 0) - (counts[a.slug] ?? 0)),
+    ...of(null),
+  ]
+}
+/** 순위 줄에 새 것 자리를 낸다 — 3칸마다 한 자리(와일플레이 학생 게임과 같은 규칙), shelfOrder 순서로.
  *  앞 7등 안은 이미 잘 보이니 제 순위에 둔다. 당겨 온 것은 promoted = 순위 숫자를 안 붙인다(가짜 순위 금지). */
-export function placeFresh<T extends Dated & { slug: string; rank: number }>(
+export function placeFresh<T extends Dated & { slug: string; rank: number; count: number }>(
   ranked: T[],
   now = Date.now()
 ): (T & { fresh: 'new' | 'updated' | null; promoted: boolean })[] {
   const all = ranked.map((s) => ({ ...s, fresh: freshKind(s, now), promoted: false }))
-  const lift = newsFirst(all.filter((s) => s.fresh && s.rank > 7))
+  const lift = shelfOrder(all.filter((s) => s.fresh && s.rank > 7), Object.fromEntries(all.map((s) => [s.slug, s.count])), now)
   const used = new Set<string>()
   const out: typeof all = []
   let r = 0

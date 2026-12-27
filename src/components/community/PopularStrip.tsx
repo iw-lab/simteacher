@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
 import { ChevronLeft, ChevronRight, Flame } from 'lucide-react'
-import { fetchRecentCounts, fetchTotalCountsOnce, recordClick } from '@/lib/community'
+import { fetchRecentCountsOnce, fetchTotalCountsOnce, recordClick } from '@/lib/community'
 import { placeFresh, rankByClicks } from '@/lib/ranking'
 import { learningSites } from '@/data/projects'
 import { rankingSites } from '@/lib/catalog'
@@ -32,7 +32,7 @@ export function PopularStrip() {
 
   useEffect(() => {
     let alive = true
-    fetchRecentCounts()
+    fetchRecentCountsOnce()
       .then((c) => alive && setCounts(c))
       .catch(() => alive && setFailed(true))
     // 누적은 곁들이는 숫자 — 못 읽어도 순위는 그대로 보인다

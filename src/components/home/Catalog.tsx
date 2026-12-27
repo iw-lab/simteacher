@@ -4,7 +4,8 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { ArrowRight, ChevronDown, Lock, Search, X } from 'lucide-react'
 import { Badge } from '@/components/ui/Badge'
-import { fetchTotalCountsOnce } from '@/lib/community'
+import { fetchRecentCountsOnce, fetchTotalCountsOnce } from '@/lib/community'
+import { freshKind, shelfOrder } from '@/lib/ranking'
 import { gameSites, searchAll, GAME_KINDS, GAME_SUBJECTS } from '@/lib/catalog'
 import { setHomeQuery, useHomeQuery } from '@/lib/home-search'
 import { SEARCH_ALL } from '@/components/home/HomeSearch'
@@ -129,6 +130,16 @@ export function Catalog() {
     window.addEventListener('ssamzip:home-reset', reset)
     return () => window.removeEventListener('ssamzip:home-reset', reset)
   }, [])
+  // 새로 나옴 → 새 소식(48시간 클릭 순) → 나머지. «14일 안»은 지금 시각으로 재므로 화면이 뜬 뒤에 세운다(미리 만든 화면과 어긋나지 않게).
+  // 클릭 수를 못 읽어도 새로 나옴은 앞에 온다
+  const [shelf, setShelf] = useState<{ counts: Record<string, number>; now: number } | null>(null)
+  useEffect(() => {
+    let alive = true
+    const set = (counts: Record<string, number>) => { if (alive) setShelf({ counts, now: Date.now() }) }
+    fetchRecentCountsOnce().then(set).catch(() => set({}))
+    return () => { alive = false }
+  }, [])
+  const all = useMemo(() => (shelf ? { ...SEARCH_ALL, games: shelfOrder(SEARCH_ALL.games, shelf.counts, shelf.now) } : SEARCH_ALL), [shelf])
   useEffect(() => {
     let alive = true
     fetchTotalCountsOnce()
@@ -140,9 +151,9 @@ export function Catalog() {
   }, [])
   const views = (slug: string) => (totals ? totals[slug] ?? 0 : undefined)
 
-  // 새로 올리거나 크게 고친 곳이 맨 앞(2026-12-25) — 위 인기 순위와 짝(2026-10-23 사용자). 찾는 말이 있으면 잘 맞는 것이 앞이고,
+  // 새로 나온 곳이 맨 앞, 그다음 새 소식(2026-12-28) — 위 인기 순위와 짝(2026-10-23 사용자). 찾는 말이 있으면 잘 맞는 것이 앞이고,
   // 다른 세 탭(수업 보조 도구·선생님 도구·출시 전)도 같이 뒤진다 — 탭을 옮겨 다니며 찾지 않게(2026-11-30)
-  const other = useMemo(() => searchAll(q, SEARCH_ALL), [q])
+  const other = useMemo(() => searchAll(q, all), [q, all])
   const pool = other.games
   const sites = useMemo(() => pick(pool, subject, kind), [pool, subject, kind])
   const otherCount = other.tools.length + other.teacher.length + other.preview.length
@@ -164,7 +175,7 @@ export function Catalog() {
         <div className="mb-3 md:mb-4 flex flex-col md:flex-row md:items-center gap-3 md:gap-4">
         <h2 className="whitespace-nowrap text-xl md:text-2xl font-extrabold tracking-tight text-fg">
           <span className="gradient-text">교실 놀이·학습 사이트</span> {GAMES.length}개
-          <span className="ml-2 text-sm font-medium text-muted-fg">{q.trim() ? `찾은 것 ${sites.length}개` : '새로 올리거나 고친 순'}</span>
+          <span className="ml-2 text-sm font-medium text-muted-fg">{q.trim() ? `찾은 것 ${sites.length}개` : '새로 나온 것 먼저'}</span>
         </h2>
 
         <label className="relative block w-full md:w-auto md:flex-1 md:min-w-0 max-w-md">
@@ -237,7 +248,7 @@ export function Catalog() {
         {/* 폰은 두 칸 — 한 칸씩이면 55장이 29,000px 로 늘어났다(2026-10-21 실측) */}
         <div className={GRID}>
           {sites.map((site, i) => (
-            <SiteCard key={site.slug} site={site} i={i} views={views(site.slug)} />
+            <SiteCard key={site.slug} site={site} i={i} views={views(site.slug)} fresh={shelf ? freshKind(site, shelf.now) : null} />
           ))}
         </div>
 

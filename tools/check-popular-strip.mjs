@@ -73,12 +73,15 @@ for (const [w, lo, hi] of [[390, 3, 3], [1280, 7, 7], [1600, 7, 7]]) {
       const cut = new Date(Date.now() - 12 * 864e5).toISOString().slice(0, 10)
       const clip = [...document.querySelectorAll('[data-fresh-badge]')].slice(0, 7).filter((e) => { const a = e.getBoundingClientRect(), c = e.closest('a').getBoundingClientRect(); return a.left < c.left || a.right > c.right }).length
       return { recent: dates.filter((d) => d.slice(0, 10) > cut).length, first7: lis.slice(0, 7).filter((l) => l.dataset.fresh).length, names: lis.slice(0, 7).map((l) => (l.querySelector('p')?.textContent || '') + (l.dataset.promoted ? '*' : '')),
-        fake: lis.filter((l) => l.dataset.promoted && l.querySelector('[data-rank-badge]')).length, order: dates.every((d, i) => !i || dates[i - 1].slice(0, 10) >= d.slice(0, 10)), clip }
+        fake: lis.filter((l) => l.dataset.promoted && l.querySelector('[data-rank-badge]')).length, clip,
+        // 새로 나옴 → 새 소식 → 나머지(2026-12-28). 새 소식끼리는 48시간 클릭 많은 순(순위 줄에 적힌 수)
+        order: (() => { const k = { new: 0, updated: 1 }, up = (a) => a.every((x, i) => !i || a[i - 1] <= x); const list = [...document.querySelectorAll('#learning-sites a[data-slug] time')].map((x) => k[x.dataset.fresh] ?? 2), pro = lis.filter((l) => l.dataset.promoted);
+          return list.includes(0) && up(list) && up(pro.map((l) => k[l.dataset.fresh] ?? 2)) && up(pro.filter((l) => l.dataset.fresh === 'updated').map((l) => -Number((l.textContent.match(/48시간 ([\d,]+)번/) || [0, '0'])[1].replace(/,/g, '')))) })() }
     })
     console.log(`⑦ 14일 안 소식 ${fr.recent}곳 · 첫 7장에 ${fr.first7}곳 · ${fr.names.join(' | ')}`)
     if (fr.recent >= 9 && fr.first7 < 2) fails.push(`⑦ 새 소식이 ${fr.recent}곳인데 첫 7장에 ${fr.first7}곳뿐`)
     if (fr.fake) fails.push(`⑦ 당겨 온 카드에 순위 숫자 ${fr.fake}장`)
-    if (!fr.order) fails.push('⑦ 목록이 마지막 소식 순서가 아니다')
+    if (!fr.order) fails.push('⑦ 새로 나옴 → 새 소식(48시간 클릭 순) → 나머지 순서가 아니다')
     if (fr.clip) fails.push(`⑦ 딱지가 카드 밖으로 나간다 ${fr.clip}장`)
     const ms = Number(await p.$eval('[data-testid=popular-rail]', (el) => el.dataset.autoMs || 0))
     const x0 = await p.$eval('[data-testid=popular-rail]', (el) => { el.style.scrollBehavior = 'auto'; el.scrollLeft = 0; el.style.scrollBehavior = ''; return el.scrollLeft })

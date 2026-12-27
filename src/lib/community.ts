@@ -328,6 +328,13 @@ export async function fetchRecentCounts(now = Date.now()): Promise<Record<string
   return sumWindow(rows, win)
 }
 
+let recentOnce: Promise<Record<string, number>> | null = null
+/** 48시간 클릭 — 순위 줄과 아래 목록이 한 번만 읽어 나눠 쓴다 */
+export function fetchRecentCountsOnce(): Promise<Record<string, number>> {
+  if (!recentOnce) recentOnce = fetchRecentCounts().catch((e) => { recentOnce = null; throw e })
+  return recentOnce
+}
+
 async function fetchRecentCountsLegacy(win: ReturnType<typeof window48>): Promise<Record<string, number>> {
   const snap = await getDocs(
     query(collection(getDb(), 'clicksDaily'), where('date', 'in', win.map((w) => w.day)))

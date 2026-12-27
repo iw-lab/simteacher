@@ -23,7 +23,9 @@ export function Views({ n, className = '' }: { n: number | undefined; className?
   )
 }
 
-export function SiteCard({ site, i, views }: { site: LearningSite; i: number; views: number | undefined }) {
+export function SiteCard({ site, i, views, fresh = null }: { site: LearningSite; i: number; views: number | undefined; fresh?: 'new' | 'updated' | null }) {
+  // 새로 나온 것은 그 뒤에 고쳤어도 «새로 나옴» — 순위 줄 딱지와 같게
+  const news = fresh === 'new' ? undefined : site.updated
   // 🔴 링크가 없는 사이트가 생겼다(2026-08-31 아라하루). 예전엔 전부 url 이 있어서
   //    `<motion.a href={site.url}>` 로 고정이었는데, url 이 undefined 면
   //    **href 없는 <a>** 가 된다 — 링크처럼 보이는데 눌러도 아무 일도 안 일어난다.
@@ -68,10 +70,11 @@ export function SiteCard({ site, i, views }: { site: LearningSite; i: number; vi
           <Badge variant="primary">{site.subject}</Badge>
           <span className="hidden sm:inline-flex max-w-full min-w-0"><Badge variant="outline" className="max-w-full min-w-0"><span className="truncate" title={site.target}>{site.target}</span></Badge></span>
           <time
-            dateTime={site.updated ?? site.added}
-            className={`ml-auto shrink-0 text-xs tabular-nums ${site.updated ? 'font-semibold text-primary-600 dark:text-primary-300' : 'text-muted-fg'}`}
+            dateTime={news ?? site.added}
+            data-fresh={fresh ?? undefined}
+            className={`ml-auto shrink-0 text-xs tabular-nums ${news || fresh === 'new' ? 'font-semibold text-primary-600 dark:text-primary-300' : 'text-muted-fg'}`}
           >
-            {Number((site.updated ?? site.added).slice(5, 7))}.{Number((site.updated ?? site.added).slice(8, 10))} {site.updated ? '새 소식' : '올림'}
+            {Number((news ?? site.added).slice(5, 7))}.{Number((news ?? site.added).slice(8, 10))} {news ? '새 소식' : fresh === 'new' ? '새로 나옴' : '올림'}
           </time>
         </div>
 

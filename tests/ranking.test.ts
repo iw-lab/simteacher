@@ -2,7 +2,7 @@
  * 홈 맨 위 인기 순위·아래 새로 올린 순서 — 2026-10-23 사용자 «인기 순서대로 1등부터 마지막 순위까지 · 아래는 새로 올린 순서대로».
  */
 import { describe, expect, it } from 'vitest'
-import { freshKind, lastNews, newestFirst, newsFirst, placeFresh, rankByClicks, rankSongs, songsNewestFirst, sumWindow, window48 } from '../src/lib/ranking'
+import { freshKind, lastNews, newestFirst, newsFirst, placeFresh, rankByClicks, rankSongs, shelfOrder, songsNewestFirst, sumWindow, window48 } from '../src/lib/ranking'
 import { learningSites, teacherTools } from '../src/data/projects'
 
 describe('인기 순위', () => {
@@ -141,10 +141,21 @@ describe('새로 만든·새로 고친 곳을 순위 줄에(2026-12-25)', () => 
     expect(freshKind({ added: '2026-09-01T00:00', updated: '2026-12-01' }, now)).toBe(null)
     expect(freshKind({ added: '2027-01-09T00:00' }, now)).toBe(null)
   })
-  it('3칸마다 최근 소식부터 · 당겨 온 것만 promoted · 빠짐·겹침 없음 · 나머지는 순위 그대로', () => {
+  it('새로 나옴이 새 소식보다 앞 · 새 소식끼리는 48시간 클릭 많은 순(2026-12-28)', () => {
+    const l = [{ slug: 'u-few', added: '2026-08-01T00:00', updated: '2026-12-25' }, { slug: 'u-many', added: '2026-08-01T00:00', updated: '2026-12-15' }, { slug: 'n-old', added: '2026-12-13T00:00' },
+      { slug: 'n-late', added: '2026-12-24T00:00' }, { slug: 'n-fixed', added: '2026-12-20T00:00', updated: '2026-12-25' }, { slug: 'rest', added: '2026-08-02T00:00' }]
+    expect(shelfOrder(l, { 'u-few': 1, 'u-many': 90, rest: 999 }, now).map((s) => s.slug)).toEqual(['n-late', 'n-fixed', 'n-old', 'u-many', 'u-few', 'rest'])
+    expect(shelfOrder(learningSites, {}, now).length).toBe(learningSites.length)
+    const top = Object.fromEntries(Array.from({ length: 7 }, (_, i) => [`t${i}`, 1000 - i]))
+    const r = placeFresh(rankByClicks([...Object.keys(top).map((slug) => ({ slug, added: '2026-08-01T00:00' })), ...l], { ...top, 'u-few': 1, 'u-many': 90, rest: 5 }), now)
+    const at = (slug: string) => r.findIndex((s) => s.slug === slug), lifted = r.filter((s) => s.promoted).map((s) => s.fresh)
+    expect(lifted.slice(0, 3)).toEqual(['new', 'new', 'new'])
+    expect(at('u-many')).toBeLessThan(at('u-few'))
+  })
+  it('3칸마다 · 새로 나옴 먼저 · 당겨 온 것만 promoted · 빠짐·겹침 없음 · 나머지는 순위 그대로', () => {
     const r = placeFresh(rankByClicks(base, counts), now)
-    expect([r[2].slug, r[5].slug]).toEqual(['u1', 'n1'])
-    expect(r.filter((s) => s.promoted).map((s) => s.slug)).toEqual(['u1', 'n1'])
+    expect([r[2].slug, r[5].slug]).toEqual(['n1', 'u1'])
+    expect(r.filter((s) => s.promoted).map((s) => s.slug)).toEqual(['n1', 'u1'])
     expect(new Set(r.map((s) => s.slug)).size).toBe(base.length)
     const rest = r.filter((s) => !s.promoted).map((s) => s.rank)
     expect(rest).toEqual([...rest].sort((a, b) => a - b))
