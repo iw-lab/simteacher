@@ -55,7 +55,7 @@ export const SEARCH_WORDS: Record<string, string> = {
   baton: '야구 베이스볼 홈런 타자 투수 배트 kbo 체육 baseball',
   hwalbaram: '양궁 활쏘기 화살 과녁 올림픽 체육 2인용 archery',
   'golden-whistle': '축구 풋볼 사커 월드컵 골 슛 패스 피파 fifa 체육 football soccer',
-  'racket-rush': '테니스 라켓 배드민턴 탁구 체육 친구랑 온라인 멀티 tennis',
+  'racket-rush': '테니스 래킷러시 래킷 라켓 배드민턴 탁구 체육 친구랑 온라인 멀티 tennis',
   seolbong: '스키 스노보드 겨울 눈 올림픽 동계 활강 체육 ski',
   pinthunder: '볼링 스트라이크 핀 공 굴리기 체육 bowling',
   teeshot: '골프 퍼팅 홀인원 미니골프 체육 golf',
