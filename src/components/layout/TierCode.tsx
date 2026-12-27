@@ -3,10 +3,10 @@
 // 개인 순위판이 아니다 — 내 티어·칭호만 본다. 서버 = ssam-tier(코드 해시만 저장).
 import { useEffect, useState } from 'react'
 import { Award, X } from 'lucide-react'
-import { codeOk, normCode, showCode, tierOf, titleName } from '@/lib/gb-tier-core.js'
+import { codeOk, normCode, showCode, tierOf, gameTierOf, titleName } from '@/lib/gb-tier-core.js'
 import { TIER_KEY, TIER_URL, myTierCode, withTier } from '@/lib/tier-link'
 
-type Me = { ok: boolean; why?: string; xp?: number; titles?: string[]; plays?: number; games?: number }
+type Me = { ok: boolean; why?: string; xp?: number; titles?: string[]; plays?: number; games?: number; list?: { game: string; name: string; gp: number; gRank?: number; gTotal?: number }[] }
 
 export function TierCode() {
   const [code, setCode] = useState('')
@@ -57,8 +57,14 @@ export function TierCode() {
             <button type="button" onClick={() => setOpen(false)} aria-label="닫기" className="ml-auto p-1 rounded-lg text-muted-fg hover:text-fg"><X className="w-4 h-4" /></button></div>
           {code && me?.ok ? (
             <>
-              <p className="mt-2 text-lg font-black" style={{ color: t.color }}>{t.label}</p>
+              <p className="mt-2 text-lg font-black" style={{ color: t.color }}>모든 게임 합계 {t.label}</p>
               <p className="text-sm text-muted-fg">{me.titles?.[0] ? `칭호 «${titleName(me.titles[0])}» · ` : ''}{me.plays ?? 0}판 · 게임 {me.games ?? 0}가지</p>
+              {/* 게임마다 내 등급(2026-12-27 «각각의 게임에서 자기만의 그 등급을 표시해줘») */}
+              {!!me.list?.some((g) => g.name) && (
+                <ul data-testid="tier-games" className="mt-2 max-h-48 overflow-y-auto space-y-1">
+                  {me.list.filter((g) => g.name).map((g) => { const x = gameTierOf(g.gp); return (
+                    <li key={g.game} className="flex items-center gap-2 text-sm text-fg"><Award className="w-4 h-4 shrink-0" style={{ color: x.color }} /><span className="min-w-0 flex-1 truncate">{g.name}</span><b className="shrink-0">{x.label}</b>{Number(g.gRank) > 0 && Number(g.gTotal) >= Number(g.gRank) && <span className="shrink-0 text-xs text-muted-fg">전국 {Number(g.gRank).toLocaleString('ko-KR')}위</span>}</li>) })}
+                </ul>)}
               <p className="mt-2 text-sm text-fg">코드 <b className="font-mono tracking-widest">{showCode(code)}</b></p>
               <p className="mt-1 text-xs text-muted-fg">여기서 여는 게임마다 이 티어가 그대로 이어져요</p>
               <button type="button" onClick={() => { localStorage.removeItem(TIER_KEY); setCode(''); setMe(null) }} className="mt-2 text-xs text-muted-fg underline">이 기기에서 코드 지우기</button>
