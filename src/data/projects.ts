@@ -1352,7 +1352,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'racket-rush',
     added: '2026-09-22T08:39',
-    updated: '2026-12-27',
+    updated: '2026-12-28',
     name: '테니스 대결 Tennis Battle',
     subject: '수학',
     category: '수학',
@@ -2069,6 +2069,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'dalmajung',
     added: '2026-10-30T08:50',
+    updated: '2026-12-27',
     name: '달마중',
     subject: '과학',
     category: '국어·통합',
@@ -2454,6 +2455,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'gieok-gunggwol',
     added: '2026-11-19T13:00',
+    updated: '2026-12-27',
     name: '기억 궁궐',
     subject: '사회',
     category: '국어·통합',
@@ -2570,6 +2572,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'room-tidy-puzzle',
     added: '2026-12-09T21:30',
+    updated: '2026-12-28',
     name: '방 정리 퍼즐',
     subject: '논리 퍼즐',
     category: '미술·놀이',
