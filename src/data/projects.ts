@@ -19,7 +19,7 @@ export interface LearningSite {
   /** 올린 때(KST, 'YYYY-MM-DDTHH:mm') — 홈 목록이 새로 올린 순서로 선다. 처음 값은 git 에서 slug 가 처음 들어온 커밋 시각 */
   added: string;
   /** 크게 고친 날(KST, 'YYYY-MM-DD') — 카드 «n.n 새 소식» · 목록 앞으로 · 14일 동안 인기 순위 3칸마다 한 자리(2026-12-25).
-   *  놀이가 눈에 띄게 달라지고 «배포까지 된» 날만 적는다(고칠 후보 = tools/suggest-updates.mjs) */
+   *  놀이가 눈에 띄게 달라지고 «배포까지 된» 날만 적는다(tools/auto-news.mjs 가 배포를 확인하고 저절로 적는다) */
   updated?: string;
   name: string;
   subject: string;
