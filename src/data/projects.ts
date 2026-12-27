@@ -1093,6 +1093,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'oreudap',
     added: '2026-09-05T19:18',
+    updated: '2026-12-28',
     name: '오르답 Oreudap',
     subject: '구구단 · 영단어',
     category: '수학',
