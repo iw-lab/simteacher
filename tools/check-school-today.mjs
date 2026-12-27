@@ -8,7 +8,7 @@ const puppeteer = createRequire(os.homedir() + '/.claude/skills/game-builder/')(
 const url = (process.argv[2] || 'http://localhost:4177/').replace(/\/?$/, '/'), shots = process.argv[3]
 const fails = []
 const ok = (c, m) => { console.log(`${c ? '✅' : '❌'} ${m}`); if (!c) fails.push(m) }
-const b = await puppeteer.launch({ headless: 'new' })
+const b = await puppeteer.launch({ headless: 'new', timeout: 240000 })
 const text = (p, id) => p.$eval(`[data-testid=${id}]`, (e) => e.innerText.replace(/\s+/g, ' ')).catch(() => '')
 const meal = (p) => p.waitForFunction(() => /급식 .+·/.test(document.querySelector('[data-testid=school-meal]')?.innerText || ''), { timeout: 20000 }).then(() => text(p, 'school-meal')).catch(() => '')
 try {

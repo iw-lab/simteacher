@@ -9,7 +9,7 @@ const a = process.argv.slice(2); const self = a.includes('--selftest'), slow = a
 const url = a.find((x) => /^https?:/.test(x)) || 'http://localhost:5299/';
 const rs = a.filter((x, i) => a[i - 1] === '--resolve').map((x) => { const [h, ip] = x.split('='); return `MAP ${h} ${ip}`; });
 async function run(blockRest) {
-  const br = await puppeteer.launch({ headless: 'new', args: ['--no-sandbox', ...(rs.length ? [`--host-resolver-rules=${rs.join(', ')}`] : [])] });
+  const br = await puppeteer.launch({ headless: 'new', timeout: 240000, args: ['--no-sandbox', ...(rs.length ? [`--host-resolver-rules=${rs.join(', ')}`] : [])] });
   try {
     const held = new Set(); const p = await br.newPage(); await p.setViewport({ width: 1280, height: 800 }); await p.setRequestInterception(true);
     p.on('request', (r) => { const u = r.url(); if (slow && !blockRest && r.method() !== 'OPTIONS') { if (/documents:commit/.test(u)) return; /* 기록 답이 끝내 안 온다 */ if (/documents\/stats\//.test(u) && !held.has(u)) { held.add(u); return; } /* 읽기 첫 요청도 안 온다 */ } if (/firestore\.googleapis\.com\/google\.firestore\.v1\.Firestore\/(Listen|Write)\/channel/.test(u) || (blockRest && /firestore\.googleapis\.com\/v1\//.test(u))) r.abort(); else r.continue(); });

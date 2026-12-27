@@ -170,7 +170,7 @@ async function checkSub(page, base, path) {
 
 const LIMIT_MS = (+process.env.LOGO_LIMIT_SEC || 480) * 1000;
 async function run(base, attempt = 1) {
-  const browser = await puppeteer.launch({ headless: 'new' });
+  const browser = await puppeteer.launch({ headless: 'new', timeout: 240000 });
   const page = await browser.newPage();
   await page.setViewport({ width: 1400, height: 900 });
   // --throttle N = CPU N배 느리게(배포 직후 빌드 열기에서 4번 내리 거짓 빨강 — 2026-11-10 재현용) · --selftest-noreact = 반응을 뗀 빌드 흉내(빨강이어야)

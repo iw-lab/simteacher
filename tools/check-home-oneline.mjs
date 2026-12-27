@@ -6,7 +6,7 @@ import { createRequire } from 'node:module'
 import os from 'node:os'
 const puppeteer = createRequire(os.homedir() + '/.claude/skills/game-builder/')('puppeteer')
 const base = (process.argv[2] || 'http://localhost:4177/').replace(/\/$/, '')
-const b = await puppeteer.launch({ headless: 'new' })
+const b = await puppeteer.launch({ headless: 'new', timeout: 240000 })
 const p = await b.newPage()
 await p.setViewport({ width: 390, height: 844, deviceScaleFactor: 1, isMobile: true })
 await p.goto(base + '/', { waitUntil: 'networkidle2' })

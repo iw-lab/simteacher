@@ -14,7 +14,7 @@ import os from 'node:os'
 const puppeteer = createRequire(os.homedir() + '/.claude/skills/game-builder/')('puppeteer')
 const url = process.argv[2] || 'http://localhost:4177/'
 const fails = []
-const b = await puppeteer.launch({ headless: 'new' })
+const b = await puppeteer.launch({ headless: 'new', timeout: 240000 })
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 async function open(w) {
   const p = await b.newPage()

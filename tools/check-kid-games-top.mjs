@@ -10,7 +10,7 @@ import os from 'node:os'
 const puppeteer = createRequire(os.homedir() + '/.claude/skills/game-builder/')('puppeteer')
 const base = (process.argv[2] || 'http://localhost:4177/').replace(/\/$/, '')
 const fails = []
-const b = await puppeteer.launch({ headless: 'new' })
+const b = await puppeteer.launch({ headless: 'new', timeout: 240000 })
 try {
   for (const [w, h] of [[1600, 950], [390, 844]]) {
     const p = await b.newPage()

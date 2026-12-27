@@ -9,7 +9,7 @@ const puppeteer = createRequire(os.homedir() + '/.claude/skills/game-builder/')(
 const url = (process.argv[2] || 'http://localhost:4177/').replace(/\/?$/, '/')
 const S = '[data-testid=home-search]', fails = []
 const ok = (c, m) => { console.log(`${c ? '✅' : '❌'} ${m}`); if (!c) fails.push(m) }
-const b = await puppeteer.launch({ headless: 'new' })
+const b = await puppeteer.launch({ headless: 'new', timeout: 240000 })
 try {
   for (const [w, h] of [[1600, 950], [1280, 720], [390, 844]]) {
     const p = await b.newPage()

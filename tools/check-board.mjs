@@ -7,7 +7,7 @@ import os from 'node:os'
 const puppeteer = createRequire(os.homedir() + '/.claude/skills/game-builder/')('puppeteer')
 const base = (process.argv[2] || 'http://localhost:4177/').replace(/\/$/, '')
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
-const b = await puppeteer.launch({ headless: 'new' })
+const b = await puppeteer.launch({ headless: 'new', timeout: 240000 })
 const fails = []
 let seen = 0
 for (const [w, h, tag] of [[1280, 900, 'PC'], [390, 844, '폰']]) {

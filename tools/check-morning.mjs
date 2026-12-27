@@ -10,7 +10,7 @@ const H = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 
 const row = (d, s) => ({ MLSV_YMD: d, DDISH_NM: s })
 const MEAL = { mealServiceDietInfo: [{ head: [] }, { row: [row('20270405', '친환경찹쌀백미밥 (5)<br/>쇠고기미역국 (5.6.16)<br/>수제치즈돈가스 (1.2.5.6.10)<br/>콩나물무침 (5)<br/>배추김치 (9)<br/>샤인머스캣'), row('20270406', '비빔밥<br/>국')] }] }
 const EV = [{ d: '20270501', n: '체육대회', k: '' }, { d: '20270724', n: '여름방학', k: '휴업일' }]
-const b = await puppeteer.launch({ headless: 'new', protocolTimeout: 240000 })
+const b = await puppeteer.launch({ headless: 'new', timeout: 240000, protocolTimeout: 240000 })
 async function open(path, w, h, at, votes) {
   const ctx = await b.createBrowserContext(), p = await ctx.newPage(); p.errs = []; p.sent = []; p.on('pageerror', (e) => p.errs.push(e.message))
   await p.setViewport({ width: w, height: h })

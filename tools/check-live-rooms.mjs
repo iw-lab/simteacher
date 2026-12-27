@@ -17,7 +17,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 const post = (body) => fetch(`${BOARD}/v1/room`, { method: 'POST', headers: { origin: GAME.origin, 'content-type': 'application/json' }, body: JSON.stringify({ g: GAME.g, code, ...body }) }).then((r) => r.json())
 
 // 크롬부터 띄우고 방을 올린다 — 크롬 순번을 272초 기다리는 사이 시험 방이 만료돼 거짓 빨강(2026-12-25)
-const b = await puppeteer.launch({ headless: 'new' })
+const b = await puppeteer.launch({ headless: 'new', timeout: 240000 })
 const { k } = await post({ n: 1, max: 2 })
 if (!k) { console.error('게시판에 시험 방을 못 올렸다'); await b.close(); process.exit(1) }
 try {
