@@ -46,7 +46,7 @@ if (process.argv.includes('--selftest')) {
 const DEV = join(homedir(), 'Documents/dev')
 if (!existsSync(DEV)) process.exit(0)
 const dry = process.argv.includes('--dry'), oi = process.argv.indexOf('--only'), only = oi > 0 ? realpathSync(process.argv[oi + 1]) : ''
-const git = (dir, ...a) => { try { return execFileSync('git', ['-C', dir, ...a], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: 15000 }).trim() } catch { return '' } }
+const git = (dir, ...a) => { try { return execFileSync('git', ['-C', dir, ...a], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: a[0] === 'push' || a[0] === 'commit' ? 180000 : 15000 }).trim() } catch { return '' } }
 let src = readFileSync(FILE, 'utf8')
 const sites = new Map()
 for (const b of src.split(/^\s+slug: '/m).slice(1)) {
@@ -112,6 +112,7 @@ if (wrote && !dry) {
   writeFileSync(FILE, src)
   if (process.argv.includes('--commit') && mine) {
     git(root, 'add', '--', rel); git(root, 'commit', '-q', '-m', `feat(news): 새 소식 날짜 자동 — ${[...best].filter(([, b]) => b.hit).map(([s]) => s).slice(0, 6).join(' · ')}${wrote > 6 ? ` 등 ${wrote}곳` : ''}`, '--', rel); git(root, 'push', '-q')
+    if (git(root, 'log', '--oneline', '@{u}..HEAD')) console.log('⚠️ 푸시가 안 됐다 — git push')
     console.log(`   커밋 ${git(root, 'log', '-1', '--format=%h %s').slice(0, 100)}`)
   }
 }
