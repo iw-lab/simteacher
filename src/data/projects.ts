@@ -192,7 +192,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'rts-war-game',
     added: '2026-12-23T17:55',
-    updated: '2026-12-25',
+    updated: '2026-12-27',
     // 앱 이름은 «문구 전쟁 rts게임» — 첫 화면에 «게임»이 있으면 학교 망이 사이트를 막아 카드에서만 «RTS»(check-filter-words)
     name: '문구 전쟁 RTS',
     subject: '수학',
@@ -430,6 +430,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'bansang-alkkagi',
     added: '2026-11-17T12:00',
+    updated: '2026-12-27',
     name: '반상의 별 알까기',
     subject: '바둑',
     category: '미술·놀이',
@@ -453,6 +454,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'chosung-bolt',
     added: '2026-11-13T15:00',
+    updated: '2026-12-27',
     name: '번쩍! 초성 번개',
     subject: '과학',
     category: '국어·통합',
@@ -522,7 +524,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'kongkong-cloud',
     added: '2026-11-05T13:00',
-    updated: '2026-12-16',
+    updated: '2026-12-27',
     name: '콩콩 구름계단',
     subject: '수학',
     category: '수학',
@@ -592,6 +594,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'ssokssok-isle',
     added: '2026-11-12T10:00',
+    updated: '2026-12-14',
     name: '쏙쏙 하늘섬',
     subject: '수학',
     category: '수학',
@@ -637,6 +640,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'gulp-planet',
     added: '2026-11-04T15:30',
+    updated: '2026-12-27',
     name: '꿀꺽 행성',
     subject: '교과 통합',
     category: '미술·놀이',
@@ -1274,7 +1278,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'baton',
     added: '2026-09-17T08:45',
-    updated: '2026-12-24',
+    updated: '2026-12-27',
     name: '배트온 BatOn',
     subject: '교과 통합',
     category: '국어·통합',
@@ -1322,7 +1326,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'golden-whistle',
     added: '2026-09-22T09:46',
-    updated: '2026-12-24',
+    updated: '2026-12-27',
     name: '골든 휘슬 Golden Whistle',
     subject: '수학',
     category: '수학',
@@ -1347,6 +1351,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'racket-rush',
     added: '2026-09-22T08:39',
+    updated: '2026-12-27',
     name: '테니스 대결 Tennis Battle',
     subject: '수학',
     category: '수학',
@@ -1370,6 +1375,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'seolbong',
     added: '2026-09-18T10:33',
+    updated: '2026-12-26',
     name: '설봉 러시 Seolbong Rush',
     subject: '스포츠 놀이',
     category: '미술·놀이',
@@ -1532,6 +1538,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'dosi-tambang',
     added: '2026-10-01T12:18',
+    updated: '2026-12-27',
     name: '도시 탐방대',
     subject: '사회',
     category: '국어·통합',
@@ -1779,7 +1786,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'kkeutjinhwa',
     added: '2026-10-18T10:27',
-    updated: '2026-12-15',
+    updated: '2026-12-27',
     name: '끝까지 진화',
     subject: '5과목 통합',
     category: '국어·통합',
@@ -1968,7 +1975,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'neokja',
     added: '2026-11-10T20:30',
-    updated: '2026-12-25',
+    updated: '2026-12-27',
     name: '글빛 정령단',
     subject: '국어',
     category: '국어·통합',
@@ -2130,6 +2137,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'dajeong-postman',
     added: '2026-10-31T20:30',
+    updated: '2026-12-27',
     name: '다정섬 우체부',
     subject: '계기교육',
     category: '미술·놀이',
@@ -2176,6 +2184,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'sullae',
     added: '2026-11-03T19:00',
+    updated: '2026-12-22',
     name: '술래가 번진다',
     subject: '교과 대항전',
     category: '국어·통합',
@@ -2273,6 +2282,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'malkkori',
     added: '2026-11-03T23:30',
+    updated: '2026-12-27',
     name: '말꼬리 특급',
     subject: '국어',
     category: '국어·통합',
@@ -2395,6 +2405,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'bansang-baduk',
     added: '2026-11-14T22:30',
+    updated: '2026-12-27',
     name: '반상의 별 바둑',
     subject: '바둑',
     category: '미술·놀이',
@@ -2678,7 +2689,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'urimom-simulator',
     added: '2026-12-12T09:00',
-    updated: '2026-12-23',
+    updated: '2026-12-24',
     name: '우리몸 시뮬레이터',
     subject: '우리 몸의 구조와 기능',
     category: '국어·통합',
@@ -2797,7 +2808,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'english-word-hunt-rpg',
     added: '2026-12-15T08:00',
-    updated: '2026-12-21',
+    updated: '2026-12-27',
     name: '영단어 사냥 RPG',
     subject: '영어',
     category: '영어',
@@ -2866,6 +2877,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'spot-the-difference',
     added: '2026-12-17T03:28',
+    updated: '2026-12-27',
     name: '틀린그림찾기',
     subject: '놀이',
     category: '미술·놀이',
@@ -2938,6 +2950,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'silverwing',
     added: '2026-12-24T22:21',
+    updated: '2026-12-26',
     name: '은빛 편대',
     subject: '여러 과목',
     category: '미술·놀이',
@@ -2961,6 +2974,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'gimje-kid',
     added: '2026-12-26T03:26',
+    updated: '2026-12-27',
     name: '김제 꼬마 해결사',
     subject: '사회',
     category: '국어·통합',
@@ -2984,6 +2998,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'downhill-skateboard',
     added: '2026-12-26T14:25',
+    updated: '2026-12-27',
     name: '내리막 스케이트',
     subject: '놀이',
     category: '미술·놀이',
