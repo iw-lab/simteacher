@@ -432,7 +432,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'bansang-alkkagi',
     added: '2026-11-17T12:00',
-    updated: '2026-12-27',
+    updated: '2026-12-28',
     name: '반상의 별 알까기',
     subject: '바둑',
     category: '미술·놀이',
@@ -456,7 +456,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'chosung-bolt',
     added: '2026-11-13T15:00',
-    updated: '2026-12-27',
+    updated: '2026-12-28',
     name: '번쩍! 초성 번개',
     subject: '과학',
     category: '국어·통합',
@@ -503,6 +503,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'flagworld',
     added: '2026-11-09T21:00',
+    updated: '2026-12-28',
     name: '깃발 월드',
     subject: '사회',
     category: '국어·통합',
@@ -526,7 +527,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'kongkong-cloud',
     added: '2026-11-05T13:00',
-    updated: '2026-12-27',
+    updated: '2026-12-28',
     name: '콩콩 구름계단',
     subject: '수학',
     category: '수학',
@@ -550,6 +551,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'kongkong-duo',
     added: '2026-11-08T20:45',
+    updated: '2026-12-28',
     name: '콩콩 둘이서',
     subject: '수학',
     category: '수학',
@@ -1031,6 +1033,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'keywordschool',
     added: '2026-08-28T16:18',
+    updated: '2026-12-28',
     name: '열쇠말 학교',
     subject: '학습 방탈출',
     category: '국어·통합',
@@ -1388,7 +1391,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'seolbong',
     added: '2026-09-18T10:33',
-    updated: '2026-12-26',
+    updated: '2026-12-28',
     name: '설봉 러시 Seolbong Rush',
     subject: '스포츠 놀이',
     category: '미술·놀이',
@@ -1551,7 +1554,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'dosi-tambang',
     added: '2026-10-01T12:18',
-    updated: '2026-12-27',
+    updated: '2026-12-28',
     name: '도시 탐방대',
     subject: '사회',
     category: '국어·통합',
@@ -1624,6 +1627,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'whirlwood',
     added: '2026-10-15T07:52',
+    updated: '2026-12-28',
     name: '휘휘! 숲속 오케스트라',
     subject: '음악',
     category: '미술·놀이',
@@ -1775,7 +1779,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'tajawangguk',
     added: '2026-10-17T17:11',
-    updated: '2026-12-22',
+    updated: '2026-12-28',
     name: '타자왕국 키우기',
     subject: '타자',
     category: '국어·통합',
@@ -1896,6 +1900,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'mathstep',
     added: '2026-10-24T12:22',
+    updated: '2026-12-28',
     name: '매쓰스텝',
     subject: '수학',
     category: '수학',
@@ -2178,6 +2183,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'ochunnyeon',
     added: '2026-11-02T10:00',
+    updated: '2026-12-28',
     name: '오천 년을 살았다',
     subject: '한국사',
     category: '국어·통합',
@@ -2400,7 +2406,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'bbang-parking',
     added: '2026-11-14T17:30',
-    updated: '2026-12-16',
+    updated: '2026-12-28',
     name: '빵빵 주차탈출',
     subject: '퍼즐',
     category: '미술·놀이',
@@ -2424,7 +2430,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'bansang-baduk',
     added: '2026-11-14T22:30',
-    updated: '2026-12-27',
+    updated: '2026-12-28',
     name: '반상의 별 바둑',
     subject: '바둑',
     category: '미술·놀이',
@@ -2473,7 +2479,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'gieok-gunggwol',
     added: '2026-11-19T13:00',
-    updated: '2026-12-27',
+    updated: '2026-12-28',
     name: '기억 궁궐',
     subject: '사회',
     category: '국어·통합',
@@ -2521,6 +2527,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'hunminjeongeum-english-sounds',
     added: '2026-12-03T16:00',
+    updated: '2026-12-28',
     name: '훈민정음 영어 소리',
     subject: '영어',
     category: '영어',
@@ -2666,7 +2673,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'water-bottle-flip',
     added: '2026-12-11T09:00',
-    updated: '2026-12-13',
+    updated: '2026-12-28',
     name: '물병 던지기',
     subject: '물병 세우기',
     category: '미술·놀이',
@@ -2860,6 +2867,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'color-bus-passenger',
     added: '2026-12-15T12:00',
+    updated: '2026-12-28',
     name: '승객 색 맞춰 태우기',
     subject: '퍼즐',
     category: '미술·놀이',
