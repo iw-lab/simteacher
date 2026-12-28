@@ -17,7 +17,7 @@ const fails = []
 const b = await puppeteer.launch({ headless: 'new', timeout: 240000 })
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 async function open(w) {
-  const p = await b.newPage()
+  const p = await b.newPage(); p.setDefaultNavigationTimeout(240000)
   await p.setViewport({ width: w, height: 900 })
   await p.goto(url, { waitUntil: 'networkidle2' })
   await p.waitForSelector('[data-testid=popular-rail] a', { timeout: 20000 })
