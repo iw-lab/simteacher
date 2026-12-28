@@ -3033,6 +3033,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'my-city-build',
     added: '2026-12-28T20:32',
+    updated: '2026-12-29',
     name: '우리 학교 도시 키우기',
     subject: '놀이',
     category: '미술·놀이',
