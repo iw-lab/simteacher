@@ -1367,7 +1367,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'racket-rush',
     added: '2026-09-22T08:39',
-    updated: '2026-12-28',
+    updated: '2026-12-29',
     name: '테니스 대결 Tennis Battle',
     subject: '수학',
     category: '수학',
