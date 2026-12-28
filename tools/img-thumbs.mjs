@@ -4,11 +4,15 @@
 //   node tools/img-thumbs.mjs          → 없거나 원본보다 오래된 것만 만든다(prebuild)
 //   node tools/img-thumbs.mjs --check  → 원본마다 작은 그림이 있고 원본보다 작아야 통과(rc 1)
 import sharp from 'sharp'
-import { readdirSync, statSync, existsSync } from 'node:fs'
+import { readdirSync, readFileSync, statSync, existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { execFileSync } from 'node:child_process'
 const DIR = 'public/images/portfolio', W = 640, Q = 72
 const srcs = readdirSync(DIR).filter((f) => /\.(webp|png|jpe?g)$/.test(f) && !f.includes('.thumb.'))
+// 🔒 새 카드 그림에는 제목 글자가 있어야 한다(2026-12-29 사용자 «왜 썸네일에 문구가 없어?») — 넣기·기록 = tools/thumb-title.py · 이름을 바꾸면 그림도 다시
+{ const T = JSON.parse(readFileSync('src/data/thumbTitles.json', 'utf8')), P = readFileSync(process.env.PROJECTS || 'src/data/projects.ts', 'utf8'), bad = []
+  for (const m of P.matchAll(/slug: '([^']+)',\s+added: '([^']+)',[\s\S]*?name: '([^']+)'/g)) if (m[2] >= '2026-12-28' && T[m[1]]?.title !== m[3]) bad.push(`${m[1]}(${m[3]})`)
+  if (bad.length) { console.error(`img-thumbs FAIL — 카드 그림에 제목이 없거나 옛 이름이다: ${bad.join(', ')} → python3 tools/thumb-title.py <slug> "<제목>" "<한 줄>" (이미 글자가 있으면 --mark)`); process.exit(1) } }
 const thumbOf = (f) => f.replace(/\.(webp|png|jpe?g)$/, '.thumb.webp')
 if (process.argv.includes('--check')) {
   const bad = srcs.filter((f) => { const t = join(DIR, thumbOf(f)); return !existsSync(t) || statSync(t).size >= statSync(join(DIR, f)).size })
