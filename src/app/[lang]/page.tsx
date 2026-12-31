@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { GLOBAL_LANGS, LANG_LABEL, UI, globalCards, languageAlternates, type GlobalLang } from '@/data/global'
 import { OG_BASE } from '@/lib/siteMeta'
+import { IS_SEARCH_SITE } from '@/lib/siteUrl'
 
 // 해외 언어 페이지 — 정적 export 라 언어 5개만 굽는다(그 밖의 길은 404). 데이터·근거 = src/data/global.ts
 export const dynamicParams = false
@@ -23,7 +24,8 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
   return {
     title: { absolute: `${ui.title} | Sunhaeng-ssam` },
     description: ui.description,
-    alternates: { canonical: `/${lang}/`, languages: languageAlternates() },
+    // hreflang 은 검색 대표 주소 빌드에만 — canonical 이 딴 주소인 페이지에 붙이면 구글이 무시한다
+    alternates: { canonical: `/${lang}/`, ...(IS_SEARCH_SITE ? { languages: languageAlternates() } : {}) },
     openGraph: { ...OG_BASE, locale: OG_LOCALE[lang], url: `/${lang}/`, siteName: 'Sunhaeng-ssam', title: ui.title, description: ui.description },
   }
 }

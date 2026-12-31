@@ -36,7 +36,9 @@ describe('global pages', () => {
   it.runIf(existsSync('out/en/index.html'))('빌드에 언어판이 구워지고 서로 가리킨다', () => {
     for (const l of GLOBAL_LANGS) {
       const html = readFileSync(`out/${l}/index.html`, 'utf8')
-      expect(html).toContain('hrefLang="x-default"')
+      // <link hreflang> 은 검색 대표 주소(web.app) 빌드에만 — .kr·.com 은 canonical 이 딴 주소이거나 noindex(2026-12-31)
+      if (process.env.NEXT_PUBLIC_SITE_URL === 'https://sunhaengssam.web.app') expect(html).toContain('hrefLang="x-default"')
+      else expect(html).not.toContain('hrefLang="x-default"')
       expect(html).toContain('hrefLang="ko"')
     }
   })
