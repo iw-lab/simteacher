@@ -574,7 +574,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'kongkong-duo',
     added: '2026-11-08T20:45',
-    updated: '2026-12-28',
+    updated: '2027-01-01',
     name: '콩콩 둘이서',
     subject: '수학',
     category: '수학',
@@ -949,6 +949,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'iwpick',
     added: '2026-09-02T08:50',
+    updated: '2026-12-31',
     name: '뽑기ON',
     subject: '교실 추첨',
     category: '미술·놀이',
@@ -1851,6 +1852,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'gongbu-snack',
     added: '2026-10-18T10:42',
+    updated: '2027-01-01',
     name: '공부냥 간식가게',
     subject: '수학',
     category: '수학',
@@ -1973,6 +1975,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'hobakbul',
     added: '2026-10-20T19:32',
+    updated: '2027-01-01',
     name: '호박불 마을',
     subject: '4과목 통합',
     category: '국어·통합',
@@ -2159,7 +2162,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'semwangguk',
     added: '2026-11-03T22:30',
-    updated: '2026-12-22',
+    updated: '2026-12-28',
     name: '셈왕국 키우기',
     subject: '수학',
     category: '수학',
@@ -3057,7 +3060,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'my-city-build',
     added: '2026-12-28T20:32',
-    updated: '2026-12-30',
+    updated: '2026-12-31',
     name: '우리 학교 도시 키우기',
     subject: '놀이',
     category: '미술·놀이',
