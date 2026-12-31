@@ -2,7 +2,7 @@
 # 카드 그림에 제목·한 줄을 얹는다(2026-12-29 사용자 «왜 썸네일에 문구가 없어?» — 우리 학교 도시 키우기만 글자가 없었다).
 #   python3 tools/thumb-title.py <slug> "<제목>" "<한 줄>" [--src 글자 없는 원본]   → <slug>.webp · .thumb.webp + src/data/thumbTitles.json 기록
 #   python3 tools/thumb-title.py --mark <slug> "<제목>"   → 이미 글자가 있는 그림을 눈으로 보고 기록만
-#   🔒 tools/img-thumbs.mjs(빌드 앞): 2026-12-28 뒤에 오른 카드는 기록된 제목이 카드 이름과 같아야 한다(이름만 바꾸고 그림을 안 고쳐도 빨강)
+#   🔒 tools/img-thumbs.mjs(빌드 앞): 모든 카드의 이름·그림이 기록과 같아야 한다(이름만 바꾸거나 그림을 캡처로 덮으면 빨강)
 import sys, json, hashlib, os
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'); D = R + '/public/images/portfolio/'; J = R + '/src/data/thumbTitles.json'
