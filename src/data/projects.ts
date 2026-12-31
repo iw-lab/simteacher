@@ -166,6 +166,29 @@ export const teacherTools: TeacherTool[] = [
 
 export const learningSites: LearningSite[] = [
   {
+    slug: 'explain-escape-room',
+    added: '2027-01-01T04:15',
+    name: '설명 듣고 방탈출',
+    subject: '국어·수학',
+    category: '국어·통합',
+    tags: ['국어', '수학', '방탈출', '퍼즐', '학교 대항'],
+    tagline: '한 명은 장치, 한 명은 두루마리만 봐요 — 말로 잘 설명해야 도깨비 창고의 문이 열리는 방탈출',
+    description:
+      '둘이 서로 다른 화면을 보는 방탈출입니다. 한 사람 앞에는 만질 수 있는 장치만, 다른 사람 앞에는 답이 적힌 두루마리만 보입니다. 화면을 보여 주지 않고 말로 설명하고, 되묻고, 듣고 만져야 문이 열립니다. 문이 열릴 때마다 역할이 바뀝니다. 짝이 없으면 로봇 또박이가 두루마리를 읽어 주거나 되물어 줍니다. 틀리면 등불이 하나씩 꺼지고, 셋이 다 꺼지면 새 문제로 다시 시작해 끝까지 할 수 있습니다.',
+    features: [
+      '방 8가지 — 탈 고르기·실 걸기·발판 길·저울 추·물시계·조각 문·소리 종·그림 글자, 판마다 새 문제',
+      '함께하기 — 다른 기기로 2~4명(방 번호·QR) · 한 기기를 넘겨 가며 둘이서',
+      '혼자 하기 — 로봇 또박이가 읽어 주고, 되묻고, 내가 말한 대로만 움직인다',
+      '배우는 것 — 차례대로 설명하기·되묻기, 위치와 방향, 무게 덧셈(g·kg), 시각과 시간, 돌리기·뒤집기, 한글 자모',
+      '어려움 3단계 · 버티기 · 2분 · 오늘의 창고(모두 같은 문제)',
+      '가입·이름 입력 없음(학교만 목록에서 고름) · 광고·결제 없음 · 자유 채팅 없음(정해진 신호 8가지)',
+    ],
+    target: '초등 1~6학년',
+    tech: ['JavaScript', 'Vite', 'Cloudflare Pages · Workers · Durable Objects'],
+    image: '/images/portfolio/explain-escape-room.webp',
+    url: 'https://explain-escape-room.pages.dev/',
+  },
+  {
     slug: 'online-3d-rpg',
     added: '2026-12-26T13:11',
     // 앱 이름은 «온라인 3D 게임» — 첫 화면에 «게임»이 있으면 학교 망이 사이트를 막아 카드에서만 «RPG»(check-filter-words)
