@@ -112,6 +112,13 @@ async function checkUrl(url) {
   return bad;
 }
 
+// 올린 직후 몇 초는 엣지가 옛 판을 내준다(2026-12-31 web.app — 공개 직후 재서 배포가 거짓 빨강으로 멈췄다) → 빨강이면 쉬었다 다시 잰다. 끝까지 빨강이면 빨강
+async function settle(check, tries = 13, wait = 15000) {
+  let bad = await check();
+  for (let i = 1; bad.length && i < tries; i++) { console.log(`  아직 ${bad.length}건 — 옛 판일 수 있어 다시 잰다(${i}/${tries - 1})`); await new Promise((r) => setTimeout(r, wait)); bad = await check(); }
+  return bad;
+}
+
 function report(bad, what) {
   if (bad.length) {
     for (const b of bad) console.error(`✖ ${b}`);
@@ -149,10 +156,13 @@ if (process.argv.includes('--selftest')) {
     ['.com 이 색인됨', { canon: COM, site: COM }, COM, 1],
   ];
   const miss = cases.filter(([name, o, expect, want]) => (report(checkDir(make(o), expect), name) ? 1 : 0) !== want).map((c) => c[0]);
-  console.log(miss.length ? `✖ selftest 어긋남: ${miss.join(' · ')}` : `✅ selftest ${cases.length}칸`);
+  let n = 0;
+  if ((await settle(async () => (++n < 3 ? ['옛 판'] : []), 4, 1)).length || n !== 3) miss.push('옛 판이 잠깐 나온 뒤 새 판이면 초록');
+  if (!(await settle(async () => ['진짜 고장'], 3, 1)).length) miss.push('끝까지 빨강이면 빨강');
+  console.log(miss.length ? `✖ selftest 어긋남: ${miss.join(' · ')}` : `✅ selftest ${cases.length + 2}칸`);
   process.exit(miss.length ? 1 : 0);
 }
 
 const url = arg('--url');
-if (url) process.exit(report(await checkUrl(url), url));
+if (url) process.exit(report(await settle(() => checkUrl(url)), url));
 process.exit(report(checkDir(arg('--dir') || 'out', (arg('--expect') || 'https://ssamzip.kr').replace(/\/$/, '')), arg('--expect') || 'https://ssamzip.kr'));
