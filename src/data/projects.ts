@@ -192,7 +192,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'rts-war-game',
     added: '2026-12-23T17:55',
-    updated: '2026-12-27',
+    updated: '2026-12-31',
     // 앱 이름은 «문구 전쟁 rts게임» — 첫 화면에 «게임»이 있으면 학교 망이 사이트를 막아 카드에서만 «RTS»(check-filter-words)
     name: '문구 전쟁 RTS',
     subject: '수학',
@@ -1507,7 +1507,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'schoolstars',
     added: '2026-10-01T09:24',
-    updated: '2026-12-13',
+    updated: '2026-12-31',
     name: '스쿨 스타즈',
     subject: '5과목 통합',
     category: '국어·통합',
@@ -3033,7 +3033,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'my-city-build',
     added: '2026-12-28T20:32',
-    updated: '2026-12-29',
+    updated: '2026-12-30',
     name: '우리 학교 도시 키우기',
     subject: '놀이',
     category: '미술·놀이',
