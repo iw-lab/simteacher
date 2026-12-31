@@ -12,15 +12,15 @@ import { SchoolToday } from '@/components/home/SchoolToday'
 import { SchoolTop5 } from '@/components/home/SchoolLeague'
 import { TierCode } from '@/components/layout/TierCode'
 import type { Metadata } from 'next'
-import { SITE_URL, IS_MAIN_SITE } from '@/lib/siteUrl'
+import { CANONICAL_URL, IS_SEARCH_SITE } from '@/lib/siteUrl'
 import { languageAlternates } from '@/data/global'
 import { HOME_TITLE, OG_BASE, HOME_ROBOTS } from '@/lib/siteMeta'
 
 export const metadata: Metadata = {
   openGraph: { ...OG_BASE, title: HOME_TITLE, description: '전북 초등교사 발주자 쌤이 만든 교실 놀이·학습 사이트·선생님 프로그램 모음' },
-  // 해외 언어판(/en/ 등)과 서로 가리킨다 — 본 주소만(두 문·.com 문의 언어판은 noindex) · src/data/global.ts
-  ...(IS_MAIN_SITE ? { alternates: { canonical: './', languages: languageAlternates() } } : {}),
-  robots: HOME_ROBOTS, // 두 문에서도 홈은 잡힌다(레이아웃 MIRROR_ROBOTS 를 되돌림) · 옛 .com 문은 noindex
+  // 해외 언어판(/en/ 등)과 서로 가리킨다 — 검색 대표 주소만(.kr 은 canonical 이 web.app · .com 은 noindex) · src/data/global.ts
+  ...(IS_SEARCH_SITE ? { alternates: { canonical: './', languages: languageAlternates() } } : {}),
+  robots: HOME_ROBOTS, // 옛 .com 문만 noindex
 }
 
 // 구글에 «이 사이트 대표 = 홈»을 알린다(사이트 이름 선행쌤) — 포트폴리오가 대표로 뜨던 일(2026-10-24)
@@ -29,7 +29,10 @@ const SITE_LD = {
   '@type': 'WebSite',
   name: '선행쌤',
   alternateName: ['쌤집', '선행샘', '발주자 쌤', 'ssamzip'],
-  url: `${SITE_URL}/`,
+  url: `${CANONICAL_URL}/`,
+  inLanguage: 'ko',
+  description: '전북 초등교사 발주자 쌤이 만든 교실 놀이·학습 사이트·선생님 프로그램 모음',
+  author: { '@type': 'Person', name: '발주자 쌤', jobTitle: '초등학교 교사', url: `${CANONICAL_URL}/about/` },
 }
 
 // 첫 화면은 곧바로 쓰는 곳 — 만든 사람 소개는 한 줄 링크로만(2026-10-23 사용자 «빼거나 훨씬 축소 · 바로 쓸 수 있게»)

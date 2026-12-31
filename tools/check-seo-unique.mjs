@@ -4,7 +4,8 @@
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs'
 import { join } from 'node:path'
 
-const SITE = (process.env.NEXT_PUBLIC_SITE_URL || 'https://ssamzip.kr').replace(/\/$/, '')
+// canonical·og:url 이 가리켜야 하는 주소 = 검색 대표(web.app · 2026-12-31 src/lib/siteUrl.ts). 옛 .com 문만 자기 주소
+const SITE = process.env.NEXT_PUBLIC_COM_DOOR === '1' ? (process.env.NEXT_PUBLIC_SITE_URL || '').replace(/\/$/, '') : 'https://sunhaengssam.web.app'
 
 const OUT = process.argv[2] || 'out'
 if (!existsSync(OUT)) { console.error(`check-seo-unique: ${OUT}/ 없음`); process.exit(1) }
@@ -21,8 +22,6 @@ for (const p of pages) {
   const title = (h.match(/<title>([^<]*)<\/title>/) || [])[1]
   const description = (h.match(/<meta name="description" content="([^"]*)"/) || [])[1]
   // og:url·canonical 은 자기 주소여야 한다 — 하위 페이지 og:url 이 홈을 가리키면 구글이 홈과 한 묶음으로 본다
-  // 선행쌤은 문이 둘이다 — 두 문 빌드(NEXT_PUBLIC_SITE_URL)면 그 주소로 재야 한다.
-  // 본 주소를 박아 두면 두 문 빌드가 통째로 FAIL 난다(2026-10-28 실측 dup=30).
   const want = `${SITE}/${rel}`
   for (const [k, re] of [['og:url', /<meta property="og:url" content="([^"]*)"/], ['canonical', /<link rel="canonical" href="([^"]*)"/]]) {
     const v = (h.match(re) || [])[1]

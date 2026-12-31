@@ -15,11 +15,19 @@ import {
   Gift,
 } from 'lucide-react'
 import Image from 'next/image'
+import Link from 'next/link'
 import { ExternalLink, Lock, Download } from 'lucide-react'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { MathText } from '@/components/ui/MathText'
 import { learningSites, teacherTools } from '@/data/projects'
+import { guideHref } from '@/lib/guide'
+
+/** 이름을 누르면 그 하나의 소개 쪽으로(2026-12-31) — 공개 안 한 곳은 그냥 글자 */
+function GuideName({ slug, name }: { slug: string; name: string }) {
+  const href = guideHref(slug)
+  return href ? <Link href={href} className="hover:underline">{name}</Link> : <>{name}</>
+}
 
 const features = [
   {
@@ -222,7 +230,7 @@ export default function PortfolioPage() {
                     <Badge variant="outline">무료</Badge>
                   </div>
 
-                  <h3 className="text-xl font-bold text-fg">{tool.name}</h3>
+                  <h3 className="text-xl font-bold text-fg"><GuideName slug={tool.slug} name={tool.name} /></h3>
                   <p className="mt-1 text-secondary-700 dark:text-secondary-300 font-medium text-[15px]">
                     <MathText text={tool.tagline} />
                   </p>
@@ -336,7 +344,7 @@ export default function PortfolioPage() {
                     <Badge variant="outline">{site.target}</Badge>
                   </div>
 
-                  <h3 className="text-xl font-bold text-fg">{site.name}</h3>
+                  <h3 className="text-xl font-bold text-fg"><GuideName slug={site.slug} name={site.name} /></h3>
                   <p className="mt-1 text-secondary-700 dark:text-secondary-300 font-medium text-[15px]">
                     <MathText text={site.tagline} />
                   </p>

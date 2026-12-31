@@ -34,8 +34,19 @@ for (const p of pages.filter((p) => !/^blog\/[^/]+\/index\.html$/.test(path.rela
   }
 }
 
+// 소개·모아 보기 쪽(/guide/ · /topic/ · 2026-12-31)은 본문 전체에 «게임»이 없어야 한다 — 새로 검색에 내보내는 쪽이라 분류기가 그대로 읽는다(lib/plain.ts 가 바꾼다)
+for (const p of pages.filter((p) => /^(guide|topic)\//.test(path.relative(OUT, p)))) {
+  const m = readFileSync(p, 'utf8').match(/<main[\s\S]*?<\/main>/)
+  if (!m) { console.error(`FAIL ${path.relative(OUT, p)}: <main> 없음`); bad++; continue }
+  const text = m[0].replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, '').replace(/<[^>]+>/g, ' ')
+  const hit = text.match(/.{0,18}(게임|game).{0,18}/i)
+  if (hit) { console.error(`FAIL ${path.relative(OUT, p)} 본문: «${hit[0].replace(/\s+/g, ' ').trim()}»`); bad++ }
+}
+
 // 첫 화면 검색 설명 맨 앞에 두 문 주소(학교 와이파이가 ssamzip.com 을 막을 때 검색 화면에서 바로 보이게 · 2026-10-26)
 { const h = readFileSync(path.join(OUT, 'index.html'), 'utf8'); const d = (h.match(/<meta name="description" content="([^"]*)"/) || [])[1] || ''
-  if (!/^학교 와이파이에서 안 열리면 sunhaengssam\.web\.app/.test(d)) { console.error(`FAIL index.html 검색 설명이 «학교 와이파이에서 안 열리면 sunhaengssam.web.app» 으로 시작하지 않는다: «${d.slice(0, 60)}»`); bad++ } }
+  // 2026-12-31 검색 대표가 된 web.app 자신은 «선행쌤»으로 시작한다(자기 주소로 오라는 말은 군말)
+  if (process.env.NEXT_PUBLIC_SITE_URL === 'https://sunhaengssam.web.app') { if (!/^선행쌤/.test(d)) { console.error(`FAIL index.html web.app 검색 설명이 «선행쌤»으로 시작하지 않는다: «${d.slice(0, 60)}»`); bad++ } }
+  else if (!/^학교 와이파이에서 안 열리면 sunhaengssam\.web\.app/.test(d)) { console.error(`FAIL index.html 검색 설명이 «학교 와이파이에서 안 열리면 sunhaengssam.web.app» 으로 시작하지 않는다: «${d.slice(0, 60)}»`); bad++ } }
 console.log(`check-filter-words: ${bad ? 'FAIL' : 'PASS'} pages=${pages.length} bad=${bad}`)
 process.exit(bad ? 1 : 0)

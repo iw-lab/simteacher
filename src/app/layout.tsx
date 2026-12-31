@@ -4,11 +4,14 @@ import { Header } from '@/components/layout/Header'
 import { Footer } from '@/components/layout/Footer'
 import './globals.css'
 import { OLD_HOST_REDIRECT } from '@/lib/oldHostRedirect'
-import { SITE_URL } from '@/lib/siteUrl'
+import { CANONICAL_URL, IS_SEARCH_SITE } from '@/lib/siteUrl'
 import { SITE_NAME, HOME_TITLE, OG_BASE, MIRROR_ROBOTS } from '@/lib/siteMeta'
 
+const WHAT = '선행쌤(쌤집·선행샘·발주자 쌤)은 초등학교 교사가 교실에서 필요할 때마다 만든 교실 놀이·학습 사이트·수업 보조 도구 모음입니다.'
+
 export const metadata: Metadata = {
-  metadataBase: new URL(SITE_URL),
+  // canonical·og:url 의 뿌리 — .kr 빌드도 검색 대표 주소(web.app)를 가리킨다(2026-12-31 · src/lib/siteUrl.ts)
+  metadataBase: new URL(CANONICAL_URL),
   title: {
     default: HOME_TITLE,
     template: `%s | ${SITE_NAME}`,
@@ -16,7 +19,8 @@ export const metadata: Metadata = {
   // 학교 와이파이가 새 도메인 ssamzip.com 을 막아(2026-10-26) 검색 결과를 눌러도 안 열린다 — 검색 결과 설명 맨 앞에 두 문 주소를 적어
   //   막힌 교실에서도 검색 화면에서 바로 다른 주소를 본다(사용자 «검색에서는 방법이 없어?»). 🔒 tools/check-filter-words.mjs ALT 검사
   description:
-    '학교 와이파이에서 안 열리면 sunhaengssam.web.app 으로 들어오세요. 선행쌤(쌤집·선행샘·발주자 쌤)은 초등학교 교사가 교실에서 필요할 때마다 만든 교실 놀이·학습 사이트·수업 보조 도구 모음입니다.',
+    // web.app 자신에게는 «안 열리면 web.app 으로»가 군말이라 뺀다(2026-12-31 검색 대표 = web.app)
+    IS_SEARCH_SITE ? WHAT : `학교 와이파이에서 안 열리면 sunhaengssam.web.app 으로 들어오세요. ${WHAT}`,
   keywords: ['선행쌤', '쌤집', '선행샘', '발주자 쌤', '교실 놀이', '초등 수업 놀이', '초등 학습 사이트', '수업 보조 도구', '초등 교사', '바이브코딩', '에듀테크'],
   authors: [{ name: '발주자 쌤' }],
   alternates: { canonical: './' },
