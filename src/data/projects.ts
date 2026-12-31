@@ -3059,7 +3059,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'downhill-skateboard',
     added: '2026-12-26T14:25',
-    updated: '2026-12-28',
+    updated: '2026-12-31',
     name: '내리막 스케이트',
     subject: '놀이',
     category: '미술·놀이',
