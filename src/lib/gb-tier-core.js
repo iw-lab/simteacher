@@ -7,6 +7,12 @@
  * 점수: 한 판 끝 10 · 이기면 +5 · 그날 첫 판 +20(매일 오는 보상). 하루 상한 = 게임 하나 150 · 전체 400(몰아 하기로 티어를 못 사게).
  */
 export const XP = { play: 10, win: 5, dayFirst: 20, capGame: 150, capDay: 400, minGapSec: 15 };
+/** ⚔️ 승패제(1.53 · 2026-12-30 사용자 «승패로 랭킹 제대로») — 켠 게임만(configureTier({ wl })). 게임 점수(gp)가 이기면 오르고 지면 내려간다(0 아래로는 안 감).
+ *  전체 티어(xp)는 그대로 «한 만큼». 하루 상한을 다 채운 뒤엔 오르지도 내리지도 않는다(상한 뒤에 지면 손해만 보지 않게) */
+export const WL = { man: 30, bot: 15, loss: -10 };
+export const wlRes = (v) => (v === 'win' || v === 'loss' || v === 'draw' ? v : '');
+/** 이 판으로 바뀔 게임 점수 — gp 지금 점수 · capped 오늘 상한 다 참 */
+export const wlGain = ({ res, vs, gp = 0, capped = false }) => (capped || !wlRes(res) || res === 'draw' ? 0 : res === 'win' ? (vs === 'man' ? WL.man : WL.bot) : Math.max(-Math.max(0, gp), WL.loss) || 0);
 
 /** 티어 — 낮은 것부터. 마지막(전설)은 단계 없음 · 나머지는 IV → I(4단계) */
 export const TIERS = [
