@@ -78,7 +78,7 @@ export function guideTitle(g: Guide): string {
 /** 검색 결과 설명 — 무엇이고 누가 쓰는지 첫 문장에 */
 export function guideDescription(g: Guide): string {
   const facts = [g.free && '무료', g.noSignup && '가입 없이'].filter(Boolean).join(' · ')
-  return `${g.tagline}. 대상: ${g.target}${facts ? ` · ${facts}` : ''}. 전북 초등교사 발주자 쌤이 만든 ${g.what}입니다.`.replace(/\.\./g, '.')
+  return `${/[.!?…]$/.test(g.tagline) ? g.tagline : `${g.tagline}.`} 대상: ${g.target}${facts ? ` · ${facts}` : ''}. 전북 초등교사 발주자 쌤이 만든 ${g.what}입니다.`
 }
 
 /** 비슷한 것 — 겹치는 꼬리표가 많은 순, 같으면 새로 바뀐 순 */

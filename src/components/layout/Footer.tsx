@@ -112,9 +112,9 @@ export function Footer() {
         <div className="mt-12 pt-8 border-t border-line">
           <div className="flex flex-col items-center gap-3">
             {/* 과목·종류별 모아 보기 — 검색엔진과 AI 가 링크를 따라 소개 쪽까지 닿게(2026-12-31 · src/lib/topics.ts) */}
-            <nav aria-label="과목·종류별 모아 보기" className="flex flex-wrap justify-center gap-x-4 gap-y-2 text-sm text-muted-fg">
+            <nav aria-label="과목·종류별 모아 보기" className="flex flex-wrap justify-center gap-x-4 gap-y-0 text-sm text-muted-fg">
               {TOPICS.map((t) => (
-                <Link key={t.key} href={`/topic/${t.key}/`} className="hover:text-fg hover:underline">{t.h1}</Link>
+                <Link key={t.key} href={`/topic/${t.key}/`} className="inline-flex min-h-9 items-center hover:text-fg hover:underline">{t.h1}</Link>
               ))}
             </nav>
             {/* 해외 언어판 길 — 검색엔진이 링크로도 찾게(2026-12-19 · src/data/global.ts) */}

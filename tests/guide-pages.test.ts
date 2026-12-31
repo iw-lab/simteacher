@@ -32,6 +32,7 @@ describe('소개 쪽 자료', () => {
     const titles = GUIDES.map(guideTitle), descs = GUIDES.map(guideDescription)
     expect(new Set(titles).size).toBe(titles.length)
     expect(new Set(descs).size).toBe(descs.length)
+    for (const d of descs) expect(d).not.toMatch(/[!?.…]\./)   // «로켓 발사!. 대상» 처럼 마침표가 겹치지 않는다
     const all = [...titles, ...descs, ...TOPICS.flatMap((t) => [t.title, t.h1, t.lead])].join('\n')
     for (const b of ['수업에 바로', '한 시간 수업', '정규 수업용', '심의 불필요', '심의 대상 아님']) expect(all).not.toContain(b)
   })
