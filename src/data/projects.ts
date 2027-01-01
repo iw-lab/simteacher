@@ -1462,7 +1462,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'racket-rush',
     added: '2026-09-22T08:39',
-    updated: '2026-12-29',
+    updated: '2027-01-01',
     name: '테니스 대결 Tennis Battle',
     subject: '수학',
     category: '수학',
@@ -1876,7 +1876,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'tajawangguk',
     added: '2026-10-17T17:11',
-    updated: '2026-12-28',
+    updated: '2027-01-01',
     name: '타자왕국 키우기',
     subject: '타자',
     category: '국어·통합',
