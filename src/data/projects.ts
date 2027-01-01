@@ -894,7 +894,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'parabola-crew',
     added: '2026-11-04T16:00',
-    updated: '2026-12-28',
+    updated: '2027-01-01',
     name: '포물선 요새단',
     subject: '수학·과학',
     category: '수학',
@@ -2833,7 +2833,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'color-sort-puzzle',
     added: '2026-12-09T12:55',
-    updated: '2026-12-28',
+    updated: '2027-01-01',
     name: '색깔 정렬 퍼즐',
     subject: '논리 퍼즐',
     category: '미술·놀이',
@@ -2881,7 +2881,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'room-tidy-puzzle',
     added: '2026-12-09T21:30',
-    updated: '2026-12-28',
+    updated: '2027-01-01',
     name: '방 정리 퍼즐',
     subject: '논리 퍼즐',
     category: '미술·놀이',
