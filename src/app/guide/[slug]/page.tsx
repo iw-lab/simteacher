@@ -9,6 +9,7 @@ import { OG_BASE } from '@/lib/siteMeta'
 import { MathText } from '@/components/ui/MathText'
 import { GuideCard } from '@/components/guide/GuideCard'
 import { OpenLink } from '@/components/guide/OpenLink'
+import { FromSheet } from '@/components/guide/FromSheet'
 
 // 놀이·도구 하나하나의 소개 — 정적 export 라 목록에 있는 것만 굽는다. 자료 = src/lib/guide.ts
 export const dynamicParams = false
@@ -77,6 +78,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
     <div className="relative min-h-screen pt-20 md:pt-24 pb-16">
       {/* </script> 가 글에 섞여도 태그가 닫히지 않게 */}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, '\\u003c') }} />
+      <FromSheet id={g.key} />
       <article className="mx-auto max-w-4xl px-4 sm:px-6">
         <nav aria-label="지금 있는 곳" className="mb-6 flex flex-wrap items-center gap-1 text-sm text-muted-fg">
           <Link href="/" className="hover:text-fg hover:underline">선행쌤</Link>

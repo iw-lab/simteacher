@@ -284,6 +284,11 @@ export function recordClick(slug: string, rawName: string): void {
   })
 }
 
+/** «최근 실행»에 남기지 않고 수만 +1 — 인쇄한 한 장의 QR 로 들어온 수처럼 놀이가 아닌 것을 셀 때 */
+export function countOnly(slug: string, name: string): void {
+  void restCommitClick(slug, name.slice(0, 60), todayKey()).catch(() => { /* 통계 실패는 조용히 무시 */ })
+}
+
 /** 클릭도 방문 수처럼 일반 HTTPS(REST) 먼저 — 실시간 채널이 막힌 학교 망에선 SDK 쓰기가 멈춰 게임 클릭만 빠졌다
  *  (2026-12-17 사용자 «들어온 사람보다 게임한 게 더 작네»). keepalive = 화면이 바로 넘어가도 끝까지 보낸다. */
 async function restCommitClick(slug: string, name: string, day: string): Promise<void> {
