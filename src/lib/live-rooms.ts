@@ -70,6 +70,7 @@ export const MAKE_ROOM_GAMES = [
   'online-dodgeball',
   'relay-drawing',
   'sun-moon-duo-escape',
+  'throw-planet-merge',
   'explain-escape-room',
   'my-city-build',
   'kkeutjinhwa', 'gulp-planet', 'parabola-crew', 'reloadarena', 'racket-rush', 'schoolstars',

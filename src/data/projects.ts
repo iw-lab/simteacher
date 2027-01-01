@@ -166,6 +166,28 @@ export const teacherTools: TeacherTool[] = [
 
 export const learningSites: LearningSite[] = [
   {
+    slug: 'throw-planet-merge',
+    added: '2027-01-01T16:36',
+    name: '행성 합치기',
+    subject: '과학',
+    category: '국어·통합',
+    tags: ['과학', '퍼즐', '학교 대항'],
+    tagline: '해를 빙 돌려 던져 같은 행성끼리 만나게 해요 — 차례가 진짜 크기 순서예요',
+    description:
+      '해가 가운데서 끌어당기는 우주에 달과 행성을 던져 같은 것끼리 만나게 하는 합치기 놀이입니다. 곧게 던져도 되지만 해를 빙 돌아 맞히면 점수가 두 배, 세 배가 됩니다. 조여 오는 먼지 고리는 합쳐서 밀어내야 합니다. 나오는 차례는 명왕성에서 목성까지 진짜 지름 순서입니다.',
+    features: [
+      '해를 돌아 맞히기 — 반 바퀴 두 배 · 한 바퀴 세 배',
+      '진짜 크기 순서 — 명왕성·달·수성에서 토성·목성까지',
+      '끝없이 · 2분 · 오늘의 우주 · 컴퓨터와 대결',
+      '친구랑 — 방 번호로 2~4명이 한 우주에 한꺼번에 던진다',
+      '가입·이름 입력 없음(학교만 목록에서 고름) · 광고·결제 없음 · 채팅 없음',
+    ],
+    target: '초등 전학년',
+    tech: ['JavaScript', 'Canvas', 'Cloudflare Pages · Workers · Durable Objects'],
+    image: '/images/portfolio/throw-planet-merge.webp',
+    url: 'https://throw-planet-merge.pages.dev/',
+  },
+  {
     slug: 'build-bridge-send-bus',
     added: '2027-01-01T16:24',
     name: '버스 보내는 다리 짓기',
