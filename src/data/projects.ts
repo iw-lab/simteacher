@@ -166,6 +166,28 @@ export const teacherTools: TeacherTool[] = [
 
 export const learningSites: LearningSite[] = [
   {
+    slug: 'build-bridge-send-bus',
+    added: '2027-01-01T16:24',
+    name: '버스 보내는 다리 짓기',
+    subject: '과학',
+    category: '국어·통합',
+    tags: ['과학', '퍼즐', '만들기'],
+    tagline: '막대로 다리를 놓고 버스를 보내요 — 무너지면 어디서 왜 시작됐는지 느리게 다시 보여 줘요',
+    description:
+      '점과 점을 막대로 이어 강 위에 다리를 놓고 버스를 보내는 만들기 놀이입니다. 버스가 지나는 동안 눌리는 막대와 당겨지는 막대가 다른 빛깔로 물들어 힘이 어디로 흐르는지 보입니다. 무너지면 처음 부러진 막대와 까닭을 느리게 다시 보여 주고, 그 자리에서 바로 고칠 수 있습니다. 완성한 다리는 우리 반 전시에 걸고 서로 «멋져요»를 줄 수 있습니다.',
+    features: [
+      '힘이 보인다 — 눌리는 막대 ▶◀ · 당기는 막대 ◀▶',
+      '강 여행 24곳 — 바위섬·탑·배 지나가는 길, 나무·쇠·밧줄',
+      '끝없는 강 · 3분 다리 공사 · 오늘의 강',
+      '우리 반 전시 — 번호나 QR 로 들어와 다리를 건다(글 입력 없음)',
+      '가입·이름 입력 없음(학교만 목록에서 고름) · 광고·결제 없음',
+    ],
+    target: '초등 3~6학년',
+    tech: ['JavaScript', 'Canvas', 'Cloudflare Pages · Workers · Durable Objects'],
+    image: '/images/portfolio/build-bridge-send-bus.webp',
+    url: 'https://build-bridge-send-bus.pages.dev/',
+  },
+  {
     slug: 'royal-inspector-fraud-finder',
     added: '2027-01-01T16:14',
     name: '암행어사 속임수 찾기',

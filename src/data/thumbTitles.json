@@ -47,6 +47,10 @@
   "title": "블록누리",
   "sha": "1ab541651c"
  },
+ "build-bridge-send-bus": {
+  "title": "버스 보내는 다리 짓기",
+  "sha": "9e6a11c227"
+ },
  "byeokrando": {
   "title": "벽란도 상단 키우기",
   "sha": "9d9aa392fe"
