@@ -71,6 +71,7 @@ export const MAKE_ROOM_GAMES = [
   'relay-drawing',
   'sun-moon-duo-escape',
   'throw-planet-merge',
+  'school-lunch-maker',
   'explain-escape-room',
   'my-city-build',
   'kkeutjinhwa', 'gulp-planet', 'parabola-crew', 'reloadarena', 'racket-rush', 'schoolstars',

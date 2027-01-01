@@ -166,6 +166,28 @@ export const teacherTools: TeacherTool[] = [
 
 export const learningSites: LearningSite[] = [
   {
+    slug: 'school-lunch-maker',
+    added: '2027-01-01T17:34',
+    name: '우리 학교 급식 만들기',
+    subject: '실과·수학',
+    category: '국어·통합',
+    tags: ['여러 과목', '만들기', '3D', '학교 대항'],
+    tagline: '오늘 우리 학교 진짜 급식을 받아 썰고 재고 끓여 점심 종 전에 차려요',
+    description:
+      '학교를 고르면 그 학교의 오늘 급식표를 받아 와 그 음식을 직접 만드는 3D 부엌 놀이입니다. 재료를 같은 길이로 썰고, 사람 수에 맞게 물을 재고, 양념 비를 맞추고, 불을 보다가 식판에 똑같이 나눠 담습니다. 답을 고르는 것이 아니라 손으로 맞춘 양이 성공과 실패를 정합니다. 급식표를 못 받는 날에는 준비해 둔 식단으로 합니다.',
+    features: [
+      '진짜 급식표 — 나이스 공개 자료에서 우리 학교 점심을 받는다(날마다 메뉴가 바뀐다)',
+      '손놀림 다섯 — 썰기·물 재기·양념 비·불 보기·나눠 담기',
+      '친구랑 2~4명 — 방 번호로 모여 한 부엌에서 일을 나눈다',
+      '혼자서도 — 며칠이나 해내나 · 2분 동안 몇 접시 · 오늘의 식단',
+      '가입·이름 입력·채팅 없음(학교만 목록에서 고름) · 광고·결제 없음',
+    ],
+    target: '초등 3~6학년',
+    tech: ['JavaScript', 'Three.js', 'Cloudflare Pages · Workers · Durable Objects'],
+    image: '/images/portfolio/school-lunch-maker.webp',
+    url: 'https://school-lunch-maker.pages.dev/',
+  },
+  {
     slug: 'throw-planet-merge',
     added: '2027-01-01T16:36',
     name: '행성 합치기',
