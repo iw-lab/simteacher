@@ -65,6 +65,7 @@ export function safeWorlds(raw: unknown, listedUrl: (slug: string) => string | u
 /** 방 게시판의 게임 이름 → 선행쌤 slug (이름이 바뀐 게임). 팡팡 운동회는 게시판 «mulpung», 등재 «saekjongi-pang» 이라 열린 방이 안 떴다(2026-11-15) */
 export const BOARD_ALIAS: Record<string, string> = { mulpung: 'saekjongi-pang' }
 export const MAKE_ROOM_GAMES = [
+  'card-tower-battle',
   'explain-escape-room',
   'my-city-build',
   'kkeutjinhwa', 'gulp-planet', 'parabola-crew', 'reloadarena', 'racket-rush', 'schoolstars',
