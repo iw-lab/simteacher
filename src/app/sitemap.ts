@@ -11,7 +11,7 @@ export const dynamic = 'force-static'
 export default function sitemap(): MetadataRoute.Sitemap {
   // 검색 대표 주소(web.app)만 전부 싣는다. .kr·.com 은 홈 하나만 — 🔒 tools/check-two-doors.mjs
   if (!IS_SEARCH_SITE) return [{ url: `${SITE_URL}/`, changeFrequency: 'weekly', priority: 1 }]
-  const pages = ['', 'tools/', 'teacher/', 'library/', 'music/', 'portfolio/', 'blog/', 'about/', 'contact/', 'ranks/', 'morning/'].map((p) => ({
+  const pages = ['', 'tools/', 'teacher/', 'library/', 'music/', 'portfolio/', 'blog/', 'about/', 'contact/', 'ranks/', 'morning/', 'first-week/'].map((p) => ({
     url: `${SITE_URL}/${p}`,
     changeFrequency: 'weekly' as const,
     priority: p === '' ? 1 : 0.7,

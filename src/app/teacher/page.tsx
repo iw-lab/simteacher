@@ -26,6 +26,11 @@ export default function TeacherPage() {
           <span className="min-w-0 flex-1"><b className="block text-lg md:text-xl">아침 칠판</b><span className="block text-sm md:text-base opacity-90 break-keep">아침 시간 교실 화면에 켜 두는 한 장 — 날짜·급식·방학까지 며칠·속담 퀴즈·선생님 한마디</span></span>
           <span className="shrink-0 font-bold text-[#ffe08a]">켜기 →</span>
         </Link>
+        {/* 선생님용 한 장(2027-01-01) — 인쇄해서 교실에 붙이거나 옆 반에 건네는 종이 */}
+        <Link href="/first-week/" data-testid="teacher-first-week" className="mb-6 flex items-center gap-4 rounded-2xl border border-line bg-card px-5 py-4 text-fg hover:border-primary-500/60">
+          <span className="min-w-0 flex-1"><b className="block text-lg md:text-xl">새 학년 첫 주, 10분 놀이 3개</b><span className="block text-sm md:text-base text-muted-fg break-keep">교실에 붙이거나 옆 반 선생님께 건네는 A4 한 장 — QR로 바로 열립니다</span></span>
+          <span className="shrink-0 font-bold text-primary-600">보기 →</span>
+        </Link>
         <TeacherBoard />
       </div>
     </div>
