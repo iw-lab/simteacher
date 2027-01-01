@@ -2303,7 +2303,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'semwangguk',
     added: '2026-11-03T22:30',
-    updated: '2026-12-28',
+    updated: '2027-01-01',
     name: '셈왕국 키우기',
     subject: '수학',
     category: '수학',
