@@ -166,6 +166,29 @@ export const teacherTools: TeacherTool[] = [
 
 export const learningSites: LearningSite[] = [
   {
+    slug: 'paint-gun-survival',
+    added: '2027-01-02T01:23',
+    name: '물감총 서바이벌',
+    subject: '수학',
+    category: '미술·놀이',
+    tags: ['수학', '액션', '3D', '학교 대항'],
+    tagline: '낙하산으로 섬에 내려 물감총 놀이 — 물감이 묻으면 셈을 풀어 씻고 바로 다시 출동해요',
+    description:
+      '넓은 섬에 낙하산으로 내려 물감총을 쏘며 마지막까지 깨끗하게 남는 3D 물감 놀이입니다. 물감을 뒤집어써도 다치는 사람은 없습니다. 물방울에 싸여 잠깐 쉬었다가, 셈 세 문제를 맞히면 바로 돌아옵니다. 셈은 씻을 때와 다시 나올 때처럼 기다리는 시간에만 나와 놀이를 끊지 않습니다. 모두 한 자리 더하기에서 시작해, 맞히면 조금씩 어려워지고 틀리면 다시 쉬워집니다.',
+    features: [
+      '놀이 5가지 — 큰 섬 혼자 · 큰 섬 모둠(넷이 한 편) · 빠른 물감 놀이 · 언덕 차지하기(두 편) · 연습장',
+      '셈 25단계 — 1학년 한 자리 더하기부터 6학년 비율까지, 실력에 맞춰 오르내려요',
+      '친구랑 — 방 번호로 모이고 빈자리는 컴퓨터 친구가 채워요',
+      '폰·태블릿은 화면 아무 데나 톡톡 쳐서 쏘고, 컴퓨터는 키보드와 마우스로 해요',
+      '상대는 빨강·우리 편은 파랑 테두리 · 네 바퀴 차와 오토바이 · 학교 순위',
+      '가입·이름 입력 없음(학교만 목록에서 고름) · 광고·결제 없음',
+    ],
+    target: '초등 전 학년',
+    tech: ['JavaScript', 'Three.js', 'Cloudflare Pages · Workers · Durable Objects'],
+    image: '/images/portfolio/paint-gun-survival.webp',
+    url: 'https://paint-gun-survival.pages.dev/',
+  },
+  {
     slug: 'where-korea',
     added: '2027-01-01T19:39',
     name: '여기가 어디게 우리나라',
