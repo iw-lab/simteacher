@@ -1488,6 +1488,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'pinthunder',
     added: '2026-09-17T09:37',
+    updated: '2027-01-01',
     name: '핀 천둥 Pin Thunder',
     subject: '수학',
     category: '수학',
