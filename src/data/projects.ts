@@ -166,6 +166,28 @@ export const teacherTools: TeacherTool[] = [
 
 export const learningSites: LearningSite[] = [
   {
+    slug: 'strange-floor-elevator',
+    added: '2027-01-01T10:21',
+    name: '이상한 층 찾기 엘리베이터',
+    subject: '과학',
+    category: '국어·통합',
+    tags: ['과학', '관찰', '빛과 그림자', '자석', '학교 대항'],
+    tagline: '문이 열리면 방을 살펴봐요 — 그림자·거울·자석, 자연 법칙이 틀린 물건 하나를 찾아 손으로 바로잡는 3D 놀이',
+    description:
+      '엘리베이터 문이 열릴 때마다 새 방이 나옵니다. 그림자가 빛 쪽으로 누워 있거나, 쇠 공이 물에 떠 있거나, 거울 속 인형이 다른 팔을 들고 있습니다. 가까이 가서 이상한 것을 찾고, 막대를 밀어 바른 모습으로 고치면 한 층 올라갑니다. 다 멀쩡한 층도 있어서 아무거나 짚으면 등이 꺼집니다. 틀리면 어떤 법칙인지 바로 보여 줍니다.',
+    features: [
+      '자연 법칙 15가지 — 그림자·거울·물의 겉면·추·불꽃·자석·뜨고 가라앉기·저울·나침반·식물·온도·전기 회로·달·무지개',
+      '고르기로 끝나지 않는다 — 찾은 뒤 막대를 밀어 바른 모습으로 직접 고친다',
+      '함께하기 — 다른 기기로 2~4명, 짚으면 친구에게 묻고 고치기는 다음 사람이',
+      '어려움 3단계 · 끝없이 · 2분 · 오늘의 엘리베이터(모두 같은 층)',
+      '가입·이름 입력 없음(학교만 목록에서 고름) · 광고·결제 없음 · 채팅 없음',
+    ],
+    target: '초등 3~6학년',
+    tech: ['JavaScript', 'Three.js', 'Cloudflare Pages · Workers · Durable Objects'],
+    image: '/images/portfolio/strange-floor-elevator.webp',
+    url: 'https://strange-floor-elevator.pages.dev/',
+  },
+  {
     slug: 'card-tower-battle',
     added: '2027-01-01T10:30',
     name: '카드 대결 탑 부수기',

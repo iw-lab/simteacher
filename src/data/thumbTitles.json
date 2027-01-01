@@ -455,6 +455,10 @@
   "title": "별빛 용사단",
   "sha": "bd3d44363a"
  },
+ "strange-floor-elevator": {
+  "title": "이상한 층 찾기 엘리베이터",
+  "sha": "31805d5ff4"
+ },
  "suhaeng-eval": {
   "title": "수행평가지 뚝딱",
   "sha": "d1940aa563"
