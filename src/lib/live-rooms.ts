@@ -67,6 +67,7 @@ export const BOARD_ALIAS: Record<string, string> = { mulpung: 'saekjongi-pang' }
 export const MAKE_ROOM_GAMES = [
   'card-tower-battle',
   'strange-floor-elevator',
+  'online-dodgeball',
   'explain-escape-room',
   'my-city-build',
   'kkeutjinhwa', 'gulp-planet', 'parabola-crew', 'reloadarena', 'racket-rush', 'schoolstars',

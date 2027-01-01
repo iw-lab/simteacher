@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest'
 import { execFileSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
-import { learningSites } from '../src/data/projects'
+import { SITE_KINDS, SITE_SUBJECTS, learningSites } from '../src/data/projects'
 import { previewSites } from '../src/data/preview'
 import { BOARD_ALIAS, MAKE_ROOM_GAMES, NO_MAKE_ROOM, makeRoomUrl } from '../src/lib/live-rooms'
 
@@ -11,7 +11,7 @@ import { BOARD_ALIAS, MAKE_ROOM_GAMES, NO_MAKE_ROOM, makeRoomUrl } from '../src/
 const BOARD = process.env.ROOM_BOARD_DIR || `${process.env.HOME}/Documents/dev/room-board`
 /** 배포는 됐지만 선행쌤에 올릴지 사용자 말이 아직 없는 게임 — 등재는 사용자만 정한다. 그동안 그 게임 방은 선행쌤에 안 뜰 뿐이다.
  *  등재(정식·출시 전)되면 아래 시험이 빨강 → 이 줄을 지운다. 까닭 없이 넣지 않는다. */
-const WAIT_LISTING: Record<string, string> = { 'zodiac-fighting-game': '2026-12-24 배포 · 선행쌤 등재 말씀 없음(검수 12-29 뒤)', 'online-dodgeball': '2027-01-01 배포본 시험 중 — 끝나면 바로 등재(새 게임 10개 2순위)', 'sun-moon-duo-escape': '2027-01-01 방 게시판만 등록됨 — 만든 작업이 배포본 확인 뒤 등재한다', 'throw-planet-merge': '2027-01-01 방 게시판만 등록됨 — 만든 작업이 배포본 확인 뒤 등재한다', 'relay-drawing': '2027-01-01 방 게시판만 등록됨 — 만든 작업이 배포본 확인 뒤 등재한다' }
+const WAIT_LISTING: Record<string, string> = { 'zodiac-fighting-game': '2026-12-24 배포 · 선행쌤 등재 말씀 없음(검수 12-29 뒤)', 'sun-moon-duo-escape': '2027-01-01 방 게시판만 등록됨 — 만든 작업이 배포본 확인 뒤 등재한다', 'throw-planet-merge': '2027-01-01 방 게시판만 등록됨 — 만든 작업이 배포본 확인 뒤 등재한다', 'relay-drawing': '2027-01-01 방 게시판만 등록됨 — 만든 작업이 배포본 확인 뒤 등재한다' }
 describe('방 게시판 ↔ 선행쌤 목록', () => {
   it.runIf(existsSync(BOARD))('게시판 게임은 전부 같은 주소로 등재돼 있다', () => {
     const src = execFileSync('git', ['-C', BOARD, 'show', 'HEAD:src/games.js'], { encoding: 'utf8' })
@@ -36,3 +36,9 @@ describe('방 게시판 ↔ 선행쌤 목록', () => {
     expect(makeRoomUrl('https://a.pages.dev/?x=1')).toBe('https://a.pages.dev/?x=1&make=1')
   })
 })
+
+// 타입만 지키던 것 — vitest 는 타입을 안 봐서, 없는 꼬리표로 등재한 커밋이 배포 빌드에서야 막혔다(2026-12-31·2027-01-01 두 번)
+it('꼬리표는 정해진 과목·종류 낱말만 쓴다', () => {
+  const ok = new Set<string>([...SITE_SUBJECTS, ...SITE_KINDS]);
+  expect(learningSites.flatMap((s) => s.tags.filter((t) => !ok.has(t)).map((t) => `${s.slug}: ${t}`))).toEqual([]);
+});

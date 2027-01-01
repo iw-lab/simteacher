@@ -166,12 +166,34 @@ export const teacherTools: TeacherTool[] = [
 
 export const learningSites: LearningSite[] = [
   {
+    slug: 'online-dodgeball',
+    added: '2027-01-01T11:09',
+    name: '온라인 피구',
+    subject: '체육',
+    category: '국어·통합',
+    tags: ['체육', '스포츠', '3D', '학교 대항'],
+    tagline: '방 번호 하나로 우리 반이 모여 던지고 받고 피하는 3D 피구 — 맞아도 문제를 풀어 바로 돌아와요',
+    description:
+      '한 반이 방 번호 하나로 모여 두 편으로 나뉘는 피구입니다. 공을 주워 던지고, 날아오는 공을 받아 내고, 굴러서 피합니다. 맞으면 바깥으로 나가지만 구경만 하지 않습니다. 바깥에서 상대를 맞히거나 문제를 맞히면 코트로 돌아옵니다. 빈자리는 컴퓨터 친구가 채우므로 혼자서도, 몇 명만 모여도 할 수 있습니다.',
+    features: [
+      '우리 반 방 — 1~30명, 방 번호·QR 로 들어오고 빈자리는 컴퓨터 친구가 채운다',
+      '던지기·받기·구르기 — 공을 받아 내면 나가 있던 우리 편이 돌아온다',
+      '맞아도 계속 — 바깥에서 던져 맞히거나 문제를 풀어 돌아온다',
+      '혼자서도 — 5 대 5 · 15 대 15 큰 코트 · 피하기 60초 · 받기 60초 · 오늘의 판',
+      '가입·이름 입력 없음(학교만 목록에서 고름) · 광고·결제 없음 · 채팅 없음',
+    ],
+    target: '초등 1~6학년',
+    tech: ['JavaScript', 'Three.js', 'Cloudflare Pages · Workers · Durable Objects'],
+    image: '/images/portfolio/online-dodgeball.webp',
+    url: 'https://online-dodgeball.pages.dev/',
+  },
+  {
     slug: 'strange-floor-elevator',
     added: '2027-01-01T10:21',
     name: '이상한 층 찾기 엘리베이터',
     subject: '과학',
     category: '국어·통합',
-    tags: ['과학', '관찰', '빛과 그림자', '자석', '학교 대항'],
+    tags: ['과학', '퍼즐', '3D', '학교 대항'],
     tagline: '문이 열리면 방을 살펴봐요 — 그림자·거울·자석, 자연 법칙이 틀린 물건 하나를 찾아 손으로 바로잡는 3D 놀이',
     description:
       '엘리베이터 문이 열릴 때마다 새 방이 나옵니다. 그림자가 빛 쪽으로 누워 있거나, 쇠 공이 물에 떠 있거나, 거울 속 인형이 다른 팔을 들고 있습니다. 가까이 가서 이상한 것을 찾고, 막대를 밀어 바른 모습으로 고치면 한 층 올라갑니다. 다 멀쩡한 층도 있어서 아무거나 짚으면 등이 꺼집니다. 틀리면 어떤 법칙인지 바로 보여 줍니다.',
