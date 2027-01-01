@@ -493,6 +493,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'eohwi-wangguk',
     added: '2026-12-22T12:28',
+    updated: '2027-01-01',
     name: '어휘왕국 키우기',
     subject: '국어',
     category: '국어·통합',
@@ -516,7 +517,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'english-kingdom',
     added: '2026-12-20T12:01',
-    updated: '2026-12-26',
+    updated: '2027-01-01',
     name: '영어왕국 키우기',
     subject: '영어',
     category: '영어',
@@ -1111,6 +1112,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'numeroquest',
     added: '2026-08-28T16:18',
+    updated: '2027-01-01',
     name: '칸채움',
     subject: '스도쿠',
     category: '수학',
@@ -2347,6 +2349,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'byeokrando',
     added: '2026-11-02T12:00',
+    updated: '2027-01-01',
     name: '벽란도 상단 키우기',
     subject: '수학',
     category: '수학',
