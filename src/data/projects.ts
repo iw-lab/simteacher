@@ -3369,7 +3369,7 @@ export const learningSites: LearningSite[] = [
   },
   {
     slug: 'korean-history-defense',
-    added: '2027-01-01T17:40',
+    added: '2027-01-01T20:53',
     name: '한국사 디펜스',
     subject: '사회',
     category: '국어·통합',
