@@ -166,6 +166,28 @@ export const teacherTools: TeacherTool[] = [
 
 export const learningSites: LearningSite[] = [
   {
+    slug: 'sun-moon-duo-escape',
+    added: '2027-01-01T13:39',
+    name: '해와 달 둘이서 탈출',
+    subject: '과학',
+    category: '국어·통합',
+    tags: ['과학', '퍼즐', '방탈출'],
+    tagline: '해는 빛만, 달은 그늘만 디뎌요 — 서로의 길을 놓아 주며 함께 나가는 둘이서 퍼즐',
+    description:
+      '전래 동화 «해와 달이 된 오누이»로 만든 협동 퍼즐입니다. 해솔은 빛이 닿은 칸만, 달찬은 그늘진 칸만 걸을 수 있습니다. 등불을 돌리고 거울을 뒤집고 병풍을 밀면 한 사람의 길이 생기면서 다른 사람의 길이 바뀝니다. 혼자서 둘을 움직여도 되고, 한 기기에서 둘이, 또는 방 번호로 떨어져 있는 친구와 함께할 수도 있습니다.',
+    features: [
+      '빛이 곧 길 — 빛줄기를 꺾고 막아 짝이 걸을 땅을 만든다',
+      '이야기 서른 방 — 그 뒤로도 방이 이어진다',
+      '마음 놓고 되돌리기 — 죽거나 쫓기는 장면이 없다',
+      '혼자 · 한 기기 둘이 · 방 번호로 둘이',
+      '가입·이름 입력 없음(학교만 목록에서 고름) · 광고·결제 없음 · 채팅 없음',
+    ],
+    target: '초등 2~6학년',
+    tech: ['JavaScript', 'Canvas', 'Cloudflare Pages · Workers · Durable Objects'],
+    image: '/images/portfolio/sun-moon-duo-escape.webp',
+    url: 'https://sun-moon-duo-escape.pages.dev/',
+  },
+  {
     slug: 'relay-drawing',
     added: '2027-01-01T12:56',
     name: '그림 이어 전달하기',
