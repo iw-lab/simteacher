@@ -21,7 +21,8 @@ if (!process.argv.includes('--check')) {
   const bad = new Set(); let seen = 0
   const walk = (d) => { for (const f of readdirSync(d)) { const p = join(d, f); if (statSync(p).isDirectory()) walk(p); else if (f.endsWith('.html')) scan(p) } }
   const scan = (p) => {
-    for (const m of readFileSync(p, 'utf8').matchAll(/(\/images\/portfolio\/[\w.-]+\.(?:webp|png|jpe?g))(\?v=([0-9a-f]+))?/g)) {
+    // Next 가 RSC 글을 아무 데서나 잘라 script 여러 개로 나눈다 — 주소 한가운데가 잘리면 멀쩡한 해시가 낡은 것으로 보인다(2027-01-01) → 이어 붙이고 본다
+    for (const m of readFileSync(p, 'utf8').replace(/"\]\)<\/script><script[^>]*>self\.__next_f\.push\(\[1,"/g, '').matchAll(/(\/images\/portfolio\/[\w.-]+\.(?:webp|png|jpe?g))(\?v=([0-9a-f]+))?/g)) {
       seen++
       if (m[3] !== hashes[m[1]]) bad.add(`${m[1]} (v=${m[3] ?? '없음'} · 지금 ${hashes[m[1]] ?? '파일 없음'})`)
     }
