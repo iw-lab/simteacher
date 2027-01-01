@@ -774,6 +774,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'byeol-subidae',
     added: '2026-11-09T21:30',
+    updated: '2027-01-01',
     name: '별똥별 수비대',
     subject: '여러 과목',
     category: '국어·통합',
