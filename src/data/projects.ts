@@ -166,6 +166,28 @@ export const teacherTools: TeacherTool[] = [
 
 export const learningSites: LearningSite[] = [
   {
+    slug: 'where-korea',
+    added: '2027-01-01T19:39',
+    name: '여기가 어디게 우리나라',
+    subject: '사회',
+    category: '사회',
+    tags: ['사회', '퍼즐', '공부·연습', '학교 대항'],
+    tagline: '사진 속 단서를 돋보기로 찾아, 어디인지 우리나라 지도에 핀을 꽂아요',
+    description:
+      '주소가 지워진 엽서 사진을 보고 우리나라 어디인지 알아맞히는 놀이입니다. 땅 모양·바다 빛깔·집과 밭 같은 단서를 돋보기로 찾으면 지도가 좁혀지고, 핀을 꽂으면 진짜 자리까지 몇 km 인지 나옵니다. 풀이는 «왜 그곳인지»를 단서마다 알려 줘, 고장의 모습과 땅의 생김새를 까닭과 함께 익힙니다. 혼자서도 하고, 방 번호로 모여 친구들과도 겨룹니다.',
+    features: [
+      '진짜 사진 94장 — 열여섯 시도 모두, 사진마다 출처를 밝힌다',
+      '돋보기로 단서 찾기 → 지도가 좁혀진다 → 핀 꽂기 → 까닭 풀이',
+      '시작하기(다섯 곳) · 길 잃지 않기 · 2분 배달 · 오늘의 여행(하루 한 번)',
+      '친구랑 — 방 번호로 2~30명, 같은 사진을 보고 함께 꽂는다',
+      '가입·이름 입력 없음(학교만 목록에서 고름) · 광고·결제 없음',
+    ],
+    target: '초등 3~6학년',
+    tech: ['JavaScript', 'SVG', 'Cloudflare Pages · Workers · Durable Objects'],
+    image: '/images/portfolio/where-korea.webp',
+    url: 'https://where-korea.pages.dev/',
+  },
+  {
     slug: 'school-lunch-maker',
     added: '2027-01-01T17:34',
     name: '우리 학교 급식 만들기',

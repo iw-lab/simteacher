@@ -72,6 +72,7 @@ export const MAKE_ROOM_GAMES = [
   'sun-moon-duo-escape',
   'throw-planet-merge',
   'school-lunch-maker',
+  'where-korea',
   'explain-escape-room',
   'my-city-build',
   'kkeutjinhwa', 'gulp-planet', 'parabola-crew', 'reloadarena', 'racket-rush', 'schoolstars',
