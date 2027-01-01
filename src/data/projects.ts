@@ -1483,7 +1483,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'golden-whistle',
     added: '2026-09-22T09:46',
-    updated: '2026-12-27',
+    updated: '2027-01-01',
     name: '골든 휘슬 Golden Whistle',
     subject: '수학',
     category: '수학',
@@ -1946,7 +1946,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'kkeutjinhwa',
     added: '2026-10-18T10:27',
-    updated: '2026-12-27',
+    updated: '2027-01-01',
     name: '끝까지 진화',
     subject: '5과목 통합',
     category: '국어·통합',
