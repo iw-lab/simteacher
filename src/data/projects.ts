@@ -166,6 +166,28 @@ export const teacherTools: TeacherTool[] = [
 
 export const learningSites: LearningSite[] = [
   {
+    slug: 'royal-inspector-fraud-finder',
+    added: '2027-01-01T16:14',
+    name: '암행어사 속임수 찾기',
+    subject: '수학',
+    category: '수학',
+    tags: ['수학', '퍼즐', '공부·연습'],
+    tagline: '되·저울·자를 손으로 직접 재어 장터의 속임수를 밝혀요 — 눈으로만 봐서는 몰라요',
+    description:
+      '조선 시대 장터에 몰래 온 암행어사가 되어 속이는 장사꾼을 찾는 놀이입니다. 되에 놋쇠 자를 꽂아 깊이를 재고, 저울에 참추를 견주고, 쌀을 체로 치고, 엽전을 열씩 세웁니다. 눈금은 스스로 읽어 증거로 적어야 합니다. 정직한 장사꾼도 있으니 함부로 잡으면 안 됩니다.',
+    features: [
+      '속임수 여덟 가지 — 저마다 재는 손놀림이 다르다',
+      '눈금은 내가 읽는다 — 길이·무게·들이·열씩 세기·곱셈',
+      '정직한 가게도 있다 — 재어 보고 나서 말한다',
+      '끝없이 · 2분 장터 · 오늘의 장터',
+      '가입·이름 입력 없음(학교만 목록에서 고름) · 광고·결제 없음',
+    ],
+    target: '초등 3~6학년',
+    tech: ['JavaScript', 'Canvas', 'Cloudflare Pages · Workers'],
+    image: '/images/portfolio/royal-inspector-fraud-finder.webp',
+    url: 'https://royal-inspector-fraud-finder.pages.dev/',
+  },
+  {
     slug: 'sun-moon-duo-escape',
     added: '2027-01-01T13:39',
     name: '해와 달 둘이서 탈출',
