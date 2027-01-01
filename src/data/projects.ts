@@ -170,7 +170,7 @@ export const learningSites: LearningSite[] = [
     added: '2027-01-01T19:39',
     name: '여기가 어디게 우리나라',
     subject: '사회',
-    category: '사회',
+    category: '국어·통합',
     tags: ['사회', '퍼즐', '공부·연습', '학교 대항'],
     tagline: '사진 속 단서를 돋보기로 찾아, 어디인지 우리나라 지도에 핀을 꽂아요',
     description:
