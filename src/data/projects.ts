@@ -166,6 +166,28 @@ export const teacherTools: TeacherTool[] = [
 
 export const learningSites: LearningSite[] = [
   {
+    slug: 'relay-drawing',
+    added: '2027-01-01T12:56',
+    name: '그림 이어 전달하기',
+    subject: '국어',
+    category: '국어·통합',
+    tags: ['국어', '보드·놀이', '공부·연습'],
+    tagline: '글을 그림으로, 그림을 글로 이어 전해요 — 어디서 처음 바뀌었는지 함께 찾아요',
+    description:
+      '받은 글을 그림으로 옮기고, 받은 그림을 다시 글로 옮겨 차례로 전하는 놀이입니다. 다 돌면 처음 글과 마지막 글을 나란히 놓고 어느 카드에서 처음 바뀌었는지 짚습니다. 글에서 꼭 전해야 할 알맹이(언제·누가·어디서·무엇을)를 고르는 힘이 자랍니다. 혼자서는 컴퓨터 친구 넷과 하고, 우리 반은 방 번호로 모여 손그림과 짧은 글로 함께합니다.',
+    features: [
+      '우리 반 방 — 2~30명, 한 사람에 두루마리 하나씩 네 번 돌린다',
+      '어디서 바뀌었나 — 처음과 끝을 나란히 놓고 표를 던진다',
+      '온라인 바로 하기는 붙임 그림과 고르는 글만(자유 글·손그림 없음)',
+      '그림과 글은 판이 끝나면 지운다 · 욕은 화면과 서버가 두 번 거른다',
+      '가입·이름 입력 없음(학교만 목록에서 고름) · 광고·결제 없음',
+    ],
+    target: '초등 전학년',
+    tech: ['JavaScript', 'SVG', 'Cloudflare Pages · Workers · Durable Objects'],
+    image: '/images/portfolio/relay-drawing.webp',
+    url: 'https://drawing-relay.pages.dev/',
+  },
+  {
     slug: 'hero-battle-math',
     added: '2027-01-01T12:04',
     name: '부활 문제 영웅 대전',

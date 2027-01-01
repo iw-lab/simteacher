@@ -387,6 +387,10 @@
   "title": "테니스 대결",
   "sha": "7b684bc453"
  },
+ "relay-drawing": {
+  "title": "그림 이어 전달하기",
+  "sha": "7bd43f824e"
+ },
  "reloadarena": {
   "title": "리로드 아레나 Reload Arena",
   "sha": "f381a5037f"

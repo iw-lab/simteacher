@@ -68,6 +68,7 @@ export const MAKE_ROOM_GAMES = [
   'card-tower-battle',
   'strange-floor-elevator',
   'online-dodgeball',
+  'relay-drawing',
   'explain-escape-room',
   'my-city-build',
   'kkeutjinhwa', 'gulp-planet', 'parabola-crew', 'reloadarena', 'racket-rush', 'schoolstars',
