@@ -779,6 +779,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'papersky',
     added: '2026-07-25T16:29',
+    updated: '2027-01-01',
     name: '종이하늘',
     subject: '논리 퍼즐',
     category: '미술·놀이',
@@ -952,6 +953,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'typingverse',
     added: '2026-08-28T16:18',
+    updated: '2027-01-01',
     name: '타이핑버스 TypingVerse',
     subject: '타자',
     category: '국어·통합',
@@ -1175,6 +1177,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'hopsquad',
     added: '2026-09-09T12:17',
+    updated: '2027-01-01',
     name: '폴짝 원정대',
     subject: '교과 통합',
     category: '국어·통합',
@@ -1555,7 +1558,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'schoolstars',
     added: '2026-10-01T09:24',
-    updated: '2026-12-31',
+    updated: '2027-01-01',
     name: '스쿨 스타즈',
     subject: '5과목 통합',
     category: '국어·통합',
@@ -1701,6 +1704,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'tinhelmet',
     added: '2026-10-15T15:17',
+    updated: '2027-01-01',
     name: '철모특공대',
     subject: '수학·영어·음악',
     category: '미술·놀이',
@@ -1725,7 +1729,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'bingle-step',
     added: '2026-10-15T22:20',
-    updated: '2026-12-24',
+    updated: '2027-01-01',
     name: '빙글스텝',
     subject: '음악',
     category: '미술·놀이',
@@ -2140,7 +2144,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'dalmajung',
     added: '2026-10-30T08:50',
-    updated: '2026-12-27',
+    updated: '2027-01-01',
     name: '달마중',
     subject: '과학',
     category: '국어·통합',
@@ -2258,7 +2262,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'sullae',
     added: '2026-11-03T19:00',
-    updated: '2026-12-22',
+    updated: '2027-01-01',
     name: '술래가 번진다',
     subject: '교과 대항전',
     category: '국어·통합',
@@ -2941,6 +2945,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'hidden-picture-find',
     added: '2026-12-16T18:30',
+    updated: '2027-01-01',
     name: '내가 내는 숨은그림찾기',
     subject: '과학',
     category: '미술·놀이',
@@ -2988,6 +2993,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'eat-grow-jireongi',
     added: '2026-12-17T12:00',
+    updated: '2027-01-01',
     name: '먹으면 커지는 지렁이',
     subject: '수학',
     category: '미술·놀이',
