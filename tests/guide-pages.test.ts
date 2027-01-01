@@ -42,6 +42,20 @@ describe('소개 쪽 자료', () => {
   })
 })
 
+// 선생님용 한 장(2027-01-01) — 종이에 박힌 QR 은 고칠 수 없다. 가리키는 소개 쪽이 사라지거나 이름이 바뀌면 여기서 멈춘다.
+describe('선생님용 한 장', () => {
+  const src = readFileSync('src/app/first-week/page.tsx', 'utf8')
+  const keys = [...(src.match(/const KEYS = \[([^\]]*)\]/)?.[1] ?? '').matchAll(/'([^']+)'/g)].map((m) => m[1])
+  it('QR 이 가리키는 소개 쪽 셋이 그대로 있다', () => {
+    expect(keys).toEqual(['iwpick', 'draw-guess-class', 'tajawangguk'])
+    for (const k of keys) expect(GUIDES.some((g) => g.key === k), k).toBe(true)
+  })
+  it.runIf(existsSync(`${OUT}/guide`))('구운 쪽·PDF·그림이 나간다', () => {
+    for (const p of ['first-week/index.html', 'print/first-week.pdf', 'print/first-week.webp', ...keys.map((k) => `guide/${k}/index.html`)]) expect(existsSync(`${OUT}/${p}`), p).toBe(true)
+    expect(readFileSync(`${OUT}/print/first-week.pdf`).subarray(0, 5).toString()).toBe('%PDF-')
+  })
+})
+
 describe.runIf(existsSync(`${OUT}/guide`))('빌드된 소개 쪽', () => {
   const html = (p: string) => readFileSync(`${OUT}/${p}/index.html`, 'utf8')
   it('소개 쪽마다 바깥 링크·그림·구조화 데이터가 HTML 에 있다(스크립트를 안 돌리는 검색 로봇·AI 도 읽게)', () => {

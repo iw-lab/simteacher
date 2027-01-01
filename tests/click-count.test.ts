@@ -11,6 +11,15 @@ describe('게임 클릭 집계', () => {
     expect(w.map((x) => x.update.name)).toEqual(['r/clicksDaily/20261217__a-b', 'r/clicks/a-b', 'r/clickSum/20261217', 'r/clickSum/total'])
     expect(w[2].updateTransforms[0].fieldPath).toBe('c.`a-b`')
   })
+  it('인쇄한 한 장 QR(sheet-*)은 따로만 세고 «오늘 이용»·인기 순위 합계에는 안 넣는다', () => {
+    const w = clickWrites('r', 'sheet-home', '가', '20270101')
+    expect(w.map((x) => x.update.name)).toEqual(['r/clicksDaily/20270101__sheet-home', 'r/clicks/sheet-home'])
+    // 놀이 이름이 sheet- 로 시작하면 그 놀이의 이용이 통째로 안 세어진다
+    expect(read('src/data/projects.ts')).not.toMatch(/slug: 'sheet-/)
+    const only = read('src/lib/community.ts').match(/export function countOnly[\s\S]*?\n}/)?.[0] ?? ''
+    expect(only).toMatch(/restCommitClick\(/)
+    expect(only).not.toMatch(/pushRecent/)
+  })
   it('학교 망에서도 세게 REST 를 먼저 쓴다', () =>
     expect(read('src/lib/community.ts')).toMatch(/export function recordClick[\s\S]{0,500}void restCommitClick\(/))
   it('앱 주소로 나가는 링크는 전부 센다', () => {
