@@ -279,6 +279,10 @@
   "title": "한국사 문제은행",
   "sha": "fa36e770f4"
  },
+ "korean-history-defense": {
+  "title": "한국사 디펜스",
+  "sha": "de8a8115f0"
+ },
  "looppark": {
   "title": "루프 파크 Loop Park",
   "sha": "70430e001c"
