@@ -166,6 +166,30 @@ export const teacherTools: TeacherTool[] = [
 
 export const learningSites: LearningSite[] = [
   {
+    slug: 'hero-battle-math',
+    added: '2027-01-01T12:04',
+    name: '부활 문제 영웅 대전',
+    subject: '수학',
+    category: '수학',
+    tags: ['수학', '공부·연습', '3D', '학교 대항'],
+    tagline: '영웅 다섯이 한편이 되어 상대 수정을 깨요 — 쓰러지면 내 수준 수학 문제를 풀어 더 빨리 부활!',
+    description:
+      '산골짜기 세 갈래 길에서 영웅 다섯이 한편이 되어 상대편 수정을 깨는 3D 영웅 대전입니다. 영웅마다 기술 네 가지가 다르고, 병사와 포탑을 이기며 레벨을 올리고 장비를 갖춥니다. 쓰러지면 부활을 기다리는 동안 수학 문제가 나오고, 맞히면 더 빨리 일어납니다. 쓰러지지 않아도 싸움이 잠잠할 때 작은 창으로 문제가 나와 금화와 경험치를 줍니다. 틀려도 잃는 것은 없고, 문제 난이도는 푸는 모습에 맞춰 저절로 오르내립니다.',
+    features: [
+      '영웅 12명 — 기사·궁수·마법사·수호자처럼 맡은 일과 기술이 저마다 달라요',
+      '초3부터 중1까지 수학 12갈래 — 잘 풀면 어려워지고 막히면 쉬워져요',
+      '놀이 방식 4가지 — 정식 대전 · 8분 승부 · 외길 대전 · 수정 지키기',
+      '컴퓨터 상대 4단계 · 처음이면 배우는 판에서 하나씩 따라 해요',
+      '컴퓨터는 마우스와 글쇠로, 폰과 태블릿은 손가락 막대와 단추로 움직여요',
+      '틀린 문제는 모아 두었다가 다시 볼 수 있어요',
+      '가입·이름 입력 없음(학교만 목록에서 고름) · 현금 결제와 광고 없음',
+    ],
+    target: '초등 3학년~중학교 1학년',
+    tech: ['JavaScript', 'Three.js', 'Vite', 'Cloudflare Pages · Workers · Durable Objects'],
+    image: '/images/portfolio/hero-battle-math.webp',
+    url: 'https://hero-battle-math.pages.dev/',
+  },
+  {
     slug: 'online-dodgeball',
     added: '2027-01-01T11:09',
     name: '온라인 피구',
