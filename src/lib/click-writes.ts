@@ -1,7 +1,7 @@
 // 게임 클릭 한 번을 어디에 +1 하나 — 브라우저(REST)와 시험이 같은 것을 쓴다. 규칙 = firestore.rules clicks·clicksDaily·clickSum
-/** 합계 문서의 칸으로 쓸 수 있는 slug(규칙 clickKeyOk 와 같다). sheet-* = 인쇄한 한 장의 QR 로 들어온 수라 놀이 이용이 아니다 —
+/** 합계 문서의 칸으로 쓸 수 있는 slug(규칙 clickKeyOk 와 같다). sheet-* · insta-* = 인쇄한 한 장의 QR, 인스타그램 링크로 들어온 수라 놀이 이용이 아니다 —
  *  합계에 넣으면 머리글 «오늘 이용»(모든 칸의 합)이 부풀고, 등록된 앱만 남기는 seed-click-sums 와도 어긋난다(2027-01-01). */
-export const SUM_SLUG = /^(?!sheet-)[a-z0-9-]{1,60}$/
+export const SUM_SLUG = /^(?!sheet-|insta-)[a-z0-9-]{1,60}$/
 
 export function clickWrites(root: string, slug: string, name: string, day: string) {
   const str = (o: Record<string, string>) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, { stringValue: v }]))
