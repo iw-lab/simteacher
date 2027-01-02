@@ -1,6 +1,7 @@
 // 첫 화면에서 놀이 고르기 — 순수 함수만(tests/home-picks.test.ts). 화면은 components/home/{StudentHome,TeacherHome}.tsx
 import { NOT_ON_PHONE, SITUATIONS, type GradeBand, type When } from '../data/situations'
 import type { LearningSite } from '../data/projects'
+import { isToolOnly } from './catalog'
 import { MAKE_ROOM_GAMES, BOARD_ALIAS, WORLD_GAMES } from './live-rooms'
 import { freshKind, placeFresh, rankByClicks, shelfOrder } from './ranking'
 
@@ -51,29 +52,47 @@ export function pickTitle(p: Pick3): string {
   const g = GRADES.find((x) => x.key === p.grade)?.label
   return [how && `${how} 하는`, g, p.subject, how || g || p.subject ? '놀이' : '오늘의 놀이'].filter(Boolean).join(' ')
 }
-/** 맞는 곳이 없으면 조건을 하나씩 푼다 — 과목 › 학년 › 나중에 고른 상황 순으로 하나만 풀어 보고, 그래도 없으면 더 푼다.
- *  dropped = 뺀 조건의 이름(화면이 그대로 말한다) */
-export function teacherPicks<T extends Site>(sites: T[], p: Pick3): { list: T[]; dropped: string[]; used: Pick3 } {
-  const run = (q: Pick3) => sites.filter((s) => s.url && matches(s, q))
-  const got = run(p)
-  if (got.length) return { list: got, dropped: [], used: p }
-  const loosen = (q: Pick3): { q: Pick3; name: string }[] => [
-    ...(q.subject ? [{ q: { ...q, subject: '' as const }, name: q.subject }] : []),
-    ...(q.grade ? [{ q: { ...q, grade: '' as const }, name: GRADES.find((g) => g.key === q.grade)!.label }] : []),
-    ...[...q.when].reverse().map((w) => ({ q: { ...q, when: q.when.filter((x) => x !== w) }, name: WHENS.find((x) => x.key === w)!.label })),
-  ]
-  let cur = p
-  const dropped: string[] = []
-  for (;;) {
-    const ways = loosen(cur)
-    if (!ways.length) return { list: run(cur), dropped, used: cur }
-    const hit = ways.find((w) => run(w.q).length)
-    const step = hit ?? ways[0]
-    dropped.push(step.name)
-    cur = step.q
-    if (hit) return { list: run(cur), dropped, used: cur }
-  }
+/** 딱 맞는 것이 이보다 적으면 같은 과목·학년의 다른 놀이로 채운다 */
+export const ENOUGH = 4
+/** «3·4학년 영어 놀이» — 과목·학년만 */
+const topic = (p: Pick3) => [GRADES.find((g) => g.key === p.grade)?.label, p.subject, '놀이'].filter(Boolean).join(' ')
+/** «칠판으로» — 안내 글에서는 짧게 */
+const howText = (w: When[]) => WHENS.filter((x) => w.includes(x.key)).map((x) => (x.key === 'board' ? '칠판으로' : x.label)).join(', ')
+
+export interface TeacherPicks<T> {
+  title: string
+  /** 고른 것에 딱 맞는 곳 */
+  exact: T[]
+  /** 모자라서 채운 곳 — 과목·학년은 지키고 «지금 교실은?»만 푼 것 */
+  fill: T[]
+  /** 채웠거나 바꿨으면 그 말(아니면 빈 글) */
+  note: string
 }
+/** 과목과 학년은 지키고 «지금 교실은?»부터 푼다(2027-01-02 «영어를 눌렀는데 과목을 버린다»).
+ *  그 과목·학년 놀이가 아예 없을 때만 학년을 푼다 — 과목은 끝까지 안 버린다. 날마다 차례가 바뀐다 */
+export function teacherPicks<T extends Site>(sites: T[], p: Pick3, day: string): TeacherPicks<T> {
+  const open = sites.filter((s) => s.url)
+  const pick = (q: Pick3) => shuffleByDay(open.filter((s) => matches(s, q)), day)
+  const exact = pick(p)
+  if (exact.length >= ENOUGH) return { title: pickTitle(p), exact, fill: [], note: '' }
+  const noWhen = { ...p, when: [] as When[] }
+  // 고른 상황을 여러 개 눌렀으면 더 많이 맞는 곳부터
+  const near = (s: T) => p.when.filter((w) => fitsWhen(s.slug, w)).length
+  const close = (l: T[]) => [...l].sort((a, b) => near(b) - near(a))
+  const had = new Set(exact.map((s) => s.slug))
+  const same = close(pick(noWhen).filter((s) => !had.has(s.slug)))
+  const how = howText(p.when)
+  if (exact.length) {
+    const fill = same.slice(0, SHOW - exact.length)
+    return { title: pickTitle(p), exact, fill, note: fill.length ? `딱 맞는 놀이는 ${exact.length}개예요. 나머지는 다른 방법으로 하는 ${topic(p)}로 채웠어요.` : '' }
+  }
+  if (same.length) return { title: topic(p), exact, fill: same.slice(0, SHOW), note: `${how} 하는 ${topic(p)}가 아직 없어서 다른 방법으로 하는 ${topic(p)}예요.` }
+  const anyGrade = { ...noWhen, grade: '' as const }
+  return { title: topic(anyGrade), exact, fill: close(pick(anyGrade)).slice(0, SHOW), note: `${topic(noWhen)}가 아직 없어서 다른 학년 ${topic(anyGrade)}예요.` }
+}
+
+/** 선생님 추천에 드는 곳 — 놀이 전부 + 칠판 하나로 쓰는 수업 도구(뽑기·받아쓰기·실험처럼 놀이 목록에는 없는 것) */
+export const teacherSites = <T extends Site>(all: T[]): T[] => all.filter((s) => !isToolOnly(s) || fitsWhen(s.slug, 'board'))
 
 // ── 학생 화면 ───────────────────────────────────────────────────────────────
 export const STUDENT_CHIPS = [

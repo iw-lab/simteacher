@@ -293,6 +293,9 @@ service cloud.firestore {
     function wishMetaBefore() {
       return exists(wishMetaPath()) ? get(wishMetaPath()).data : {'wait': 0, 'show': 0};
     }
+    // 한 사람(uid) 하루(한국 날짜) 한 개 — 마지막으로 보낸 때를 wishDays/{uid} 에 남긴다
+    function wishDayPath() { return /databases/$(database)/documents/wishDays/$(request.auth.uid); }
+    function koreaDay(t) { return (t + duration.value(9, 'h')).date(); }
     function wishVotePath(wishId) {
       return /databases/$(database)/documents/wishVotes/$(wishId + '__' + request.auth.uid);
     }
@@ -316,7 +319,11 @@ service cloud.firestore {
         && wishMetaBefore().wait < 50
         && wishMetaBefore().show < 10
         && getAfter(wishMetaPath()).data.wait == wishMetaBefore().wait + 1
-        && getAfter(wishMetaPath()).data.last == wishId;
+        && getAfter(wishMetaPath()).data.last == wishId
+        // 오늘 아직 안 보낸 사람만 · 같은 묶음에서 «오늘 이 글을 보냈다»를 함께 남길 때만
+        && (!exists(wishDayPath()) || koreaDay(get(wishDayPath()).data.at) != koreaDay(request.time))
+        && getAfter(wishDayPath()).data.at == request.time
+        && getAfter(wishDayPath()).data.w == wishId;
       allow update: if
         // 주인 — 상태 바꾸기(나왔어요면 놀이 slug 를 함께, 아니면 slug 없음). 글·표 수·시각은 그대로
         (isOwner()
@@ -368,6 +375,19 @@ service cloud.firestore {
           && !exists(/databases/$(database)/documents/wishes/$(request.resource.data.last))
           && existsAfter(/databases/$(database)/documents/wishes/$(request.resource.data.last))));
       allow delete: if false;
+    }
+
+    // 보낸 날 — 자기 것만, 새 글과 한 묶음으로만 쓴다. 지우거나 되돌릴 수 없다(지우면 하루 한 개가 풀린다). 본인만 읽는다(«오늘은 보냈어요»)
+    match /wishDays/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['at', 'w'])
+        && request.resource.data.at == request.time
+        && request.resource.data.w is string
+        && request.resource.data.w.matches('^[A-Za-z0-9]{1,40}$')
+        && !exists(/databases/$(database)/documents/wishes/$(request.resource.data.w))
+        && existsAfter(/databases/$(database)/documents/wishes/$(request.resource.data.w));
+      allow list, delete: if false;
     }
 
     // «나도 필요해요» 표 — 문서 이름 = {wishId}__{uid}. 만들기만(두 번째 표 = 이미 있는 문서 = 수정 → 거절). 아무도 못 읽는다

@@ -3,7 +3,7 @@
 // 첫 화면 보기 — 학생(기본) | 선생님. 처음 온 기기는 어느 기기든 학생 화면이고, 단추로 바꾸면 그 기기가 기억한다(2027-01-02).
 //   첫 그리기 전에 <html data-view> 를 정해(VIEW_BOOT · layout.tsx head) 두 화면 가운데 하나만 보이게 CSS 로 가른다 → 깜빡임 없음.
 import { useSyncExternalStore } from 'react'
-import { VIEW_KEY } from './view-boot'
+import { TEACHER_PAGES, VIEW_KEY } from './view-boot'
 
 export type HomeView = 'student' | 'teacher'
 const subs = new Set<() => void>()
@@ -32,6 +32,6 @@ export function viewFromUrl(): HomeView | null {
   const v = new URLSearchParams(location.search).get('view')
   return v === 'teacher' || v === 'student' ? v : null
 }
+export const isTeacherPage = (pathname: string) => TEACHER_PAGES.some((p) => pathname === p || pathname.startsWith(`${p}/`))
 /** 선생님이 쓰는 쪽에서 첫 화면으로 가면 선생님 화면으로 */
-export const TEACHER_PAGES = ['/teacher', '/first-week', '/morning']
-export const homeHref = (pathname: string) => (TEACHER_PAGES.some((p) => pathname === p || pathname.startsWith(`${p}/`)) ? '/?view=teacher' : '/')
+export const homeHref = (pathname: string) => (isTeacherPage(pathname) ? '/?view=teacher' : '/')

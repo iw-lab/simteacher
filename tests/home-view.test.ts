@@ -5,12 +5,12 @@ import { VIEW_BOOT, VIEW_KEY } from '../src/lib/view-boot'
 import { homeHref } from '../src/lib/home-view'
 
 const read = (p: string) => readFileSync(p, 'utf8')
-function boot(search: string, saved: string | null, blocked = false) {
+function boot(search: string, saved: string | null, blocked = false, pathname = '/') {
   const m = new Map<string, string>(saved === null ? [] : [[VIEW_KEY, saved]])
   const no = () => { throw new Error('막힘') }
   const ls = blocked ? { getItem: no, setItem: no } : { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v) }
   const attr: Record<string, string> = {}
-  new Function('document', 'location', 'localStorage', VIEW_BOOT)({ documentElement: { setAttribute: (k: string, v: string) => { attr[k] = v } } }, { search }, ls)
+  new Function('document', 'location', 'localStorage', VIEW_BOOT)({ documentElement: { setAttribute: (k: string, v: string) => { attr[k] = v }, getAttribute: (k: string) => attr[k] } }, { search, pathname }, ls)
   return { view: attr['data-view'], saved: m.get(VIEW_KEY) ?? null }
 }
 describe('첫 화면 보기', () => {
@@ -19,6 +19,12 @@ describe('첫 화면 보기', () => {
   it('?view=teacher 면 선생님으로 열고 기억 · 학생으로도', () => {
     expect(boot('?view=teacher', null)).toEqual({ view: 'teacher', saved: 'teacher' })
     expect(boot('?view=student', 'teacher')).toEqual({ view: 'student', saved: 'student' })
+  })
+  it('/teacher/ 로 바로 들어와도 «선생님»이 켜진다 · 비슷한 이름 쪽은 아니다', () => {
+    for (const p of ['/teacher/', '/teacher', '/first-week/', '/morning/']) expect(boot('', 'student', false, p), p).toEqual({ view: 'teacher', saved: 'teacher' })
+    expect(boot('', null, true, '/teacher/').view).toBe('teacher')
+    for (const p of ['/', '/tools/', '/teachers-room/']) expect(boot('', null, false, p).view, p).toBe('student')
+    expect(read('src/components/layout/Header.tsx')).toMatch(/isTeacherPage\(pathname\)\) return setView\('teacher'\)/)
   })
   it('이상한 값은 학생', () => { expect(boot('?view=<b>', null).view).toBe('student'); expect(boot('', 'admin').view).toBe('student') })
   it('저장이 막혀도 열린다', () => { expect(boot('', null, true).view).toBe('student'); expect(boot('?view=teacher', null, true).view).toBe('teacher') })

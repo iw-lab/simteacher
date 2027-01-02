@@ -1,16 +1,16 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useState } from 'react'
 import { todayKey } from '@/lib/community'
-import { gameSites } from '@/lib/catalog'
 import { newsFirst } from '@/lib/ranking'
-import { GRADES, SHOW, SUBJECTS, WHENS, pickTitle, shuffleByDay, teacherPicks, type Pick3 } from '@/lib/home-picks'
+import { GRADES, SHOW, SUBJECTS, WHENS, teacherPicks, teacherSites, type Pick3 } from '@/lib/home-picks'
 import { useHomeView } from '@/lib/home-view'
 import { learningSites } from '@/data/projects'
+import { holdPicks, picksShown } from '@/lib/pick-hold'
 import { PickGrid, chipClass } from '@/components/home/PickCard'
 import { WishForm } from '@/components/wish/WishForm'
 
-const GAMES = newsFirst(gameSites(learningSites))
+const SITES = newsFirst(teacherSites(learningSites))
 const START: Pick3 = { when: ['board'], grade: '', subject: '' }
 
 /** 선생님 화면 — «지금 교실은?»(겹쳐 고르기)과 «학년·과목». 날마다 다른 여덟 장(2027-01-02) */
@@ -18,15 +18,15 @@ export function TeacherHome() {
   const [p, setP] = useState<Pick3>(START)
   const [day, setDay] = useState('')
   const view = useHomeView()
+  useLayoutEffect(() => holdPicks(), [])
   useEffect(() => {
-    const first = () => setDay(todayKey())
+    const first = () => { if (!picksShown()) setDay(todayKey()) }   // 이미 보여 준 뒤면 차례를 안 바꾼다
     first()
     const reset = () => setP(START)
     window.addEventListener('ssamzip:home-reset', reset)
     return () => window.removeEventListener('ssamzip:home-reset', reset)
   }, [])
-  const { list, dropped, used } = useMemo(() => teacherPicks(GAMES, p), [p])
-  const shown = useMemo(() => shuffleByDay(list, day).slice(0, SHOW), [list, day])
+  const { title, exact, fill, note } = useMemo(() => teacherPicks(SITES, p, day), [p, day])
   const row = 'flex items-center gap-2 overflow-x-auto no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0 py-0.5'
   const label = 'shrink-0 w-[84px] text-[15px] font-extrabold text-fg max-md:hidden'
 
@@ -65,15 +65,15 @@ export function TeacherHome() {
 
       <section aria-labelledby="teacher-title">
         <div className="mb-2 flex flex-wrap items-baseline gap-x-3">
-          <h2 id="teacher-title" data-testid="teacher-title" className="text-lg md:text-xl font-extrabold text-fg">{pickTitle(used)}</h2>
+          <h2 id="teacher-title" data-testid="teacher-title" className="text-lg md:text-xl font-extrabold text-fg">{title}</h2>
           <span className="text-sm text-muted-fg">누르면 바로 열려요</span>
         </div>
-        {dropped.length > 0 && (
-          <p role="status" data-testid="teacher-loosened" className="mb-2 text-sm font-bold text-amber-800 dark:text-amber-300">
-            딱 맞는 놀이가 없어서 «{dropped.join('», «')}» 조건을 빼고 찾았어요.
+        {note && (
+          <p role="status" data-testid="teacher-note" className="mb-2 text-sm font-bold text-amber-800 dark:text-amber-300">
+            {note}
           </p>
         )}
-        <PickGrid testid="teacher-grid" sites={shown} />
+        <PickGrid testid="teacher-grid" sites={[...exact, ...fill].slice(0, SHOW)} ready={day !== ''} filledFrom={exact.length ? exact.length : undefined} />
       </section>
       <WishForm compact active={view === 'teacher'} />
     </div>

@@ -3,9 +3,10 @@ import { describe, expect, it } from 'vitest'
 import { learningSites } from '../src/data/projects'
 import { NOT_ON_PHONE, SITUATIONS } from '../src/data/situations'
 import { gameSites } from '../src/lib/catalog'
-import { GRADES, SHOW, STUDENT_CHIPS, SUBJECTS, WHENS, fitsGrade, fitsWhen, hash, pickTitle, shuffleByDay, studentPicks, teacherPicks, todayPick, type Pick3 } from '../src/lib/home-picks'
+import { ENOUGH, GRADES, SHOW, STUDENT_CHIPS, SUBJECTS, WHENS, fitsGrade, fitsSubject, fitsWhen, hash, pickTitle, shuffleByDay, studentPicks, teacherPicks, teacherSites, todayPick, type Pick3 } from '../src/lib/home-picks'
 
 const G = gameSites(learningSites)
+const T = teacherSites(learningSites)
 const p = (o: Partial<Pick3>): Pick3 => ({ when: [], grade: '', subject: '', ...o })
 const DAYS = Array.from({ length: 40 }, (_, i) => `202701${String(i + 1).padStart(2, '0')}`)
 
@@ -15,29 +16,50 @@ describe('선생님 화면', () => {
     expect(pickTitle(p({ when: ['short', 'pair'], subject: '수학' }))).toBe('짝이랑, 10분 안에 하는 수학 놀이')
     expect(pickTitle(p({}))).toBe('오늘의 놀이')
   })
-  it('겹쳐 고르면 다 맞는 것만', () => {
-    const r = teacherPicks(G, p({ when: ['board', 'short'], grade: '34' }))
-    expect(r.list.length).toBeGreaterThan(0); expect(r.dropped).toEqual([])
-    for (const s of r.list) expect(fitsWhen(s.slug, 'board') && fitsWhen(s.slug, 'short') && fitsGrade(s.slug, '34'), s.slug).toBe(true)
+  it('겹쳐 고르면 딱 맞는 것은 다 맞는 것만', () => {
+    const r = teacherPicks(T, p({ when: ['board', 'short'], grade: '34' }), 'd')
+    expect(r.exact.length).toBeGreaterThanOrEqual(ENOUGH); expect(r.fill).toEqual([]); expect(r.note).toBe('')
+    for (const s of r.exact) expect(fitsWhen(s.slug, 'board') && fitsWhen(s.slug, 'short') && fitsGrade(s.slug, '34'), s.slug).toBe(true)
   })
-  it('어떻게 골라도 빈 화면이 없고, 조건을 뺐으면 무엇을 뺐는지 말한다', () => {
-    let loosened = 0
+  it('어떻게 골라도 빈 화면이 없고, 과목은 절대 안 버리고, 학년은 그 과목·학년 놀이가 있으면 지킨다', () => {
+    let filled = 0
     for (let m = 0; m < 16; m++) for (const g of ['', ...GRADES.map((x) => x.key)] as Pick3['grade'][]) for (const s of ['', ...SUBJECTS] as Pick3['subject'][]) {
       const q = p({ when: WHENS.filter((_, i) => Math.floor(m / 2 ** i) % 2 === 1).map((w) => w.key), grade: g, subject: s })
-      const r = teacherPicks(G, q)
-      expect(r.list.length, JSON.stringify(q)).toBeGreaterThan(0)
-      const size = (x: Pick3) => x.when.length + (x.grade ? 1 : 0) + (x.subject ? 1 : 0)
-      expect(size(q) - size(r.used)).toBe(r.dropped.length)
-      if (r.dropped.length) loosened++
+      const r = teacherPicks(T, q, 'd'), all = [...r.exact, ...r.fill], tag = JSON.stringify(q)
+      const same = T.filter((x) => x.url && (!s || fitsSubject(x, s)) && (!g || fitsGrade(x.slug, g)))
+      expect(all.length, tag).toBeGreaterThan(0)
+      expect(new Set(all.map((x) => x.slug)).size, tag).toBe(all.length)
+      for (const x of all) { if (s) expect(fitsSubject(x, s), `${tag} ${x.slug}`).toBe(true); if (g && same.length) expect(fitsGrade(x.slug, g), `${tag} ${x.slug}`).toBe(true) }
+      if (r.exact.length < ENOUGH) expect(all.length, tag).toBe(Math.min(SHOW, same.length || SHOW))
+      expect(r.fill.length > 0, tag).toBe(r.note !== '')   // 채웠으면 꼭 말한다
+      if (r.fill.length) filled++
     }
-    expect(loosened).toBeGreaterThan(0)   // 안내 길이 실제로 쓰인다
+    expect(filled).toBeGreaterThan(0)
   })
-  it('맞는 것이 하나도 없으면 하나만 풀어 본다', () => {
-    const one = [{ slug: 'iwpick', added: '', tags: [], url: 'https://x' }] as never[]
-    expect(teacherPicks(one, p({ when: ['board'], subject: '수학' })).dropped).toEqual(['수학'])
+  it('칠판 + 영어·사회 — 그 과목만 나오고, 모자라면 채운 것임을 말한다', () => {
+    for (const s of ['영어', '사회'] as const) {
+      const r = teacherPicks(T, p({ when: ['board'], subject: s }), 'd')
+      expect(r.exact.length).toBeGreaterThan(0); expect(r.exact.length + r.fill.length).toBe(SHOW)
+      expect(r.title).toBe(`다 같이 칠판으로 하는 ${s} 놀이`)
+      expect(r.note).toBe(`딱 맞는 놀이는 ${r.exact.length}개예요. 나머지는 다른 방법으로 하는 ${s} 놀이로 채웠어요.`)
+    }
+    const none = teacherPicks(G, p({ when: ['board'], subject: '영어' }), 'd')   // 놀이만 있을 때 = 칠판용 영어 0개
+    expect(none.exact).toEqual([]); expect(none.fill.length).toBe(SHOW); expect(none.title).toBe('영어 놀이')
+    expect(none.note).toBe('칠판으로 하는 영어 놀이가 아직 없어서 다른 방법으로 하는 영어 놀이예요.')
+  })
+  it('그 과목·학년이 하나도 없을 때만 다른 학년 — 과목은 그대로', () => {
+    const one = [{ slug: 'clue-finder', added: '', tags: ['수학'], url: 'https://x' }] as never[]
+    const r = teacherPicks(one, p({ when: ['board'], grade: '12', subject: '수학' }), 'd')
+    expect(r.fill.length).toBe(1); expect(r.note).toBe('1·2학년 수학 놀이가 아직 없어서 다른 학년 수학 놀이예요.')
+  })
+  it('칠판 하나로 쓰는 수업 도구도 추천에 든다 — 칠판용이 아닌 도구는 안 든다', () => {
+    const added = T.filter((s) => !G.includes(s)).map((s) => s.slug).sort()
+    expect(added).toEqual(['dokdo-log', 'english-listening-test', 'iwpick', 'modulab', 'ttobagi'])
+    const seen = new Set(DAYS.flatMap((d) => teacherPicks(T, p({ when: ['board'] }), d).exact.slice(0, SHOW).map((s) => s.slug)))
+    for (const s of added) expect(seen.has(s), s).toBe(true)
   })
   it('같은 날은 늘 같은 여덟 장, 날마다 다르다', () => {
-    const l = teacherPicks(G, p({ when: ['board'] })).list
+    const l = teacherPicks(T, p({ when: ['board'] }), 'd').exact
     expect(l.length).toBeGreaterThan(SHOW)
     const of = (d: string) => shuffleByDay(l, d).slice(0, SHOW).map((s) => s.slug).join()
     expect(of('20270102')).toBe(of('20270102'))

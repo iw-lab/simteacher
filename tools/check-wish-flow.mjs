@@ -37,6 +37,8 @@ try {
   await a.click('#wish-what-c', { count: 3 }); await a.type('#wish-what-c', WHAT)
   if (dir) await a.screenshot({ path: `${dir}/wish-form.png` })
   await a.keyboard.press('Enter'); ok(await has(a, '고마워요'), '① 보내면 고마워요'); ok((await doc('wishMeta/count')).wait?.integerValue === '1', '① 기다리는 글 1')
+  await go(a, '?view=teacher'); await press(a, '#wish-what-c'); await a.type('#wish-what-c', '하나 더 보내기'); await a.keyboard.press('Enter')
+  ok((await has(a, '하루에 한 개만')) && (await doc('wishMeta/count')).wait?.integerValue === '1', '① 같은 날 두 번째는 «하루에 한 개만» · 그대로 1')
   await go(a, 'wish/'); ok((await has(a, '아직 올라온 부탁이 없어요')) && !(await text(a)).includes(WHAT), '② 주인이 보기 전에는 안 보인다')
   await go(o, 'admin/'); ok(!(await o.$('[data-testid=wish-admin]')), '② 로그인 전에는 관리 칸이 없다')
   await o.type('input[type=email]', email); await o.type('input[type=password]', pass); await o.keyboard.press('Enter')

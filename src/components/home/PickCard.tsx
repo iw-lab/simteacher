@@ -15,7 +15,7 @@ export function gradeText(slug: string): string {
 }
 
 /** 첫 화면 고르기 카드 — 그림·이름·학년·해 봤어요. 폰은 그림과 이름만(첫 화면에 여섯 장이 들어가게) */
-export function PickCard({ site, fresh }: { site: LearningSite; fresh?: 'new' | 'updated' | null }) {
+export function PickCard({ site, fresh, filled = false }: { site: LearningSite; fresh?: 'new' | 'updated' | null; filled?: boolean }) {
   const grade = gradeText(site.slug)
   return (
     <div className="h-full overflow-hidden rounded-2xl border border-line bg-card shadow-sm transition-colors hover:border-primary-500/60">
@@ -31,6 +31,7 @@ export function PickCard({ site, fresh }: { site: LearningSite; fresh?: 'new' | 
           <Image src={site.thumb ?? site.image} alt="" fill sizes="(max-width: 768px) 50vw, (max-width: 1280px) 25vw, 20vw" className="object-cover object-top transition-transform duration-300 group-hover:scale-[1.03]" />
         </span>
         <span data-card-name className="block truncate px-3 pt-2 max-md:pb-2.5 text-[15px] font-bold leading-snug text-fg">{koName(site.name)}</span>
+        {filled && <span data-filled className="block px-3 pb-1 max-md:-mt-2 max-md:pb-2 text-xs font-bold text-amber-800 dark:text-amber-300">다른 방법</span>}
       </a>
       <div className="hidden md:flex items-center justify-between gap-1 pl-3 pr-2 -mt-1">
         <span className="min-w-0 truncate text-[13px] text-muted-fg">
@@ -44,11 +45,11 @@ export function PickCard({ site, fresh }: { site: LearningSite; fresh?: 'new' | 
 }
 
 /** 카드 여덟 장(폰은 여섯 장) — 한 줄에 넷, 폰은 둘 */
-export function PickGrid({ sites, freshOf, testid }: { sites: LearningSite[]; freshOf?: (s: LearningSite) => 'new' | 'updated' | null; testid: string }) {
+export function PickGrid({ sites, freshOf, testid, ready, filledFrom = Infinity }: { sites: LearningSite[]; /** 차례가 정해졌나 — 그 전에는 빈 칸만 보인다(lib/pick-hold.ts) */ ready: boolean; /** 이 번째부터는 모자라서 채운 카드 */ filledFrom?: number; freshOf?: (s: LearningSite) => 'new' | 'updated' | null; testid: string }) {
   return (
-    <ul data-testid={testid} className="grid grid-cols-2 md:grid-cols-4 gap-2.5 md:gap-3">
-      {sites.map((s) => (
-        <li key={s.slug} className="min-w-0 max-md:[&:nth-child(n+7)]:hidden"><PickCard site={s} fresh={freshOf?.(s)} /></li>
+    <ul data-testid={testid} data-pick-hold={ready ? 'ready' : 'wait'} className="grid grid-cols-2 md:grid-cols-4 gap-2.5 md:gap-3">
+      {sites.map((s, i) => (
+        <li key={s.slug} className="min-w-0 max-md:[&:nth-child(n+7)]:hidden"><PickCard site={s} fresh={freshOf?.(s)} filled={i >= filledFrom} /></li>
       ))}
     </ul>
   )

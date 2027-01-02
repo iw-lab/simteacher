@@ -7,7 +7,7 @@ import { ChevronDown, Menu, Moon, Search, Sun, X } from 'lucide-react'
 import { useTheme } from 'next-themes'
 import { mainMenu, moreMenu } from '@/data/siteConfig'
 import { FIND_EVENT, useHomeQuery } from '@/lib/home-search'
-import { homeHref, setView, useHomeView, viewFromUrl, type HomeView } from '@/lib/home-view'
+import { homeHref, isTeacherPage, setView, useHomeView, viewFromUrl, type HomeView } from '@/lib/home-view'
 import { VisitCounter } from '@/components/community/VisitCounter'
 import { HomeSearch } from '@/components/home/HomeSearch'
 import { OwnerNovelTab } from '@/components/home/OwnerNovelTab'
@@ -34,6 +34,7 @@ export function Header() {
   }, [])
   // 주소의 ?view= — 다른 쪽에서 눌러 온 때. 기억했으면 주소는 깨끗이 지운다
   useLayoutEffect(() => {
+    if (isTeacherPage(pathname)) return setView('teacher')   // 바로 들어와도(머리 대본) 안에서 옮겨 와도 «선생님»이 켜진다
     if (pathname !== '/') return
     const v = viewFromUrl()
     if (v) setView(v)

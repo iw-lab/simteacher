@@ -13,6 +13,7 @@ import {
   WishWriteError,
   checkWishInput,
   fetchWishMeta,
+  sentToday,
   submitWish,
   wishGate,
   type WishGrade,
@@ -87,9 +88,10 @@ export function WishForm({ compact = false, active = true, className }: WishForm
       setPhase('idle')
       if (err instanceof WishWriteError && err.kind === 'denied') {
         // 보내는 사이 꽉 찼을 수 있다 — 수를 다시 읽어 알맞은 말을 보인다
-        const fresh = await fetchWishMeta().catch(() => null)
+        const [fresh, sent] = await Promise.all([fetchWishMeta().catch(() => null), sentToday().catch(() => false)])
         if (fresh) setMeta(fresh)
-        setNote(fresh && wishGate(fresh) !== 'open' ? null : '보내지 못했어요. 글을 고쳐서 다시 보내 주세요.')
+        if (sent) setNote('부탁은 하루에 한 개만 보낼 수 있어요. 내일 또 적어 주세요.')
+        else setNote(fresh && wishGate(fresh) !== 'open' ? null : '보내지 못했어요. 글을 고쳐서 다시 보내 주세요.')
       } else {
         setNote('보내지 못했어요. 잠시 뒤에 다시 보내 주세요.')
       }

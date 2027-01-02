@@ -3,10 +3,11 @@
 //   ① 학생: 넓은 화면 한 줄 4장·두 줄, 폰 한 줄 2장·세 줄 · 카드 너비 140px 이상 · 1366×768 에서 두 줄이 스크롤 없이 다 보인다
 //   ② 인기 카드에 새로 나온 곳이 섞여 있다 · 딱지가 그림을 안 가린다
 //   ③ 고르기 단추를 누르면 카드가 바뀌고, 로고를 누르면 처음으로
-//   ④ 선생님: 처음 «다 같이 칠판으로» 눌림 · 단추를 겹쳐 고르면 제목이 그 말로 · 맞는 것이 없으면 무엇을 뺐는지 말한다
+//   ④ 선생님: 처음 «다 같이 칠판으로» 눌림 · 단추를 겹쳐 고르면 제목이 그 말로 · 모자라면 과목·학년은 지키고 «다른 방법»으로 채웠다고 말한다
 //   ⑤ 처음 온 기기 = 학생 → 선생님 누르고 다시 열면 선생님 → ?view=student 면 학생 · 저장이 막혀도 열리고 바뀐다 · 첫 그리기에 다른 화면이 안 비친다
 //   ⑥ 오늘의 한 판이 있고, 다시 열어도 같은 놀이 · 기록이 있으면 이어서 하기 셋
 //   ⑦ 놀이 모두 보기 카드마다 «누적 N번»과 «해 봤어요» · 해 봤어요를 눌러도 놀이가 안 열린다
+//   ⑨ 카드가 한 번 보이면 자리를 안 바꾼다 — 집계가 늦거나(1초·4초) 막혀도 · 두 화면 모두 · /teacher/ 로 바로 들어와도 «선생님»이 켜진다
 //   ⑧ 누르는 곳 44px 이상 · 옆으로 안 넘침(360·390·768·1024·1366·1920·3840, 두 화면 모두) · 오류 0
 // 쓰기: node tools/check-popular-strip.mjs <주소>   (종료코드 0 통과 · 1 실패)
 import { createRequire } from 'node:module'
@@ -66,9 +67,14 @@ try {
     const title = () => p.$eval('[data-testid=teacher-title]', (e) => e.textContent)
     ok((await title()) === '다 같이 칠판으로 하는 놀이' && (await cards(p, T)).length === 8, `④ 처음 제목 «${await title()}» 8장`)
     await p.click('[data-grade="34"]'); ok((await title()) === '다 같이 칠판으로 하는 3·4학년 놀이', `④ «${await title()}»`)
-    for (const k of ['device', 'pair', 'short']) await p.click(`[data-when=${k}]`)
-    for (const s of ['국어', '사회', '예체능', '영어']) { await p.click(`[data-subject="${s}"]`); ok((await cards(p, T)).length > 0, `④ 네 상황 + ${s} → ${(await cards(p, T)).length}장`) }
-    ok(/조건을 빼고 찾았어요/.test(await p.$eval('[data-testid=teacher-loosened]', (e) => e.textContent).catch(() => '')), '④ 맞는 것이 없으면 무엇을 뺐는지 말한다')
+    await p.click('[data-grade="34"]')
+    const note = () => p.$eval('[data-testid=teacher-note]', (e) => e.textContent.trim()).catch(() => '')
+    const tags = (g) => p.$$eval(`${g} a[data-slug]`, (l) => l.map((a) => a.dataset.slug))
+    for (const s of ['영어', '사회']) {
+      await p.click(`[data-subject="${s}"]`); const c = await cards(p, T), f = (await p.$$(`${T} [data-filled]`)).length
+      ok((await title()).includes(s) && c.length === 8 && f > 0 && f < 8 && (await note()).includes(`다른 방법으로 하는 ${s} 놀이`), `④ 칠판 + ${s} → «${await title()}» ${c.length}장(채움 ${f}) «${await note()}»`)
+    }
+    await p.click('[data-grade="12"]'); ok((await title()) === '1·2학년 사회 놀이' && /칠판으로 하는 1·2학년 사회 놀이가 아직 없어서 다른 방법으로 하는 1·2학년 사회 놀이예요/.test(await note()), `④ 딱 맞는 것이 없으면 과목·학년은 지킨다 «${await note()}» ${await tags(T)}`)
     const q = await open(1366, 768, '', p.browserContext()); ok((await view(q)) === '선생님', '⑤ 다시 열면 선생님 화면')
     await q.goto(url + '?view=student', { waitUntil: 'networkidle2' }); ok((await view(q)) === '학생' && !q.url().includes('view='), '⑤ ?view=student → 학생 · 주소는 깨끗')
     await q.goto(url + 'teacher/', { waitUntil: 'networkidle2' }); await q.click('header a'); await q.waitForFunction(() => location.pathname === '/' && document.querySelector('[data-view-only=teacher]'), { timeout: 15000 }); await wait(500)
@@ -84,6 +90,15 @@ try {
     await p.goto(url + '?view=teacher', { waitUntil: 'domcontentloaded' }); ok((await view(p)) === '선생님' && (await cards(p, T)).length === 8, '⑤ JS 가 안 와도 선생님 화면과 카드 8장')
     await p.goto(url + '?view=student', { waitUntil: 'domcontentloaded' }); ok((await view(p)) === '학생' && (await p.$$eval('#learning-sites a[href^=https]', (l) => l.length)) > 100, '⑤ JS 가 안 와도 학생 화면과 놀이 전체 링크')
     await c.close() }
+  for (const [v, ms] of [['student', 0], ['student', 1000], ['student', 4000], ['student', -1], ['teacher', 1000]]) {
+    const c = await b.createBrowserContext(), p = await c.newPage(); await p.setViewport({ width: 1366, height: 768 }); await p.setRequestInterception(true)
+    p.on('request', (r) => { if (!/clickSum/.test(r.url())) return r.continue(); if (ms < 0) return r.abort(); setTimeout(() => r.continue().catch(() => {}), ms) })
+    await p.evaluateOnNewDocument((g) => { const S = (window.__seen = []); const f = () => { const u = document.querySelector(g); if (u && u.firstElementChild && getComputedStyle(u.querySelector('a')).visibility === 'visible') { const t = [...u.querySelectorAll('a[data-slug]')].map((a) => a.dataset.slug).join(); if (S.at(-1)?.t !== t) S.push({ t, at: Math.round(performance.now()) }) } requestAnimationFrame(f) }; requestAnimationFrame(f) }, v === 'teacher' ? T : GRID)
+    await p.goto(url + `?view=${v}`, { waitUntil: 'domcontentloaded' }); await wait(7000)
+    const s = await p.evaluate(() => window.__seen); ok(s.length === 1 && s[0].t.split(',').length === 8, `⑨ ${v} 집계 ${ms < 0 ? '막힘' : `${ms}ms 늦음`}: 보인 차례 ${s.length}가지 · ${s.map((x) => x.at)}ms 에`)
+    await c.close()
+  }
+  { const p = await open(1366, 768, 'teacher/'); ok((await p.$eval('[data-testid=view-teacher]', (e) => e.ariaPressed)) === 'true', '⑨ /teacher/ 로 바로 들어와도 «선생님»이 켜진다'); await p.browserContext().close() }
   for (const [w, h] of [[360, 640], [390, 844], [768, 1024], [1024, 768], [1366, 768], [1920, 1080], [3840, 2160]]) for (const v of ['student', 'teacher']) {
     const p = await open(w, h, `?view=${v}`)
     const r = await p.evaluate(() => {

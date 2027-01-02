@@ -125,7 +125,7 @@ export function metaName(root: string): string {
 }
 
 /** 새 부탁 한 개 — 글(wait·needs 0·서버 시각) + meta.wait +1·last */
-export function createWishWrites(root: string, id: string, input: WishInput) {
+export function createWishWrites(root: string, id: string, input: WishInput, uid: string) {
   if (!WISH_ID.test(id)) throw new Error('부탁 id 모양이 아니에요.')
   const wish = {
     update: {
@@ -147,7 +147,12 @@ export function createWishWrites(root: string, id: string, input: WishInput) {
     // show +0 — meta 가 아직 없을 때(첫 글) show 칸을 0 으로 만든다. 있으면 그대로
     updateTransforms: [inc('wait', 1), inc('show', 0)],
   }
-  return [wish, meta] as [typeof wish, typeof meta]
+  // 한 사람 하루 한 개 — 규칙이 이 문서의 앞 시각을 본다
+  const day = {
+    update: { name: `${root}/wishDays/${uid}`, fields: { w: str(id) } },
+    updateTransforms: [{ fieldPath: 'at', setToServerValue: 'REQUEST_TIME' }],
+  }
+  return [wish, meta, day] as [typeof wish, typeof meta, typeof day]
 }
 
 /** «나도 필요해요» 한 번 — 글 needs +1 + 내 표 문서(이미 있으면 묶음째 실패) */
@@ -403,10 +408,20 @@ export async function submitWish(input: WishInput): Promise<string> {
   assertCanSave()
   const bad = checkWishInput(input)
   if (bad) throw new Error(bad)
-  const { token } = await signedIn()
+  const { uid, token } = await signedIn()
   const id = newWishId()
-  await commit(createWishWrites(FS_ROOT, id, input), token)
+  await commit(createWishWrites(FS_ROOT, id, input, uid), token)
   return id
+}
+
+/** 이 사람이 오늘(한국 날짜) 벌써 보냈나 — 보내기가 거절됐을 때 까닭을 말하려고 읽는다 */
+export async function sentToday(now = Date.now()): Promise<boolean> {
+  const { uid, token } = await signedIn()
+  const r = await fetch(withKey(`${FS_DOCS}/wishDays/${uid}`), { headers: { authorization: `Bearer ${token}` }, cache: 'no-store', signal: AbortSignal.timeout(10000) })
+  if (!r.ok) return false
+  const at = ((await r.json()) as RestDoc).fields?.at?.timestampValue
+  const day = (ms: number) => Math.floor((ms + 9 * 3600e3) / 86400e3)
+  return !!at && day(Date.parse(at)) === day(now)
 }
 
 /** «나도 필요해요» 한 번 — 이미 눌렀으면 WishWriteError('stale' 또는 'denied') */

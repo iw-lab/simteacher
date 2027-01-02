@@ -6,6 +6,7 @@
 import { describe, expect, it } from 'vitest'
 import { existsSync, readFileSync } from 'node:fs'
 import { classToolSites, gameSites, isToolOnly } from '../src/lib/catalog'
+import { teacherSites } from '../src/lib/home-picks'
 import { learningSites, teacherTools } from '../src/data/projects'
 import { PREVIEW_GROUPS, previewSites } from '../src/data/preview'
 
@@ -64,10 +65,14 @@ describe('빌드 HTML — 게임 ↔ 수업 도구', () => {
     const linked = new Set([...home.slice(home.indexOf('id="learning-sites"')).matchAll(/data-slug="([^"]+)"/g)].map((m) => m[1]))
     expect(gameSites(learningSites).filter((s) => !linked.has(s.slug)).map((s) => s.slug)).toEqual([])
   })
-  it('홈 카드 = 게임 쪽 전부, 도구뿐인 곳·책상 프로그램은 없다', () => {
-    const got = new Set(slugsIn(home))
+  it('홈 카드 = 게임 쪽 전부, 도구뿐인 곳·책상 프로그램은 없다 — 선생님 추천 여덟 장만 칠판용 도구가 든다', () => {
+    const grid = home.match(/<ul data-testid="teacher-grid"[\s\S]*?<\/ul>/)![0]
+    const got = new Set(slugsIn(home.replace(grid, '')))
     expect([...got].sort()).toEqual(gameSites(learningSites).map((s) => s.slug).sort())
     for (const s of [...learningSites.filter(isToolOnly), ...teacherTools]) expect(got.has(s.slug)).toBe(false)
+    const may = new Set(teacherSites(learningSites).map((s) => s.slug)), teacher = slugsIn(grid)
+    expect(teacher.length).toBeGreaterThan(0)
+    for (const s of teacher) expect(may.has(s), s).toBe(true)
   })
   it('두 페이지 모두 메뉴에 «놀이 | 수업 도구» · 사이트맵에 /tools/', () => {
     for (const h of [home, tools]) {

@@ -63,7 +63,7 @@ function ChipRow({
     </button>
   )
   return (
-    <div className="flex items-start gap-3" role="group" aria-label={`${label}로 고르기`}>
+    <div className="flex items-start gap-3" role="group" aria-label={`${label === '과목' ? '과목으로' : `${label}로`} 고르기`}>
       <span className="shrink-0 w-10 pt-1.5 text-sm font-bold text-muted-fg">{label}</span>
       {/* 폰에선 한 줄을 옆으로 밀어 본다 — 칩이 아홉 줄로 접혀 카드가 화면 밖으로 밀렸다(2026-10-21) */}
       <div className="flex gap-2 overflow-x-auto no-scrollbar -mr-4 pr-4 sm:mr-0 sm:pr-0 sm:flex-wrap sm:overflow-visible">

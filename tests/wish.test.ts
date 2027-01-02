@@ -54,7 +54,8 @@ describe('받을 수 있나', () => {
 
 describe('쓰기 묶음', () => {
   it('새 부탁 = 글(wait·needs 0·서버 시각·없을 때만) + meta wait+1·last', () => {
-    const [w, m] = createWishWrites('r', 'abc', { what: ' 분수 ', when: '', grade: '34' })
+    const [w, m, d] = createWishWrites('r', 'abc', { what: ' 분수 ', when: '', grade: '34' }, 'u1')
+    expect(d).toEqual({ update: { name: 'r/wishDays/u1', fields: { w: { stringValue: 'abc' } } }, updateTransforms: [{ fieldPath: 'at', setToServerValue: 'REQUEST_TIME' }] })
     expect(w.update.name).toBe('r/wishes/abc')
     expect(w.update.fields).toEqual({
       what: { stringValue: '분수' }, when: { stringValue: '' }, grade: { stringValue: '34' },
@@ -64,7 +65,7 @@ describe('쓰기 묶음', () => {
     expect(w.currentDocument).toEqual({ exists: false })
     expect(m.update).toEqual({ name: 'r/wishMeta/count', fields: { last: { stringValue: 'abc' } } })
     expect(m.updateTransforms.map((t) => [t.fieldPath, t.increment.integerValue])).toEqual([['wait', '1'], ['show', '0']])
-    expect(() => createWishWrites('r', 'a/b', { what: 'x', when: '', grade: 'all' })).toThrow()
+    expect(() => createWishWrites('r', 'a/b', { what: 'x', when: '', grade: 'all' }, 'u1')).toThrow()
   })
   it('나도 필요해요 = needs +1(있는 글만) + 표 문서 {글}__{uid}(없을 때만)', () => {
     const [w, v] = needWrites('r', 'abc', 'u1')

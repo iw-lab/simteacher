@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import Image from 'next/image'
 import { Play } from 'lucide-react'
 import { fetchRecentCountsOnce, fetchSettledCountsOnce, recordClick, todayKey } from '@/lib/community'
@@ -11,6 +11,7 @@ import type { GradeBand } from '@/data/situations'
 import { learningSites, type LearningSite } from '@/data/projects'
 import { koName } from '@/lib/ko-name'
 import { ContinueTiles } from '@/components/home/RecentStrip'
+import { holdPicks, picksShown } from '@/lib/pick-hold'
 import { PickGrid, chipClass } from '@/components/home/PickCard'
 
 const GAMES = newsFirst(gameSites(learningSites))
@@ -32,37 +33,50 @@ const save = (k: string, v: unknown) => { try { localStorage.setItem(k, typeof v
 /** 학생 화면 — 오늘의 한 판 · 이어서 하기 · 고르기 단추 · 카드(2027-01-02). 미리 만든 화면에도 카드와 링크가 들어 있다 */
 export function StudentHome() {
   const [chip, setChip] = useState<ChipKey>('hot')
-  const [hot, setHot] = useState<{ counts: Record<string, number> | null; now: number }>({ counts: null, now: 0 })
+  // 카드 차례를 정하는 것 한 벌 — 인기와 «오늘의 한 판»(카드에서 뺄 곳)을 다 안 뒤 한 번에 넣는다. 나눠 넣으면 카드가 두 번 움직인다
+  const [hot, setHot] = useState<{ counts: Record<string, number> | null; now: number; skip?: string }>({ counts: null, now: 0 })
+  const late = useRef<typeof hot | null>(null)   // 보여 준 뒤에 온 것 — 단추를 눌러 어차피 카드가 바뀔 때 쓴다
+  useLayoutEffect(() => holdPicks(), [])
   const [pan, setPan] = useState<LearningSite | null>(null)
   const [grade, setGrade] = useState<GradeBand | ''>('')
+
+  const choose = (k: ChipKey) => {
+    if (late.current) { setHot(late.current); late.current = null }
+    setChip(k)
+  }
 
   useEffect(() => {
     let alive = true
     const now = Date.now()
     const old = readHot()
-    const show = (counts: Record<string, number> | null) => { if (alive) setHot({ counts, now }) }
-    if (old) show(old)
-    fetchRecentCountsOnce().then((c) => { save(HOT_KEY, { t: now, c }); if (!old) show(c) }).catch(() => { if (!old) show(null) })
+    const fresh = fetchRecentCountsOnce().then((c) => { save(HOT_KEY, { t: now, c }); return c }, () => null)
+    const counts = old ? Promise.resolve(old) : fresh
 
     const day = todayKey()
     const kept = (() => { try { const v = JSON.parse(localStorage.getItem(PAN_KEY) ?? '') as { d: string; s: string }; return v.d === day ? BY.get(v.s) : undefined } catch { return undefined } })()
-    const showPan = (s: LearningSite | null | undefined) => { if (alive && s) setPan(s) }
-    if (kept) showPan(kept)
-    else
-      fetchSettledCountsOnce(now)
-        .then((c) => { const s = todayPick(GAMES, c, day); if (s) save(PAN_KEY, { d: day, s: s.slug }); showPan(s) })
-        .catch(() => showPan(todayPick(GAMES, null, day)))
+    const panOf = kept
+      ? Promise.resolve(kept)
+      : fetchSettledCountsOnce(now)
+          .then((c) => { const s = todayPick(GAMES, c, day); if (s) save(PAN_KEY, { d: day, s: s.slug }); return s })
+          .catch(() => todayPick(GAMES, null, day))
+    void panOf.then((s) => { if (alive && s) setPan(s) })
+    void Promise.all([counts, panOf]).then(([c, s]) => {
+      if (!alive) return
+      const next = { counts: c, now, skip: s?.slug }
+      if (picksShown()) late.current = next
+      else setHot(next)
+    })
 
     const g = (() => { try { return localStorage.getItem(GRADE_KEY) } catch { return null } })()
     const first = () => { if (g === '12' || g === '34' || g === '56') setGrade(g) }
     first()
-    const reset = () => setChip('hot')
+    const reset = () => choose('hot')
     window.addEventListener('ssamzip:home-reset', reset)
     return () => { alive = false; window.removeEventListener('ssamzip:home-reset', reset) }
   }, [])
 
   // 바로 위 «오늘의 한 판»에 나온 곳은 인기 카드에서 한 번 더 보이지 않게 뺀다
-  const list = useMemo(() => studentPicks(GAMES, chip, hot.counts, hot.now, grade).filter((s) => chip !== 'hot' || s.slug !== pan?.slug).slice(0, SHOW), [chip, hot, grade, pan])
+  const list = useMemo(() => studentPicks(GAMES, chip, hot.counts, hot.now, grade).filter((s) => chip !== 'hot' || s.slug !== hot.skip).slice(0, SHOW), [chip, hot, grade])
 
   return (
     <div className="grid grid-cols-1 gap-3">
@@ -79,7 +93,7 @@ export function StudentHome() {
               type="button"
               data-chip={c.key}
               aria-pressed={chip === c.key}
-              onClick={() => setChip(c.key)}
+              onClick={() => choose(c.key)}
               className={`${chipClass(chip === c.key)} ${c.on === 'phone' ? 'md:hidden' : c.on === 'wide' ? 'max-md:hidden' : ''}`}
             >
               {c.label}
@@ -98,7 +112,7 @@ export function StudentHome() {
         {chip === 'mine' && !grade ? (
           <p className="py-6 text-center text-muted-fg">학년을 한 번 고르면 이 기기가 기억해요.</p>
         ) : (
-          <PickGrid testid="student-grid" sites={list} freshOf={(s) => (hot.now ? freshKind(s, hot.now) : null)} />
+          <PickGrid testid="student-grid" sites={list} ready={hot.now > 0} freshOf={(s) => (hot.now ? freshKind(s, hot.now) : null)} />
         )}
       </section>
     </div>

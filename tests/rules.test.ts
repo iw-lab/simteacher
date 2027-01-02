@@ -348,6 +348,8 @@ describe('놀이 부탁(wishes·wishMeta·wishVotes)', () => {
       headers: { 'content-type': 'application/json', ...(uid ? { authorization: `Bearer ${token(uid)}` } : {}) },
       body: JSON.stringify({ writes }),
     })
+  /** 새 부탁 — 글마다 다른 사람이 보낸다(하루 한 개에 걸려 «다른 까닭으로 막혔다»고 착각하지 않게) */
+  const sendNew = (id: string, i: WishInput, uid = `u_${id}`) => send(createWishWrites(root, id, i, uid), uid)
   const ok = async (p: Promise<Response>) => { const r = await p; expect(r.status, await r.clone().text()).toBe(200) }
   const denied = async (p: Promise<Response>) => expect((await p).status).toBe(403)
   const notOk = async (p: Promise<Response>) => expect((await p).status).not.toBe(200)
@@ -379,37 +381,37 @@ describe('놀이 부탁(wishes·wishMeta·wishVotes)', () => {
 
   describe('만들기', () => {
     it('meta 가 없을 때 첫 글 · 있을 때 다음 글 — wait 가 1씩 오르고 last 가 그 글', async () => {
-      await ok(send(createWishWrites(root, 'first1', input()), 'aaa'))
+      await ok(sendNew('first1', input()))
       expect(await readAdmin('wishMeta/count')).toEqual({ wait: 1, show: 0, last: 'first1' })
-      await ok(send(createWishWrites(root, 'second2', input('받아쓰기 빙고', '', 'all')), 'bbb'))
+      await ok(sendNew('second2', input('받아쓰기 빙고', '', 'all')))
       expect(await readAdmin('wishMeta/count')).toEqual({ wait: 2, show: 0, last: 'second2' })
       const w = await readAdmin('wishes/second2')
       expect(w).toMatchObject({ what: '받아쓰기 빙고', when: '', grade: 'all', status: 'wait', needs: 0 })
       expect(w && Object.keys(w).sort()).toEqual(['at', 'grade', 'needs', 'status', 'what', 'when'])
     })
     it('🔴 로그인 없이는 못 만든다', async () => {
-      await denied(send(createWishWrites(root, 'anon1', input())))
+      await denied(send(createWishWrites(root, 'anon1', input(), 'aaa')))
     })
     it('🔴 meta 없이 글만 · 글 없이 meta 만 · meta +2 · last 가 다른 글이면 거절', async () => {
-      const [wish, meta] = createWishWrites(root, 'solo1', input())
-      await denied(send([wish], 'aaa'))
-      await denied(send([meta], 'aaa'))
+      const [wish, meta, day] = createWishWrites(root, 'solo1', input(), 'aaa')
+      await denied(send([wish, day], 'aaa'))
+      await denied(send([meta, day], 'aaa'))
       await seedMeta({ wait: 3, show: 0, last: 'x' })
-      await denied(send([wish, { ...meta, updateTransforms: [{ fieldPath: 'wait', increment: { integerValue: '2' } }] }], 'aaa'))
-      await denied(send([wish, { ...meta, update: { ...meta.update, fields: { last: { stringValue: 'other9' } } } }], 'aaa'))
+      await denied(send([wish, { ...meta, updateTransforms: [{ fieldPath: 'wait', increment: { integerValue: '2' } }] }, day], 'aaa'))
+      await denied(send([wish, { ...meta, update: { ...meta.update, fields: { last: { stringValue: 'other9' } } } }, day], 'aaa'))
       // meta 만 +1 하고 이미 있는 글을 last 로 가리키기
       await seedWish('old1', { status: 'wait' })
-      await denied(send([{ ...meta, update: { ...meta.update, fields: { last: { stringValue: 'old1' } } } }], 'aaa'))
+      await denied(send([{ ...meta, update: { ...meta.update, fields: { last: { stringValue: 'old1' } } } }, day], 'aaa'))
       // show 를 바꾸며 만들기
-      await denied(send([wish, { ...meta, updateTransforms: [{ fieldPath: 'wait', increment: { integerValue: '1' } }, { fieldPath: 'show', increment: { integerValue: '-1' } }] }], 'aaa'))
+      await denied(send([wish, { ...meta, updateTransforms: [{ fieldPath: 'wait', increment: { integerValue: '1' } }, { fieldPath: 'show', increment: { integerValue: '-1' } }] }, day], 'aaa'))
       // 한 묶음에 글 둘 + meta +1 한 번
-      const [w2] = createWishWrites(root, 'solo2', input())
-      await denied(send([wish, w2, meta], 'aaa'))
+      const [w2] = createWishWrites(root, 'solo2', input(), 'aaa')
+      await denied(send([wish, w2, meta, day], 'aaa'))
       expect(await readAdmin('wishMeta/count')).toEqual({ wait: 3, show: 0, last: 'x' })
     })
     it('🔴 상태·needs·시각·다른 칸(slug·uid)을 정해서 만들 수 없다', async () => {
       const bad = (patch: Record<string, unknown>, transforms?: unknown[]) => {
-        const w = createWishWrites(root, 'bad1', input())
+        const w = createWishWrites(root, 'bad1', input(), 'aaa')
         Object.assign(w[0].update.fields, patch)
         if (transforms) (w[0] as { updateTransforms: unknown[] }).updateTransforms = transforms
         return send(w, 'aaa')
@@ -424,19 +426,19 @@ describe('놀이 부탁(wishes·wishMeta·wishVotes)', () => {
       await ok(bad({}))
     })
     it('🔴 글자 수 — 어떤 놀이 1~40자, 언제 0~100자', async () => {
-      await ok(send(createWishWrites(root, 'len1', input('가'.repeat(40), '나'.repeat(100))), 'aaa'))
-      await denied(send(createWishWrites(root, 'len2', input('가'.repeat(41))), 'aaa'))
-      await denied(send(createWishWrites(root, 'len3', input('가', '나'.repeat(101))), 'aaa'))
-      const w = createWishWrites(root, 'len4', input())
+      await ok(sendNew('len1', input('가'.repeat(40), '나'.repeat(100))))
+      await denied(sendNew('len2', input('가'.repeat(41))))
+      await denied(sendNew('len3', input('가', '나'.repeat(101))))
+      const w = createWishWrites(root, 'len4', input(), 'aaa')
       w[0].update.fields.what = { stringValue: '' }
       await denied(send(w, 'aaa'))
     })
     it('🔴 공백뿐인 글은 거절(유니코드 공백·폭 없는 문자도)', async () => {
       for (const [i, t] of ['   ', '\u00A0\u3000', '\u200B\u2060', '\n\t'].entries()) {
-        const w = createWishWrites(root, `sp${i}`, input())
+        const w = createWishWrites(root, `sp${i}`, input(), 'aaa')
         w[0].update.fields.what = { stringValue: t }
         await denied(send(w, 'aaa'))
-        const v = createWishWrites(root, `sq${i}`, input())
+        const v = createWishWrites(root, `sq${i}`, input(), 'aaa')
         v[0].update.fields.when = { stringValue: t }
         await denied(send(v, 'aaa'))
       }
@@ -444,30 +446,68 @@ describe('놀이 부탁(wishes·wishMeta·wishVotes)', () => {
     it('🔴 연락처 모양(전화·메일·주소)은 어떤 놀이·언제 둘 다 거절 — 화면 검사(contactReason)와 같은 잣대', async () => {
       for (const [i, t] of CONTACT_SAMPLES.entries()) {
         expect(contactReason(t), t).not.toBeNull()
-        const w = createWishWrites(root, `ct${i}`, input())
+        const w = createWishWrites(root, `ct${i}`, input(), 'aaa')
         w[0].update.fields.what = { stringValue: t }
         await denied(send(w, 'aaa'))
-        const v = createWishWrites(root, `cw${i}`, input())
+        const v = createWishWrites(root, `cw${i}`, input(), 'aaa')
         v[0].update.fields.when = { stringValue: t }
         await denied(send(v, 'aaa'))
       }
       for (const [i, t] of CLEAN_SAMPLES.entries()) {
         expect(contactReason(t), t).toBeNull()
-        await ok(send(createWishWrites(root, `cl${i}`, input(t.slice(0, 40), t)), 'aaa'))
+        await ok(sendNew(`cl${i}`, input(t.slice(0, 40), t)))
       }
     })
     it('🔴 기다리는 글 50개면 · 보이는 부탁 10개면 못 만든다', async () => {
       await seedMeta({ wait: 49, show: 9, last: 'x' })
-      await ok(send(createWishWrites(root, 'cap1', input()), 'aaa'))
+      await ok(sendNew('cap1', input()))
       expect(await readAdmin('wishMeta/count')).toMatchObject({ wait: 50, show: 9 })
-      await denied(send(createWishWrites(root, 'cap2', input()), 'aaa'))
+      await denied(sendNew('cap2', input()))
       await seedMeta({ wait: 0, show: 10, last: 'x' })
-      await denied(send(createWishWrites(root, 'cap3', input()), 'aaa'))
+      await denied(sendNew('cap3', input()))
+    })
+    it('🔴 한 사람(uid) 하루 한 개 — 같은 날 두 번째는 거절, 한국 날짜가 바뀌면 된다, 다른 사람은 된다', async () => {
+      const seedDay = (at: Date) => env.withSecurityRulesDisabled(async (ctx) => { await setDoc(doc(ctx.firestore(), 'wishDays', 'kim'), { at, w: 'old' }) })
+      await ok(sendNew('d1', input(), 'kim'))
+      await denied(sendNew('d2', input('다른 놀이'), 'kim'))
+      await ok(sendNew('d3', input(), 'lee'))
+      expect(await readAdmin('wishMeta/count')).toMatchObject({ wait: 2 })
+      // 경계는 한국 자정 — 오늘 0시 1초 전이면 어제, 오늘 0시면 오늘
+      const midnight = Math.floor((Date.now() + 9 * 3600e3) / 86400e3) * 86400e3 - 9 * 3600e3
+      await seedDay(new Date(midnight))
+      await denied(sendNew('d4', input(), 'kim'))
+      await seedDay(new Date(midnight - 1000))
+      await ok(sendNew('d5', input(), 'kim'))
+      await denied(sendNew('d6', input(), 'kim'))
+    })
+    it('🔴 하루 한 개를 비켜 가는 길 — 날 문서 없이·남의 날 문서로·옛 시각·다른 글·지우기·날 문서만 고치기·한 묶음에 둘', async () => {
+      const w = (id: string) => createWishWrites(root, id, input(), 'kim')
+      const [a, m, d] = w('e1')
+      await denied(send([a, m], 'kim'))
+      await denied(send(createWishWrites(root, 'e1', input(), 'lee'), 'kim'))
+      await denied(send([a, m, { ...d, update: { ...d.update, fields: { ...d.update.fields, at: { timestampValue: '2020-01-01T00:00:00Z' } } }, updateTransforms: [] }], 'kim'))
+      await denied(send([a, m, { ...d, update: { ...d.update, fields: { w: { stringValue: 'zzz' } } } }], 'kim'))
+      await denied(send([a, m, { ...d, update: { ...d.update, fields: { ...d.update.fields, x: { stringValue: '1' } } } }], 'kim'))
+      await denied(send([d], 'kim'))
+      await ok(send([a, m, d], 'kim'))
+      await denied(send([{ delete: `${root}/wishDays/kim` }], 'kim'))
+      await denied(send([{ update: { name: `${root}/wishDays/kim`, fields: { w: { stringValue: 'e1' }, at: { timestampValue: '2020-01-01T00:00:00Z' } } } }], 'kim'))
+      const [a2, m2, d2] = w('e2'), [a3] = w('e3')
+      await denied(send([a2, a3, m2, d2], 'park'))
+      expect((await get('wishDays/kim', 'kim')).status).toBe(200)
+      expect((await get('wishDays/kim', 'lee')).status).toBe(403)
+      expect((await get('wishDays/kim')).status).toBe(403)
+      expect(await readAdmin('wishMeta/count')).toMatchObject({ wait: 1 })
+    })
+    it('🔴 한 사람이 대기 50칸을 채울 수 없다 — 60번 보내도 한 개', async () => {
+      let n = 0
+      for (let i = 0; i < 60; i++) if ((await sendNew(`f${i}`, input(), 'kim')).status === 200) n++
+      expect(n).toBe(1); expect(await readAdmin('wishMeta/count')).toMatchObject({ wait: 1 })
     })
     it('🔴 같은 id 로 두 번 만들 수 없다(이미 있는 글 덮어쓰기)', async () => {
-      await ok(send(createWishWrites(root, 'dup1', input()), 'aaa'))
-      await notOk(send(createWishWrites(root, 'dup1', input('다른 글')), 'bbb'))
-      const w = createWishWrites(root, 'dup1', input('다른 글'))
+      await ok(sendNew('dup1', input()))
+      await notOk(sendNew('dup1', input('다른 글')))
+      const w = createWishWrites(root, 'dup1', input('다른 글'), 'bbb')
       delete (w[0] as { currentDocument?: unknown }).currentDocument
       await denied(send(w, 'bbb'))
     })
@@ -567,7 +607,7 @@ describe('놀이 부탁(wishes·wishMeta·wishVotes)', () => {
 
   describe('주인', () => {
     it('상태 바꾸기 — meta 의 wait·show 가 증감으로 맞는다', async () => {
-      await ok(send(createWishWrites(root, 'st1', input()), 'aaa'))
+      await ok(sendNew('st1', input()))
       await ok(send(setStatusWrites(root, { id: 'st1', status: 'wait', updateTime: await updateTime('st1') }, 'show'), OWNER))
       expect(await readAdmin('wishMeta/count')).toMatchObject({ wait: 0, show: 1 })
       await ok(send(setStatusWrites(root, { id: 'st1', status: 'show', updateTime: await updateTime('st1') }, 'making'), OWNER))
@@ -581,14 +621,14 @@ describe('놀이 부탁(wishes·wishMeta·wishVotes)', () => {
       expect(after && 'slug' in after).toBe(false)
     })
     it('🔴 같은 단추를 두 번 눌러도 한 번만 먹는다(updateTime 전제조건)', async () => {
-      await ok(send(createWishWrites(root, 'st2', input()), 'aaa'))
+      await ok(sendNew('st2', input()))
       const w = setStatusWrites(root, { id: 'st2', status: 'wait', updateTime: await updateTime('st2') }, 'show')
       await ok(send(w, OWNER))
       await notOk(send(w, OWNER))
       expect(await readAdmin('wishMeta/count')).toMatchObject({ wait: 0, show: 1 })
     })
     it('🔴 주인이 아니면 상태 바꾸기·meta 고치기·지우기 거절', async () => {
-      await ok(send(createWishWrites(root, 'st3', input()), 'aaa'))
+      await ok(sendNew('st3', input()))
       const ut = await updateTime('st3')
       await denied(send(setStatusWrites(root, { id: 'st3', status: 'wait', updateTime: ut }, 'show'), 'aaa'))
       await denied(send(setStatusWrites(root, { id: 'st3', status: 'wait', updateTime: ut }, 'show')))

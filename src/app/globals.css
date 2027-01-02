@@ -9,6 +9,9 @@
 /* 첫 화면 보기 — <html data-view> (src/lib/view-boot.ts 가 첫 그리기 전에 정한다). pupil:hidden = 학생 화면에서 숨김 */
 @custom-variant teacher (&:where(html[data-view='teacher'] *));
 @custom-variant pupil (&:where(html:not([data-view='teacher']) *));
+/* 카드 차례가 정해지기 전 — 칸은 그대로 두고 카드만 감춘다(안 보이는 것은 안 눌린다 · src/lib/pick-hold.ts) */
+html[data-picks='wait'] [data-pick-hold='wait'] > li { border-radius: 1rem; background: var(--color-muted); }
+html[data-picks='wait'] [data-pick-hold='wait'] > li > * { visibility: hidden; }
 
 /* ===== Primitives (Tailwind palette) — Aurora Dark 테마 ===== */
 @theme {
