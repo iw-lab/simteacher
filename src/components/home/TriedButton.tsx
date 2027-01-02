@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Check } from 'lucide-react'
 import { fetchTriedOnce, markTried, triedToday, TRIED_MIN } from '@/lib/tried'
 import { PREVIEW_NOTE } from '@/lib/preview-mode'
@@ -28,9 +28,12 @@ export function TriedButton({ slug, name }: { slug: string; name: string }) {
     return () => window.clearTimeout(t)
   }, [note])
 
+  const busy = useRef(false)   // 답이 오기 전에 연달아 눌러도 한 번만 보낸다
   const press = async () => {
-    if (done) return
+    if (busy.current || triedToday().includes(slug)) return   // 어제 눌러 둔 채 켜 둔 탭이면 오늘 다시 센다
+    busy.current = true
     const r = await markTried(slug)
+    busy.current = false
     if (r === 'ok') window.dispatchEvent(new CustomEvent(EVENT, { detail: slug }))
     else if (r === 'already') setDone(true)
     else setNote(r === 'off' ? PREVIEW_NOTE : '지금은 안 눌려요. 조금 뒤에 다시 해요.')

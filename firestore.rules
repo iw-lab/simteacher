@@ -281,7 +281,7 @@ service cloud.firestore {
     function wishHasContact(t) {
       return t.matches('(?s).*[0-9\\x{FF10}-\\x{FF19}]([^0-9\\x{FF10}-\\x{FF19}가-힣A-Za-z]{0,3}[0-9\\x{FF10}-\\x{FF19}]){8,}.*')
         || t.matches('(?s).*[@\\x{FF20}].*')
-        || t.matches('(?is).*(https?|www|[.\\x{3002}\\x{FF0E}][ ]*(com|kr|net|org|io|me|co|ly|gl|link|site)([^a-z]|$)).*');
+        || t.matches('(?is).*(https?:|www[.]|[.\\x{3002}\\x{FF0E}][ ]*(com|kr|net|org|io|me|co|ly|gl|link|site)([^a-z]|$)).*');
     }
     function wishTextOk(t, lo, hi) {
       return t is string && t.size() >= lo && t.size() <= hi

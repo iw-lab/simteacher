@@ -18,7 +18,7 @@ export function setView(v: HomeView): void {
     const u = new URL(location.href)
     if (saved) u.searchParams.delete('view')
     else u.searchParams.set('view', v)
-    if (u.href !== location.href) history.replaceState(history.state, '', u.pathname + u.search + u.hash)
+    if (u.href !== location.href) try { history.replaceState(history.state, '', u.pathname + u.search + u.hash) } catch { /* 주소를 못 바꿔도 화면은 바꾼다 */ }
   }
   if (currentView() === v) return
   document.documentElement.dataset.view = v

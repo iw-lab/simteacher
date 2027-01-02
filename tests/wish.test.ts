@@ -23,6 +23,7 @@ describe('글 검사', () => {
     expect(checkWishInput({ what: '가', when: '', grade: '7' as never })).toMatch(/학년/)
   })
   it('🔴 연락처 모양은 어떤 놀이·언제 어느 쪽이든 막고 까닭을 말한다', () => {
+    for (const t of ['HTTP 상태 번호 맞히기', 'www 가 뭔지 배우는 놀이']) expect(contactReason(t), t).toBeNull()
     for (const t of ['010-1234-5678', '010 1234 5678', '010.1234.5678', '010 - 1234 - 5678', '０１０１２３４５６７８', 'a@b', '쌤＠', 'https://x', 'www.x', 'naver.com', 'x.CO.KR', 'ssam . kr'])
       expect(contactReason(t), t).not.toBeNull()
     expect(checkWishInput({ what: '연락 010-1234-5678', when: '', grade: 'all' })).toMatch(/전화번호.*연락처는 적지 마세요/)

@@ -4,19 +4,14 @@ import { FS_DOCS, FS_KEY, FS_ROOT } from './fs-rest'
 import { patientGet } from './patient'
 import { PREVIEW } from './preview-mode'
 import { todayKey } from './community'
+import { triedWrites } from './wish'
 
 export const TRIED_KEY = 'ssam.tried'
 /** 이만큼 모여야 숫자를 보인다 — 1명·2명은 오히려 썰렁하다 */
 export const TRIED_MIN = 5
 const SLUG = /^[a-z0-9-]{1,60}$/
 
-export const triedWrites = (root: string, slug: string) => [
-  {
-    update: { name: `${root}/triedSum/total`, fields: { k: { stringValue: slug } } },
-    updateMask: { fieldPaths: ['k'] },
-    updateTransforms: [{ fieldPath: `c.\`${slug}\``, increment: { integerValue: '1' } }],
-  },
-]
+export { triedWrites }
 /** 저장된 «오늘 누른 것» — 날짜가 지났거나 깨졌으면 빈 목록 */
 export function readTried(raw: string | null, day: string): string[] {
   try {
@@ -32,10 +27,10 @@ export function fetchTriedOnce(): Promise<Record<string, number>> {
   once ??= (async () => {
     try {
       const r = await patientGet(`${FS_DOCS}/triedSum/total?key=${FS_KEY}`)
-      if (!r.ok) return {}
+      if (!r.ok) { if (r.status !== 404) once = null; return {} }
       const j = (await r.json()) as { fields?: { c?: { mapValue?: { fields?: Record<string, { integerValue?: string }> } } } }
       return Object.fromEntries(Object.entries(j.fields?.c?.mapValue?.fields ?? {}).map(([k, v]) => [k, Number(v.integerValue ?? 0)]))
-    } catch { return {} }
+    } catch { once = null; return {} }   // 못 읽은 것은 기억하지 않는다
   })()
   return once
 }

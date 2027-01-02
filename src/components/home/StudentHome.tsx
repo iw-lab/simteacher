@@ -87,7 +87,7 @@ export function StudentHome() {
           ))}
         </div>
         {chip === 'mine' && (
-          <div role="group" aria-label="내 학년" data-testid="my-grade" className="md:hidden mb-3 flex items-center gap-2">
+          <div role="group" aria-label="내 학년" data-testid="my-grade" className="mb-3 flex items-center gap-2">
             {GRADES.map((g) => (
               <button key={g.key} type="button" aria-pressed={grade === g.key} onClick={() => { setGrade(g.key); save(GRADE_KEY, g.key) }} className={`${chipClass(grade === g.key, 'green')} flex-1 px-1`}>
                 {g.label}
@@ -96,7 +96,7 @@ export function StudentHome() {
           </div>
         )}
         {chip === 'mine' && !grade ? (
-          <p className="md:hidden py-6 text-center text-muted-fg">학년을 한 번 고르면 이 기기가 기억해요.</p>
+          <p className="py-6 text-center text-muted-fg">학년을 한 번 고르면 이 기기가 기억해요.</p>
         ) : (
           <PickGrid testid="student-grid" sites={list} freshOf={(s) => (hot.now ? freshKind(s, hot.now) : null)} />
         )}

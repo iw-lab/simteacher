@@ -25,7 +25,7 @@ const CONTACT_SAMPLES = [
   '０１０１２３４５６７８', 'ssam@naver.com', '쌤＠gmail', 'http://a.b', 'https://x', 'www.ssam', 'naver.com 에서',
   'abc.kr', 'my.net', 'x.CO.KR', '블로그 ssam . com',
 ]
-const CLEAN_SAMPLES = ['구구단 2단부터 9단까지', '2027.01.02 수업', '100까지 수 세기', '3·4학년 분수', '1반 2반 대항 달리기', '받아쓰기 빙고 (30칸)', 'e.g. 영어 단어', '컴퓨터로 하는 코딩 놀이']
+const CLEAN_SAMPLES = ['구구단 2단부터 9단까지', '2027.01.02 수업', '100까지 수 세기', '3·4학년 분수', '1반 2반 대항 달리기', '받아쓰기 빙고 (30칸)', 'e.g. 영어 단어', '컴퓨터로 하는 코딩 놀이', 'HTTP 상태 번호 맞히기']
 import { doc, setDoc, deleteDoc, serverTimestamp, writeBatch } from 'firebase/firestore'
 
 const OWNER = 'HESfBwIQeeNXClAV1glwXEtJc433'   // 규칙의 ownerUid() 와 같은 값

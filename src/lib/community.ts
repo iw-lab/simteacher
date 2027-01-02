@@ -355,7 +355,15 @@ export async function fetchRecentCounts(now = Date.now()): Promise<Record<string
 }
 
 let rowsOnce: Promise<DayRow[]> | null = null
+let rowsDay = ''
+/** 켜 둔 채 날이 바뀌면 묵은 합계를 버린다 */
+function dropOldDay(now: number) {
+  const day = window48(now)[0].day
+  if (rowsDay && rowsDay !== day) { sums.clear(); rowsOnce = null; recentOnce = null }
+  rowsDay = day
+}
 function fetchDayRowsOnce(now: number): Promise<DayRow[]> {
+  dropOldDay(now)
   if (!rowsOnce) rowsOnce = fetchDayRows(now).catch((e) => { rowsOnce = null; throw e })
   return rowsOnce
 }
@@ -368,6 +376,7 @@ export async function fetchSettledCountsOnce(now = Date.now()): Promise<Record<s
 let recentOnce: Promise<Record<string, number>> | null = null
 /** 48시간 클릭 — 고르기 카드와 아래 목록이 한 번만 읽어 나눠 쓴다 */
 export function fetchRecentCountsOnce(): Promise<Record<string, number>> {
+  dropOldDay(Date.now())
   if (!recentOnce) recentOnce = fetchRecentCounts().catch((e) => { recentOnce = null; throw e })
   return recentOnce
 }

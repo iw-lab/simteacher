@@ -70,7 +70,7 @@ const VISIBLE = /[가-힣ㄱ-ㅎㅏ-ㅣA-Za-z0-9\u4E00-\u9FFF\u3040-\u30FF\u2600
 /** 숫자 9개 이상이 띄어쓰기·하이픈·점 등(한 번에 3글자까지)으로 이어진 것 */
 const PHONE = /[0-9\uFF10-\uFF19](?:[^0-9\uFF10-\uFF19가-힣A-Za-z]{0,3}[0-9\uFF10-\uFF19]){8,}/u
 const MAIL = /[@\uFF20]/
-const ADDRESS = /(?:https?|www|[.\u3002\uFF0E] *(?:com|kr|net|org|io|me|co|ly|gl|link|site)(?:[^a-z]|$))/i
+const ADDRESS = /(?:https?:|www[.]|[.\u3002\uFF0E] *(?:com|kr|net|org|io|me|co|ly|gl|link|site)(?:[^a-z]|$))/i
 
 /** 규칙이 세는 글자 수(코드 포인트) */
 export function textSize(t: string): number {
@@ -427,7 +427,7 @@ export async function setWishStatus(wish: Pick<Wish, 'id' | 'status' | 'updateTi
     } catch (e) {
       // 그사이 누가 «나도 필요해요»를 눌러도 문서 시각이 바뀐다 — 상태가 그대로면 새 시각으로 다시 보낸다(2027-01-02 실측: 첫 번째 누름이 헛돌았다)
       if (!(e instanceof WishWriteError) || e.kind !== 'stale' || left <= 0) throw e
-      const r = await fetch(withKey(`${FS_DOCS}/wishes/${wish.id}`), { headers: { authorization: `Bearer ${token}` }, cache: 'no-store' })
+      const r = await fetch(withKey(`${FS_DOCS}/wishes/${wish.id}`), { headers: { authorization: `Bearer ${token}` }, cache: 'no-store', signal: AbortSignal.timeout(15000) })
       const fresh = r.ok ? parseWish((await r.json()) as RestDoc) : null
       if (!fresh || fresh.status !== wish.status) throw e
       now = fresh
