@@ -10,6 +10,7 @@ import { mainMenu, moreMenu } from '@/data/siteConfig'
 import { FIND_EVENT, useHomeQuery } from '@/lib/home-search'
 import { homeHref, isTeacherPage, setView, useHomeView, viewFromUrl, type HomeView } from '@/lib/home-view'
 import { VisitCounter } from '@/components/community/VisitCounter'
+import logo from '../../../public/images/brand/ssam-logo.webp'   // 쪽과 같이 나간다 — /images 는 그림 전용 주소로 넘어가 새 그림이 늦게 뜬다
 import { HomeSearch } from '@/components/home/HomeSearch'
 import { OwnerNovelTab } from '@/components/home/OwnerNovelTab'
 import { TierCode } from '@/components/layout/TierCode'
@@ -98,7 +99,7 @@ export function Header() {
             className="inline-flex items-center h-14 lg:h-16 shrink-0 text-[22px] sm:text-2xl font-extrabold tracking-tight text-primary-700 dark:text-primary-300"
           >
             <span>선행쌤</span>
-            <Image src="/images/brand/ssam-logo.webp" alt="" width={36} height={36} priority className="ml-1 w-[30px] h-[30px] lg:w-9 lg:h-9" />
+            <Image src={logo} alt="" width={36} height={36} priority className="ml-1 w-[30px] h-[30px] lg:w-9 lg:h-9" />
           </Link>
 
           <div role="group" aria-label="누가 쓰나요" className="inline-flex shrink-0 rounded-full border border-line bg-muted">

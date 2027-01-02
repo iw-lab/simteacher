@@ -97,7 +97,7 @@ export function SchoolToday({ className = '' }: { className?: string }) {
         ) : (
           <button type="button" data-testid="school-today-open" aria-expanded={open} onClick={() => setOpen((v) => !v)} className="flex-1 min-w-0 min-h-11 flex items-center gap-2 text-left text-sm">
             <b className="shrink-0 text-fg">{school.n}</b>
-            <span data-testid="school-meal" className={`flex-1 min-w-0 truncate text-fg ${!pick && vac ? 'pupil:max-sm:invisible' : ''}`}>
+            <span data-testid="school-meal" className={`flex-1 min-w-0 truncate text-fg ${meals && !pick && vac ? 'pupil:max-sm:invisible' : ''}`}>
               {pick ? <><b className="text-orange-600 dark:text-orange-400">{pick.label} 급식</b> {pick.meal.dishes.join(' · ')}</>
                 : <span className="text-muted-fg">{meals === undefined ? '급식을 불러오는 중…' : meals === null ? '지금은 급식을 못 불러왔어요' : '올라온 급식이 없어요'}</span>}
             </span>

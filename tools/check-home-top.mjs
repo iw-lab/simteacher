@@ -89,7 +89,7 @@ try {
       const li = vis('[data-testid=student-grid] > li'), chips = vis('[data-chip]'), logo = document.querySelector('header a img'), txt = logo.parentElement.querySelector('span'), c = document.querySelector('[data-visit-counter]'), tile = vis('[data-testid=rooms-tile]')[0], live = vis('[data-testid=live-room]')
       const last = c.lastElementChild
       return { cols: new Set(li.map((e) => Math.round(box(e).left))).size, n: li.length, chips: chips.length, rows: new Set(chips.map((e) => Math.round(box(e).top))).size, chipCut: chips.filter((e) => cut(e) || box(e).right > innerWidth).length,
-        logo: [Math.round(box(logo).width), Math.round(box(logo).height)], off: Math.abs(box(logo).top + box(logo).height / 2 - (box(txt).top + box(txt).height / 2)), alt: logo.getAttribute('alt'), gap: Math.round(box(logo).left - box(txt).right),
+        logo: [Math.round(box(logo).width), Math.round(box(logo).height)], off: Math.abs(box(logo).top + box(logo).height / 2 - (box(txt).top + box(txt).height / 2)), alt: logo.getAttribute('alt'), seen: logo.complete && logo.naturalWidth > 0, gap: Math.round(box(logo).left - box(txt).right),
         right: Math.round(box(c).right - box(last).right), edge: Math.round(innerWidth - box(c).right), pan: document.querySelector('[data-testid=today-pan] a').dataset.slug, first: li.find((e) => e.querySelector('[data-rank="1"]'))?.querySelector('a').dataset.slug,
         small: vis('[data-pan-name],[data-testid=rooms-tile] span').filter(cut).map((e) => e.textContent), tile: tile?.innerText.replace(/\s+/g, ' ') ?? '', same: tile ? Math.round(box(tile).top - box(document.querySelector('[data-testid=today-pan]')).top) : 0, lunch: vis('[data-testid=lunch-make]').filter((e) => [...document.querySelectorAll('[data-testid=school-today-open] *')].every((x) => !x.getBoundingClientRect().width || box(x).right <= box(e).left + 0.5)).length,
         out: live.filter((a) => [...a.querySelectorAll('*')].some((e) => box(e).right > box(a).right + 0.5)).length, live: live.length, links: document.querySelectorAll('[data-testid=student-grid] a[href^=https]').length, over: document.documentElement.scrollWidth - innerWidth, wide: [...document.querySelectorAll('header *, [data-testid=school-today] *')].filter((e) => e.offsetParent && box(e).right > innerWidth + 0.5).length }
@@ -98,7 +98,7 @@ try {
     if (shots) await p.screenshot({ path: `${shots}/v3-${w}-${rooms.length}.png` })
     ok(d.cols === k[0] && d.n === k[1] && d.links > 100, `⑧ ${tag}: ${d.cols}칸 ${d.n}장 · HTML 링크 ${d.links}`)
     ok(d.chips === 10 && (!phone || d.rows === 2) && !d.chipCut && d.over <= 0 && !d.wide, `⑧ ${tag}: 종류 단추 ${d.chips}개 ${d.rows}줄 · 잘림 ${d.chipCut} · 가로 넘침 ${d.over} · 머리글·급식 밖 ${d.wide}`)
-    ok(d.logo.join() === (phone ? '30,30' : '36,36') && d.off <= 1.5 && d.alt === '' && d.gap >= 0 && d.gap <= 8, `⑨ ${tag}: 로고 ${d.logo} · 글자와 가운데 차이 ${d.off.toFixed(1)}px · 사이 ${d.gap}px`)
+    ok(d.logo.join() === (phone ? '30,30' : '36,36') && d.off <= 1.5 && d.seen && d.alt === '' && d.gap >= 0 && d.gap <= 8, `⑨ ${tag}: 로고 ${d.logo} 그림 ${d.seen ? '뜸' : '안 뜸'} · 글자와 가운데 차이 ${d.off.toFixed(1)}px · 사이 ${d.gap}px`)
     ok(d.right <= 1 && (!phone || d.edge <= 17), `⑨ ${tag}: 방문 줄 오른쪽 정렬(끝까지 ${d.edge}px)`)
     ok(!!d.pan && d.pan !== d.first, `⑨ ${tag}: 오늘의 한 판 ${d.pan} ≠ 1위 ${d.first}`); ok(d.lunch === 1, `⑨ ${tag}: 급식 줄 «만들어 보기»(다른 것과 안 겹친다)`)
     if (phone) ok((rooms.length ? /테니스 대결 \d+명/ : /새 방 열기/).test(d.tile) && !d.same && !d.small.length, `⑩ ${tag}: 작은 칸 «${d.tile}» · 잘린 이름 ${d.small}`)
