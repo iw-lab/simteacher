@@ -1423,7 +1423,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'reloadarena',
     added: '2026-08-30T15:04',
-    updated: '2026-12-22',
+    updated: '2027-01-02',
     name: '리로드 아레나 Reload Arena',
     subject: '교과 대항전',
     category: '국어·통합',
@@ -2736,7 +2736,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'snowballarena',
     added: '2026-11-10T15:30',
-    updated: '2026-12-22',
+    updated: '2027-01-02',
     name: '눈싸움 대작전 Snowball Arena',
     subject: '교과 대항전',
     category: '국어·통합',
