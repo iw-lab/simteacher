@@ -66,6 +66,7 @@ export function safeWorlds(raw: unknown, listedUrl: (slug: string) => string | u
 export const BOARD_ALIAS: Record<string, string> = { mulpung: 'saekjongi-pang' }
 export const MAKE_ROOM_GAMES = [
   'paint-gun-survival',
+  'kongkong-song-road',
   'card-tower-battle',
   'strange-floor-elevator',
   'online-dodgeball',

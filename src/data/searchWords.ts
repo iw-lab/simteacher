@@ -77,7 +77,7 @@ export const SEARCH_WORDS: Record<string, string> = {
   schoolstars: '브롤스타즈 배틀 대전 총 슈팅 싸움 친구랑 온라인 멀티',
   mulkko: '모래 물 농사 곡식 밭 논 땅파기 물길 자연',
   'dosi-tambang': '서울 지도 여행 관광 지리 경복궁 도시 산책 탐험',
-  'kongkong-song-road': '지오메트리대시 점프 음악 노래 박자 장애물 러너',
+  'kongkong-song-road': '지오메트리대시 점프 음악 노래 박자 장애물 러너 친구랑 온라인 멀티 대결',
   artquest: '미술관 그림 명화 감상 화가 고흐 모나리자 박물관 작품',
   whirlwood: '지휘 지휘자 클래식 악기 명곡 연주 음악감상 오케스트라',
   tinhelmet: '메탈슬러그 총 군인 슈팅 로봇 전쟁 2인용 둘이서 횡스크롤',
