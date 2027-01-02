@@ -1,131 +1,99 @@
 #!/usr/bin/env node
-// 맨 위 인기 순위 줄 실측 — 2026-10-23 «자동으로 다음 순위로 넘어가게 · 일정 간격 두고» → «글자 깨진다 7개로 줄이고 7개 한번에 넘어가게».
-//   ① 넓은 화면(1280·1600)에 카드가 한 번에 7장 온전히 보인다 · 폰(390)은 3장 · 카드 이름이 잘리지 않을 만큼 넓다(≥140px)
-//   ② 가만히 두면 간격마다 «한 화면(7장)씩» 넘어간다 — 넘어간 뒤 첫 카드가 8등
-//   ③ 마우스를 올려 두면 멈춘다
-//   ④ 끝에서 1등으로 돌아갈 때 되감지 않는다(중간 위치를 지나지 않고 바로 0) — «다시 뒤감기 말고 1번부터 시작»
-//   ⑥ 넘기기 단추 «‹» 는 1등 카드 왼쪽 가운데, «›» 는 7등 카드 오른쪽 가운데 — 2026-10-23 «그게 더 직관적이야»
-//   ⑤ 아래 카드(학습 게임·선생님 프로그램) 하나하나 밑에 «누적 N번» 조회수가 있다 — 2026-10-23 «모든 카드 밑에 누적 조회수»
-//   ⑦ 새로 올리거나 크게 고친 곳이 3칸마다 한 자리 — 첫 7장에 2곳 · 당겨 온 카드엔 순위 숫자가 없다 · 목록도 마지막 소식 순(2026-12-25)
-//   ⑧ 딱지가 썸네일을 가리지 않는다(2026-12-25 «썸네일 가림»)
+// 첫 화면 고르기 카드 실측 — 2027-01-02 새 첫 화면(전에는 «인기 순위» 가로 줄을 쟀다. 뜻은 그대로: 인기가 맨 먼저 · 글자 안 깨짐 · 새 것도 보임 · 가짜 숫자 없음).
+//   ① 학생: 넓은 화면 한 줄 4장·두 줄, 폰 한 줄 2장·세 줄 · 카드 너비 140px 이상 · 1366×768 에서 두 줄이 스크롤 없이 다 보인다
+//   ② 인기 카드에 새로 나온 곳이 섞여 있다 · 딱지가 그림을 안 가린다
+//   ③ 고르기 단추를 누르면 카드가 바뀌고, 로고를 누르면 처음으로
+//   ④ 선생님: 처음 «다 같이 칠판으로» 눌림 · 단추를 겹쳐 고르면 제목이 그 말로 · 맞는 것이 없으면 무엇을 뺐는지 말한다
+//   ⑤ 처음 온 기기 = 학생 → 선생님 누르고 다시 열면 선생님 → ?view=student 면 학생 · 저장이 막혀도 열리고 바뀐다 · 첫 그리기에 다른 화면이 안 비친다
+//   ⑥ 오늘의 한 판이 있고, 다시 열어도 같은 놀이 · 기록이 있으면 이어서 하기 셋
+//   ⑦ 놀이 모두 보기 카드마다 «누적 N번»과 «해 봤어요» · 해 봤어요를 눌러도 놀이가 안 열린다
+//   ⑧ 누르는 곳 44px 이상 · 옆으로 안 넘침(360·390·768·1024·1366·1920·3840, 두 화면 모두) · 오류 0
 // 쓰기: node tools/check-popular-strip.mjs <주소>   (종료코드 0 통과 · 1 실패)
 import { createRequire } from 'node:module'
 import os from 'node:os'
 const puppeteer = createRequire(os.homedir() + '/.claude/skills/game-builder/')('puppeteer')
-const url = process.argv[2] || 'http://localhost:4177/'
+const url = (process.argv[2] || 'http://localhost:4177/').replace(/\/?$/, '/')
 const fails = []
-const b = await puppeteer.launch({ headless: 'new', timeout: 240000 })
+const ok = (c, m) => { console.log(`${c ? '✅' : '❌'} ${m}`); if (!c) fails.push(m) }
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
-async function open(w) {
-  const p = await b.newPage(); p.setDefaultNavigationTimeout(240000)
-  await p.setViewport({ width: w, height: 900 })
-  await p.goto(url, { waitUntil: 'networkidle2' })
-  await p.waitForSelector('[data-testid=popular-rail] a', { timeout: 20000 })
+const b = await puppeteer.launch({ headless: 'new', timeout: 240000 })
+const GRID = '[data-testid=student-grid]', T = '[data-testid=teacher-grid]'
+async function open(w, h, path = '', ctx, before) {
+  const c = ctx ?? (await b.createBrowserContext()), p = await c.newPage(); p.errs = []
+  p.on('pageerror', (e) => p.errs.push(e.message)); p.setDefaultNavigationTimeout(240000)
+  await p.setViewport({ width: w, height: h, isMobile: w < 700, hasTouch: w < 700 })
+  if (before) await p.evaluateOnNewDocument(before)
+  await p.goto(url + path, { waitUntil: 'networkidle2' })
+  await p.waitForFunction(() => document.querySelector('[data-testid=today-pan] a')?.dataset.slug, { timeout: 30000 }).catch(() => {})
   return p
 }
-const visible = (p) => p.$eval('[data-testid=popular-rail]', (el) => {
-  const r = el.getBoundingClientRect()
-  return [...el.children].filter((li) => { const c = li.getBoundingClientRect(); return c.left >= r.left - 4 && c.right <= r.right + 4 }).length
-})
-for (const [w, lo, hi] of [[390, 3, 3], [1280, 7, 7], [1600, 7, 7]]) {
-  const p = await open(w)
-  const n = await visible(p)
-  console.log(`① ${w}px 한 번에 ${n}장`)
-  const over = await p.$$eval('[data-fresh-badge]', (els) => ({ n: els.length, bad: els.filter((e) => { const g = e.closest('a').querySelector('img').parentElement.getBoundingClientRect(), r = e.getBoundingClientRect(); return r.top < g.bottom - 1 || e.scrollWidth > e.clientWidth + 1 }).length }))
-  console.log(`⑧ ${w}px 딱지 ${over.n}개 · 그림을 가리거나 잘린 것 ${over.bad}개`)
-  const skew = await p.$$eval('[data-testid=popular-rail] > li', (lis) => lis.filter((l) => { const n = l.querySelector('p.font-bold'), c = [...l.querySelectorAll('p')].find((x) => x.textContent.startsWith('48시간')); return Math.abs(n.getBoundingClientRect().left - c.getBoundingClientRect().left) > 2 }).length)
-  if (skew) fails.push(`⑧ ${w}px «48시간» 글자가 이름과 왼쪽 줄이 안 맞는다 ${skew}장`)
-  if (over.bad) fails.push(`⑧ ${w}px «새 소식»·«새로 나옴» 딱지가 그림을 가리거나 잘린다 ${over.bad}개`)
-  if (n < lo || n > hi) fails.push(`① ${w}px ${n}장 (기대 ${lo}~${hi})`)
-  if (w >= 1280) {
-    const cw = await p.$eval('[data-testid=popular-rail] > li', (li) => li.getBoundingClientRect().width)
-    if (cw < 140) fails.push(`① ${w}px 카드 너비 ${Math.round(cw)}px (글자가 깨진다 · ≥140)`)
-  }
-  if (w === 1280) {
-    const a = await p.evaluate(() => {
-      // 맥이 바쁘면 재기 전에 저절로 넘어가 있다 — 처음으로 돌려놓고 같은 순간에 잰다(2026-12-25)
-      const el0 = document.querySelector('[data-testid=popular-rail]'); el0.style.scrollBehavior = 'auto'; el0.scrollLeft = 0; el0.style.scrollBehavior = ''
-      const rail = document.querySelector('[data-testid=popular-rail]').getBoundingClientRect()
-      const plain = (r) => r && { left: r.left, right: r.right, top: r.top, width: r.width, height: r.height }
-      const box = (id) => plain(document.querySelector(`[data-testid=${id}]`)?.getBoundingClientRect())
-      const prev = box('popular-prev'), next = box('popular-next')
-      const cards = [...document.querySelectorAll('[data-testid=popular-rail] > li')].map((li) => plain(li.getBoundingClientRect()))
-      return { rail: { top: rail.top, bottom: rail.bottom, mid: (rail.top + rail.bottom) / 2 }, prev, next, first: cards[0], seventh: cards[6] }
-    })
-    const ok = (b, side) => b && b.width > 0 && Math.abs(b.top + b.height / 2 - a.rail.mid) < 12 &&
-      (side === 'L' ? b.left + b.width / 2 <= a.first.left + 4 : b.left + b.width / 2 >= a.seventh.right - 4)
-    console.log(`⑥ ‹ ${a.prev ? Math.round(a.prev.left) : '없음'} · › ${a.next ? Math.round(a.next.left) : '없음'} · 줄 가운데 ${Math.round(a.rail.mid)}`)
-    if (!ok(a.prev, 'L')) fails.push('⑥ «‹» 단추가 1등 카드 왼쪽 가운데에 없다')
-    if (!ok(a.next, 'R')) fails.push('⑥ «›» 단추가 7등 카드 오른쪽 가운데에 없다')
-    await p.waitForSelector('#learning-sites [data-views]', { timeout: 15000 }).catch(() => {})
-    const v = await p.evaluate(() => {
-      const learn = [...document.querySelectorAll('#learning-sites a[target=_blank]')].filter((a) => a.querySelector('img'))
-      const tools = [] // 선생님 책상 프로그램은 /tools 로 갔다(2026-10-24) — 그쪽은 check-tools-split 이 본다
-      const miss = [...learn, ...tools].filter((c) => !/누적 [\d,]+번/.test(c.querySelector('[data-views]')?.textContent || ''))
-      return { cards: learn.length + tools.length, miss: miss.length, ex: miss[0]?.querySelector('h3')?.textContent || '' }
-    })
-    console.log(`⑤ 카드 ${v.cards}장 중 조회수 없는 카드 ${v.miss}장`)
-    if (!v.cards) fails.push('⑤ 아래 카드를 못 찾았다')
-    else if (v.miss) fails.push(`⑤ 누적 조회수가 없는 카드 ${v.miss}장(예: ${v.ex})`)
-    const fr = await p.evaluate(() => {
-      const lis = [...document.querySelectorAll('[data-testid=popular-rail] > li')]
-      const dates = [...document.querySelectorAll('#learning-sites a[data-slug] time')].map((x) => x.dateTime)
-      const cut = new Date(Date.now() - 12 * 864e5).toISOString().slice(0, 10)
-      const clip = [...document.querySelectorAll('[data-fresh-badge]')].slice(0, 7).filter((e) => { const a = e.getBoundingClientRect(), c = e.closest('a').getBoundingClientRect(); return a.left < c.left || a.right > c.right }).length
-      return { recent: dates.filter((d) => d.slice(0, 10) > cut).length, first7: lis.slice(0, 7).filter((l) => l.dataset.fresh).length, names: lis.slice(0, 7).map((l) => (l.querySelector('p')?.textContent || '') + (l.dataset.promoted ? '*' : '')),
-        fake: lis.filter((l) => l.dataset.promoted && l.querySelector('[data-rank-badge]')).length, clip,
-        // 새로 나옴 → 새 소식 → 나머지(2026-12-28). 새 소식끼리는 48시간 클릭 많은 순(순위 줄에 적힌 수)
-        order: (() => { const k = { new: 0, updated: 1 }, up = (a) => a.every((x, i) => !i || a[i - 1] <= x); const list = [...document.querySelectorAll('#learning-sites a[data-slug] time')].map((x) => k[x.dataset.fresh] ?? 2), pro = lis.filter((l) => l.dataset.promoted);
-          return list.includes(0) && up(list) && up(pro.map((l) => k[l.dataset.fresh] ?? 2)) && up(pro.filter((l) => l.dataset.fresh === 'updated').map((l) => -Number((l.textContent.match(/48시간 ([\d,]+)번/) || [0, '0'])[1].replace(/,/g, '')))) })() }
-    })
-    console.log(`⑦ 14일 안 소식 ${fr.recent}곳 · 첫 7장에 ${fr.first7}곳 · ${fr.names.join(' | ')}`)
-    if (fr.recent >= 9 && fr.first7 < 2) fails.push(`⑦ 새 소식이 ${fr.recent}곳인데 첫 7장에 ${fr.first7}곳뿐`)
-    if (fr.fake) fails.push(`⑦ 당겨 온 카드에 순위 숫자 ${fr.fake}장`)
-    if (!fr.order) fails.push('⑦ 새로 나옴 → 새 소식(48시간 클릭 순) → 나머지 순서가 아니다')
-    if (fr.clip) fails.push(`⑦ 딱지가 카드 밖으로 나간다 ${fr.clip}장`)
-    const ms = Number(await p.$eval('[data-testid=popular-rail]', (el) => el.dataset.autoMs || 0))
-    const x0 = await p.$eval('[data-testid=popular-rail]', (el) => { el.style.scrollBehavior = 'auto'; el.scrollLeft = 0; el.style.scrollBehavior = ''; return el.scrollLeft })
-    // 첫 넘김이 시작되는 순간을 잡고(간격 안에 두 번 넘어가는 것을 세지 않도록) 부드럽게 멈출 때까지 기다린다
-    const t0 = Date.now()
-    while (Date.now() - t0 < (ms || 4000) + 1500) {
-      if (Math.abs((await p.$eval('[data-testid=popular-rail]', (el) => el.scrollLeft)) - x0) > 4) break
-      await wait(100)
+const cards = (p, g) => p.$eval(g, (el) => [...el.children].map((li) => { const r = li.getBoundingClientRect(); return { slug: li.querySelector('a').dataset.slug, x: Math.round(r.left), y: Math.round(r.top), w: r.width, b: r.bottom } }).filter((c) => c.w > 0))
+const slugs = async (p, g) => (await cards(p, g)).map((c) => c.slug).join()
+const view = (p) => p.evaluate(() => { const on = (v) => document.querySelector(`[data-view-only=${v}]`).getBoundingClientRect().height > 0; return `${on('student') ? '학생' : ''}${on('teacher') ? '선생님' : ''}` })
+try {
+  for (const [w, h, cols, rows] of [[390, 844, 2, 3], [1366, 768, 4, 2], [1600, 950, 4, 2]]) {
+    const p = await open(w, h), c = await cards(p, GRID)
+    ok(new Set(c.map((x) => x.x)).size === cols && new Set(c.map((x) => x.y)).size === rows && c.length === cols * rows, `① ${w}: 카드 ${cols}×${rows}(${c.length}장)`)
+    ok(Math.min(...c.map((x) => x.w)) >= 140, `① ${w}: 카드 너비 ${Math.round(c[0].w)}px`)
+    ok(Math.max(...c.map((x) => x.b)) <= h, `① ${w}: 카드가 첫 화면 안(${Math.round(Math.max(...c.map((x) => x.b)))} / ${h})`)
+    if (w === 1366) {
+      const f = await p.evaluate((g) => { const l = [...document.querySelectorAll(`${g} [data-fresh-badge]`)]; return { n: l.length, over: l.filter((e) => { const a = e.getBoundingClientRect(), i = e.closest('li').querySelector('img').getBoundingClientRect(); return a.top < i.bottom - 1 }).length, recent: document.querySelectorAll('#learning-sites time[data-fresh=new]').length } }, GRID)
+      ok(f.recent < 3 || f.n >= 2, `② 새로 나온 곳 ${f.n}장(14일 안 ${f.recent}곳)`); ok(!f.over, `② 딱지가 그림을 가린 카드 ${f.over}장`)
+      const hot = await slugs(p, GRID)
+      for (const k of ['friends', 'solo', 'new', '12', '수학']) { await p.click(`[data-chip="${k}"]`); ok((await cards(p, GRID)).length === 8 && (await p.$eval(`[data-chip="${k}"]`, (e) => e.ariaPressed)) === 'true', `③ «${k}» → 8장`) }
+      ok((await slugs(p, GRID)) !== hot, '③ 단추를 누르면 카드가 바뀐다')
+      await p.click('header a'); await wait(300); ok((await slugs(p, GRID)) === hot, '③ 로고를 누르면 처음 카드로')
+      const pan = await p.$eval('[data-testid=today-pan] a', (e) => e.dataset.slug)
+      ok(!!pan && !hot.split(',').includes(pan), `⑥ 오늘의 한 판 ${pan} · 아래 카드와 안 겹친다`)
+      await p.evaluate(() => localStorage.removeItem('ssam.pan')); await p.reload({ waitUntil: 'networkidle2' }); await wait(1500)
+      ok((await p.$eval('[data-testid=today-pan] a', (e) => e.dataset.slug)) === pan, '⑥ 다시 열어도 같은 놀이'); ok(!(await p.$('[data-testid=continue-tiles]')), '⑥ 기록이 없으면 이어서 하기가 없다')
+      await p.evaluate(() => localStorage.setItem('simteacher:recent:v1', JSON.stringify(['kongkong', 'sullae', 'gugu', 'baton']))); await p.reload({ waitUntil: 'networkidle2' })
+      ok((await p.$$('[data-testid=continue-tiles] li')).length === 3, '⑥ 이어서 하기 셋')
+      await p.waitForSelector('#learning-sites [data-views]', { timeout: 15000 }).catch(() => {})
+      const v = await p.evaluate(() => { const l = [...document.querySelectorAll('#learning-sites a[data-slug]')]; return { n: l.length, views: l.filter((a) => /누적 [\d,]+번/.test(a.querySelector('[data-views]')?.textContent || '')).length, tried: document.querySelectorAll('#learning-sites [data-tried]').length } })
+      ok(v.n > 100 && v.views === v.n && v.tried === v.n, `⑦ 놀이 모두 보기 ${v.n}장 · 누적 ${v.views} · 해 봤어요 ${v.tried}`)
+      const tabs = (await b.pages()).length
+      await p.setRequestInterception(true); p.on('request', (r) => (/documents:commit/.test(r.url()) ? r.respond({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{}' }) : r.continue()))   // 진짜 집계에 시험 수를 안 남긴다
+      await p.click(`${GRID} [data-tried]`); await wait(900)
+      ok((await b.pages()).length === tabs, '⑦ 해 봤어요를 눌러도 놀이가 안 열린다')
+      ok(await p.evaluate((g) => document.querySelector(`${g} [data-tried]`).ariaPressed === 'true' || /저장되지 않아요/.test(document.querySelector(`${g} [role=status]`)?.textContent || ''), GRID), '⑦ 누르면 눌린 표시(시험 주소면 까닭)')
     }
-    await wait(1200)
-    const x1 = await p.$eval('[data-testid=popular-rail]', (el) => el.scrollLeft)
-    const firstRank = await p.$eval('[data-testid=popular-rail]', (el) => {
-      const r = el.getBoundingClientRect()
-      const li = [...el.children].find((c) => c.getBoundingClientRect().left >= r.left - 2)
-      return li ? Number(li.dataset.pos) : null
-    })
-    console.log(`② 간격 ${ms}ms · scrollLeft ${x0} → ${x1} · 첫 카드 ${firstRank}번째`)
-    if (!ms || ms < 2000 || ms > 8000) fails.push(`② 간격 ${ms}ms (2~8초여야)`)
-    if (!(x1 > x0)) fails.push('② 자동으로 넘어가지 않는다')
-    else if (firstRank !== 8) fails.push(`② 한 번에 7장 넘기지 않는다(넘긴 뒤 첫 카드 ${firstRank}번째)`)
-    const box = await p.$eval('[data-testid=popular-rail]', (el) => { const r = el.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 } })
-    await p.mouse.move(box.x, box.y)
-    await wait(600)
-    const h0 = await p.$eval('[data-testid=popular-rail]', (el) => el.scrollLeft)
-    await wait((ms || 4000) * 2 + 500)
-    const h1 = await p.$eval('[data-testid=popular-rail]', (el) => el.scrollLeft)
-    console.log(`③ 마우스 올림 · scrollLeft ${h0} → ${h1}`)
-    if (h1 !== h0) fails.push('③ 마우스를 올려 둬도 넘어간다')
-    await p.mouse.move(0, 0)
-    // 맨 끝으로 보내 두고 다음 넘김 동안 위치를 30ms 마다 찍는다
-    const trace = await p.$eval('[data-testid=popular-rail]', (el, ms) => new Promise((res) => {
-      el.style.scrollBehavior = 'auto'; el.scrollLeft = el.scrollWidth; el.style.scrollBehavior = ''
-      const max = el.scrollLeft, xs = []
-      const id = setInterval(() => { xs.push(Math.round(el.scrollLeft)) }, 30)
-      setTimeout(() => { clearInterval(id); res({ max, xs }) }, ms + 600)
-    }), ms || 4000)
-    const mid = trace.xs.filter((x) => x > 4 && x < trace.max - 4)
-    const back = trace.xs.some((x) => x <= 4)
-    console.log(`④ 끝(${trace.max}) → ${back ? 0 : '안 돌아옴'} · 중간 위치 ${mid.length}번`)
-    if (mid.length) fails.push(`④ 1등으로 되감는다(중간 위치 ${mid.length}번 지남)`)
-    else if (!back) fails.push('④ 끝에서 1등으로 돌아가지 않는다')
+    ok(!p.errs.length, `⑧ ${w}: 오류 ${p.errs[0] ?? 0}`); await p.browserContext().close()
   }
-  await p.close()
-}
-await b.close()
+  { const p = await open(1366, 768)
+    ok((await view(p)) === '학생', '⑤ 처음 온 기기는 학생 화면')
+    await p.click('[data-testid=view-teacher]'); ok((await view(p)) === '선생님', '⑤ 선생님을 누르면 선생님 화면')
+    const title = () => p.$eval('[data-testid=teacher-title]', (e) => e.textContent)
+    ok((await title()) === '다 같이 칠판으로 하는 놀이' && (await cards(p, T)).length === 8, `④ 처음 제목 «${await title()}» 8장`)
+    await p.click('[data-grade="34"]'); ok((await title()) === '다 같이 칠판으로 하는 3·4학년 놀이', `④ «${await title()}»`)
+    for (const k of ['device', 'pair', 'short']) await p.click(`[data-when=${k}]`)
+    for (const s of ['국어', '사회', '예체능', '영어']) { await p.click(`[data-subject="${s}"]`); ok((await cards(p, T)).length > 0, `④ 네 상황 + ${s} → ${(await cards(p, T)).length}장`) }
+    ok(/조건을 빼고 찾았어요/.test(await p.$eval('[data-testid=teacher-loosened]', (e) => e.textContent).catch(() => '')), '④ 맞는 것이 없으면 무엇을 뺐는지 말한다')
+    const q = await open(1366, 768, '', p.browserContext()); ok((await view(q)) === '선생님', '⑤ 다시 열면 선생님 화면')
+    await q.goto(url + '?view=student', { waitUntil: 'networkidle2' }); ok((await view(q)) === '학생' && !q.url().includes('view='), '⑤ ?view=student → 학생 · 주소는 깨끗')
+    await q.goto(url + 'teacher/', { waitUntil: 'networkidle2' }); await q.click('header a'); await q.waitForFunction(() => location.pathname === '/' && document.querySelector('[data-view-only=teacher]'), { timeout: 15000 }); await wait(500)
+    ok((await view(q)) === '선생님', '⑤ 선생님 도구 쪽에서 첫 화면으로 → 선생님 화면')
+    await p.browserContext().close() }
+  { const block = () => Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('막힘', 'SecurityError') } })
+    const p = await open(390, 844, '', undefined, block); ok((await view(p)) === '학생' && (await cards(p, GRID)).length === 6, '⑤ 저장이 막힌 브라우저에서도 열린다')
+    await p.click('[data-testid=view-teacher]'); await p.reload({ waitUntil: 'networkidle2' }); ok((await view(p)) === '선생님', '⑤ 저장이 막혀도 새로 고치면 그대로(주소에 남김)')
+    ok(!p.errs.length, `⑤ 저장 막힘 오류 ${p.errs[0] ?? 0}`); await p.browserContext().close() }
+  { // 대본(JS)이 아직 안 왔을 때 — 글·링크는 보이고, 기억한 화면이 처음부터 맞다
+    const c = await b.createBrowserContext(), p = await c.newPage(); await p.setViewport({ width: 1366, height: 768 }); await p.setRequestInterception(true)
+    p.on('request', (r) => (/\/_next\/.*\.js/.test(r.url()) ? r.abort() : r.continue()))
+    await p.goto(url + '?view=teacher', { waitUntil: 'domcontentloaded' }); ok((await view(p)) === '선생님' && (await cards(p, T)).length === 8, '⑤ JS 가 안 와도 선생님 화면과 카드 8장')
+    await p.goto(url + '?view=student', { waitUntil: 'domcontentloaded' }); ok((await view(p)) === '학생' && (await p.$$eval('#learning-sites a[href^=https]', (l) => l.length)) > 100, '⑤ JS 가 안 와도 학생 화면과 놀이 전체 링크')
+    await c.close() }
+  for (const [w, h] of [[360, 640], [390, 844], [768, 1024], [1024, 768], [1366, 768], [1920, 1080], [3840, 2160]]) for (const v of ['student', 'teacher']) {
+    const p = await open(w, h, `?view=${v}`)
+    const r = await p.evaluate(() => {
+      const small = [...document.querySelectorAll('header button, header a, [data-view-only] button, [data-view-only] a, [data-view-only] input, aside button, aside a')].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 1 && r.height > 1 && (r.height < 43.5 || r.width < 43.5) }).map((e) => `${e.textContent.trim().slice(0, 12)} ${Math.round(e.getBoundingClientRect().width)}×${Math.round(e.getBoundingClientRect().height)}`)
+      const cut = [...document.querySelectorAll('header a, header button, [aria-pressed]')].filter((e) => e.offsetParent && e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent.trim().slice(0, 12))
+      return { over: Math.max(document.documentElement.scrollWidth, document.body.scrollWidth) - document.documentElement.clientWidth, small, cut }
+    })
+    ok(r.over <= 0 && !r.small.length && !r.cut.length, `⑧ ${w} ${v}: 넘침 ${r.over} · 44px 아래 ${r.small.length}${r.small[0] ? ` (${r.small.slice(0, 3)})` : ''} · 잘린 단추 ${r.cut.length}${r.cut[0] ? ` (${r.cut[0]})` : ''}`)
+    await p.browserContext().close()
+  }
+} finally { await b.close() }
 console.log(fails.length ? `FAIL (${fails.length})\n- ${fails.join('\n- ')}` : 'PASS')
 process.exit(fails.length ? 1 : 0)

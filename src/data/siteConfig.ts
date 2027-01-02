@@ -1,5 +1,5 @@
-import { SiteConfig, NavItem } from '@/types';
-import { SITE_URL } from '@/lib/siteUrl'
+import { SiteConfig, NavItem } from '../types';
+import { SITE_URL } from '../lib/siteUrl'
 
 export const siteConfig: SiteConfig = {
   name: '선행쌤',
@@ -23,12 +23,20 @@ export const profile = {
   vibeCodingYears: '2년차',
 };
 
-export const navigation: NavItem[] = [
-  { label: '교실 놀이', href: '/' },
-  { label: '수업 보조 도구', href: '/tools' },
-  { label: '선생님 도구', href: '/teacher' },
+/** 맨 윗줄 메뉴 셋 + «더 보기»(2027-01-02) — testid 는 쪽 나눔 시험(tests/tools-split-html.test.ts)이 본다 */
+export const mainMenu: (NavItem & { testid: string })[] = [
+  { label: '놀이', href: '/', testid: 'tab-games' },
+  { label: '수업 도구', href: '/tools/', testid: 'tab-tools' },
+  { label: '선생님 도구', href: '/teacher/', testid: 'tab-teacher' },
+];
+/** «더 보기» 안 — 전에 머리글·탭에 있던 쪽은 여기 다 있다. 없앤 쪽은 없다 */
+export const moreMenu: (NavItem & { testid?: string })[] = [
+  { label: '학생이 만든 놀이', href: '/#kid-games' },
   { label: '학습만화', href: '/library' },
   { label: '음악감상실', href: '/music' },
+  { label: '학교 순위', href: '/ranks' },
+  { label: '새로 만들 놀이 고르기', href: '/wish/' },
+  { label: '출시 전', href: '/preview/', testid: 'tab-preview' },
   { label: '소개', href: '/about' },
   { label: '포트폴리오', href: '/portfolio' },
   { label: '블로그', href: '/blog' },

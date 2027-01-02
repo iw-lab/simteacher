@@ -10,6 +10,7 @@ import { probeWhenSeen, type Reach } from '@/lib/reachability'
 import { Badge } from '@/components/ui/Badge'
 import { CardLeader } from '@/components/home/SchoolLeague'
 import { recordClick } from '@/lib/community'
+import { TriedButton } from '@/components/home/TriedButton'
 import type { LearningSite, TeacherTool } from '@/data/projects'
 
 /** 카드 밑 누적 조회수(2026-10-23 «모든 카드 밑에 누적 조회수 적어줘») — 못 읽었으면 아무것도 안 그린다 */
@@ -23,7 +24,8 @@ export function Views({ n, className = '' }: { n: number | undefined; className?
   )
 }
 
-export function SiteCard({ site, i, views, fresh = null }: { site: LearningSite; i: number; views: number | undefined; fresh?: 'new' | 'updated' | null }) {
+/** tried = 카드 밑에 «+ 해 봤어요»를 단다(첫 화면 목록). 카드가 통째로 링크라 단추는 링크 밖에 둔다 */
+export function SiteCard({ site, i, views, fresh = null, tried = false }: { site: LearningSite; i: number; views: number | undefined; fresh?: 'new' | 'updated' | null; tried?: boolean }) {
   // 새로 나온 것은 그 뒤에 고쳤어도 «새로 나옴» — 순위 줄 딱지와 같게
   const news = fresh === 'new' ? undefined : site.updated
   // 🔴 링크가 없는 사이트가 생겼다(2026-08-31 아라하루). 예전엔 전부 url 이 있어서
@@ -44,14 +46,15 @@ export function SiteCard({ site, i, views, fresh = null }: { site: LearningSite;
         onClick: () => recordClick(site.slug, site.name),
       }
     : {}
-  return (
+  const withTried = tried && linked
+  const card = (
     <Card
       data-slug={site.slug}
       {...linkProps}
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: Math.min(i, 8) * 0.04 }}
-      className={`group glass rounded-2xl sm:rounded-3xl overflow-hidden flex flex-col transition-all duration-200 ${
+      className={`group glass rounded-2xl sm:rounded-3xl overflow-hidden flex flex-col transition-all duration-200 ${withTried ? 'h-full pb-9 sm:pb-0' : ''} ${
         linked ? 'hover:border-primary-500/60 hover:-translate-y-1' : ''
       }`}
     >
@@ -93,10 +96,10 @@ export function SiteCard({ site, i, views, fresh = null }: { site: LearningSite;
         {linked ? (
           <div className="mt-auto pt-3 sm:pt-5 flex items-center justify-between gap-2">
             <Views n={views} />
-            <span className="hidden sm:inline-flex items-center text-sm font-semibold text-primary-600 dark:text-primary-300">
+            {!withTried && <span className="hidden sm:inline-flex items-center text-sm font-semibold text-primary-600 dark:text-primary-300">
               사이트 열기
               <ExternalLink className="ml-1.5 w-4 h-4" />
-            </span>
+            </span>}
           </div>
         ) : (
           <span className="mt-auto pt-3 sm:pt-5 inline-flex items-center text-xs sm:text-sm text-muted-fg">
@@ -106,6 +109,13 @@ export function SiteCard({ site, i, views, fresh = null }: { site: LearningSite;
         )}
       </div>
     </Card>
+  )
+  if (!withTried) return card
+  return (
+    <div className="relative">
+      {card}
+      <span className="absolute z-10 left-2.5 bottom-0.5 sm:left-auto sm:right-4 sm:bottom-3"><TriedButton slug={site.slug} name={site.name} /></span>
+    </div>
   )
 }
 

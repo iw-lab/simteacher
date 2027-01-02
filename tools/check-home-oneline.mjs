@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // 첫 화면 글씨 최소·한 줄(2026-10-23 «첫화면 글씨좀 최소화 · 최대한 한줄로») — 폰 폭 390px 에서
-//   소개 줄·인기 순위 제목·학습 게임 제목이 각각 한 줄이고 화면 밖으로 넘치지 않는다 · «새 창에서 열립니다» 같은 안내 문장이 없다
+//   머리글 이름·온라인 방 제목·놀이 모두 보기 제목이 각각 한 줄이고 화면 밖으로 넘치지 않는다 · 첫 화면(스크롤 전) 글자가 적다(2027-01-02 새 첫 화면 기준) · «새 창에서 열립니다» 같은 안내 문장이 없다
 // 쓰기: node tools/check-home-oneline.mjs <주소>   (종료코드 0 통과 · 1 실패)
 import { createRequire } from 'node:module'
 import os from 'node:os'
@@ -21,21 +21,25 @@ const r = await p.evaluate(() => {
   const h2s = [...document.querySelectorAll('h2')]
   return {
     vw: innerWidth,
-    hero: line(document.querySelector('h1')),
-    popular: line(document.getElementById('popular-title')),
-    catalog: line(h2s.find((h) => /학습 게임/.test(h.textContent))),
+    brand: line(document.querySelector('header a span') || document.querySelector('header a')),
+    rooms: line(document.getElementById('live-rooms-title')),
+    catalog: line(h2s.find((h) => /놀이 모두 보기/.test(h.textContent))),
+    // 스크롤 전 화면에 실제로 보이는 글자 수(찾기 안내말·알림 빼고)
+    chars: (() => { let n = 0; const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); while (w.nextNode()) { const t = w.currentNode, e = t.parentElement; if (!e || e.closest('script,style,[data-testid=preview-note]') || !t.textContent.trim()) continue; const g = document.createRange(); g.selectNodeContents(t); const q = g.getBoundingClientRect(); if (q.width > 2 && q.height > 2 && q.top < innerHeight && q.bottom > 0 && q.left < innerWidth) n += t.textContent.trim().length } return n })(),
     wordy: /새 창에서 열립니다|Learning Games|눌러서 바로 쓰세요/.test(document.body.innerText),
   }
 })
 await b.close()
 const fails = []
-for (const k of ['hero', 'popular', 'catalog']) {
+for (const k of ['brand', 'rooms', 'catalog']) {
   const x = r[k]
   console.log(k, JSON.stringify(x))
   if (!x) { fails.push(`${k} 를 못 찾았다`); continue }
   if (x.lines > 1) fails.push(`${k} 가 ${x.lines}줄이다`)
   if (x.right > r.vw) fails.push(`${k} 가 화면 밖(${x.right}px > ${r.vw}px)으로 넘친다`)
 }
+console.log('첫 화면 글자', r.chars)
+if (r.chars > 180) fails.push(`첫 화면 글자가 ${r.chars}자(180자까지)`)
 if (r.wordy) fails.push('안내 문장(새 창에서 열립니다 등)이 남아 있다')
 console.log(fails.length ? `FAIL\n- ${fails.join('\n- ')}` : 'PASS')
 process.exit(fails.length ? 1 : 0)

@@ -108,11 +108,12 @@ describe('전체 학교 순위 페이지', () => {
     expect(medalRank(B, '7000009')).toBe(1)
     expect(medalRank(B, '7000001')).toBeNull()
   })
-  it('제목 줄 학교 종합 맨 오른쪽 «전체 순위 보기» → /ranks · 제목과 띄움', () => {
-    const top = readFileSync(new URL('../src/components/home/SchoolLeague.tsx', import.meta.url), 'utf8')
-    expect(top).toMatch(/href="\/ranks\/?"[\s\S]{0,300}전체 순위 보기/)
-    const home = readFileSync(new URL('../src/app/page.tsx', import.meta.url), 'utf8')
-    expect(home).toMatch(/<SchoolTop5 className="[^"]*\bmd:ml-(6|8|10)\b/)
+  it('첫 화면 → /ranks 길 — 오른쪽 칸 «학교 순위» · «더 보기» 메뉴 · 우리 학교 순위 밑', () => {
+    // 2027-01-02 새 첫 화면: 학교 종합 줄은 첫 화면에서 빠지고 순위 쪽으로 가는 길 세 곳만 남는다
+    const at = (p: string) => readFileSync(new URL(p, import.meta.url), 'utf8')
+    expect(at('../src/components/home/HomeAside.tsx')).toMatch(/href: '\/ranks\/', label: '학교 순위'/)
+    expect(at('../src/data/siteConfig.ts')).toMatch(/label: '학교 순위', href: '\/ranks'/)
+    expect(at('../src/components/home/SchoolToday.tsx')).toMatch(/href="\/ranks\/"/)
   })
   it('/ranks 페이지 — 자기 제목(SEO 중복 금지) · 사이트맵 · 학교 검색 칸', () => {
     const page = readFileSync(new URL('../src/app/ranks/page.tsx', import.meta.url), 'utf8')

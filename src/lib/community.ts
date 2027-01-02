@@ -3,6 +3,8 @@
 // 그래서 "무엇을 쓸 수 있는가"의 진짜 경계선은 firestore.rules 다. 이 파일은 편의 계층일 뿐,
 // 여기서 막는 것(길이·쿨다운)은 규칙에서도 한 번 더 막혀 있어야 한다.
 import { patientGet, within } from './patient'
+import { FS_DOCS, FS_KEY, FS_ROOT } from './fs-rest'
+import { PREVIEW, assertCanSave } from './preview-mode'
 import {
   addDoc,
   collection,
@@ -136,6 +138,7 @@ export async function postGuestbook(input: {
   category: NoteCategory
   title?: string
 }): Promise<string> {
+  assertCanSave()
   const nickname = input.nickname.trim().slice(0, NICKNAME_MAX)
   const title = (input.title ?? '').trim().slice(0, TITLE_MAX)
   if (!(NOTE_CATEGORIES as readonly string[]).includes(input.category)) throw new Error('말머리를 골라주세요.')
@@ -159,6 +162,7 @@ export async function postGuestbook(input: {
 
 /** 본인 글만 삭제된다(규칙이 uid 를 검사). 남의 글이면 권한 오류가 난다. */
 export async function deleteGuestbook(id: string): Promise<void> {
+  assertCanSave()
   await ensureUid()
   await deleteDoc(doc(getDb(), 'guestbook', id))
 }
@@ -188,6 +192,7 @@ const VISIT_KEY = 'simteacher:visited'
  * 2026-12-17 사용자 «껐다 다시 키면 세야지». 그 전 숫자는 «기기당 하루 한 번»이라 바로 비교하지 않는다.
  */
 export async function recordVisit(): Promise<void> {
+  if (PREVIEW) return
   const day = todayKey()
   try {
     if (window.sessionStorage.getItem(VISIT_KEY) === day) return
@@ -218,8 +223,6 @@ export async function recordVisit(): Promise<void> {
   }
 }
 
-const FS_DOCS = `https://firestore.googleapis.com/v1/projects/${process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID}/databases/(default)/documents`
-const FS_KEY = process.env.NEXT_PUBLIC_FIREBASE_API_KEY ?? ''
 
 /** REST 로 문서 하나의 count — 없으면 0(그날 첫 방문 전). 규칙상 stats 는 누구나 읽는다. */
 async function restCount(id: string): Promise<number> {
@@ -232,20 +235,38 @@ async function restCount(id: string): Promise<number> {
 
 /** REST 로 오늘·전체 +1(서버 increment — 규칙: count 가 정확히 1 늘어야 통과) */
 async function restCommitVisit(day: string): Promise<void> {
-  const inc = (id: string) => ({ transform: { document: `${FS_DOCS.replace('https://firestore.googleapis.com/v1/', '')}/stats/${id}`, fieldTransforms: [{ fieldPath: 'count', increment: { integerValue: '1' } }] } })
+  const inc = (id: string) => ({ transform: { document: `${FS_ROOT}/stats/${id}`, fieldTransforms: [{ fieldPath: 'count', increment: { integerValue: '1' } }] } })
   const r = await fetch(`${FS_DOCS}:commit?key=${FS_KEY}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ writes: [inc(`d_${day}`), inc('total')] }), signal: AbortSignal.timeout(6000) })
   if (!r.ok) throw new Error(`visit commit ${r.status}`)
 }
 
-/** 오늘 앱별 클릭 수(REST · 합계 문서 1개) — slug → 수. 그날 첫 클릭 전이면 빈 칸. */
-export async function fetchTodayClicks(day = todayKey()): Promise<Record<string, number>> {
-  const r = await patientGet(`${FS_DOCS}/clickSum/${day}?key=${FS_KEY}`)
-  if (r.status === 404) return {}
-  if (!r.ok) throw new Error(`clickSum ${day} ${r.status}`)
+/** 합계 문서(clickSum/하루·total) 하나 — slug → 수. 문서가 없으면 null. 한 화면에서 같은 문서는 한 번만 읽는다.
+ *  일반 HTTPS 먼저 — 실시간 채널이 막힌 학교 망에선 SDK 읽기가 끝나지 않아 인기 차례가 안 떴다. 안 되면 SDK 로 한 번 더(2027-01-02) */
+const sums = new Map<string, Promise<Record<string, number> | null>>()
+function readSum(id: string): Promise<Record<string, number> | null> {
+  let p = sums.get(id)
+  if (!p) {
+    p = restSum(id)
+      .catch(async () => {
+        const d = await within(getDoc(doc(getDb(), 'clickSum', id)), 8000)
+        return d.exists() ? toCounts((d.data().c ?? {}) as Record<string, unknown>) : null
+      })
+      .catch((e) => { sums.delete(id); throw e })
+    sums.set(id, p)
+  }
+  return p
+}
+const toCounts = (c: Record<string, unknown>) => Object.fromEntries(Object.entries(c).map(([k, v]) => [k, Number(v) || 0]))
+async function restSum(id: string): Promise<Record<string, number> | null> {
+  const r = await patientGet(`${FS_DOCS}/clickSum/${id}?key=${FS_KEY}`)
+  if (r.status === 404) return null
+  if (!r.ok) throw new Error(`clickSum ${id} ${r.status}`)
   const j = (await r.json()) as { fields?: { c?: { mapValue?: { fields?: Record<string, { integerValue?: string; doubleValue?: number }> } } } }
-  const out: Record<string, number> = {}
-  for (const [slug, v] of Object.entries(j.fields?.c?.mapValue?.fields ?? {})) out[slug] = Number(v.integerValue ?? v.doubleValue ?? 0)
-  return out
+  return toCounts(Object.fromEntries(Object.entries(j.fields?.c?.mapValue?.fields ?? {}).map(([k, v]) => [k, v.integerValue ?? v.doubleValue])))
+}
+/** 오늘 앱별 클릭 수 — slug → 수. 그날 첫 클릭 전이면 빈 칸. */
+export async function fetchTodayClicks(day = todayKey()): Promise<Record<string, number>> {
+  return (await readSum(day)) ?? {}
 }
 
 export async function fetchVisitCounts(): Promise<VisitCounts> {
@@ -272,6 +293,7 @@ export async function fetchVisitCounts(): Promise<VisitCounts> {
 export function recordClick(slug: string, rawName: string): void {
   // 이 컴퓨터의 «최근 실행» 줄 — 모든 카드가 여기를 지나므로 한 곳에서 남긴다(서버로는 안 감)
   pushRecent(slug)
+  if (PREVIEW) return
   // 규칙이 name 60자를 넘기면 거절한다 — 여기서 미리 자른다.
   const name = rawName.slice(0, 60)
   const day = todayKey()
@@ -286,6 +308,7 @@ export function recordClick(slug: string, rawName: string): void {
 
 /** «최근 실행»에 남기지 않고 수만 +1 — 인쇄한 한 장의 QR 로 들어온 수처럼 놀이가 아닌 것을 셀 때 */
 export function countOnly(slug: string, name: string): void {
+  if (PREVIEW) return
   void restCommitClick(slug, name.slice(0, 60), todayKey()).catch(() => { /* 통계 실패는 조용히 무시 */ })
 }
 
@@ -295,7 +318,7 @@ async function restCommitClick(slug: string, name: string, day: string): Promise
   const r = await fetch(`${FS_DOCS}:commit?key=${FS_KEY}`, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ writes: clickWrites(FS_DOCS.replace('https://firestore.googleapis.com/v1/', ''), slug, name, day) }),
+    body: JSON.stringify({ writes: clickWrites(FS_ROOT, slug, name, day) }),
     keepalive: true,
     signal: AbortSignal.timeout(10000),
   })
@@ -320,47 +343,49 @@ async function sdkRecordClick(slug: string, name: string, day: string): Promise<
 /** 최근 48시간 조회수 — slug → 수. 홈 맨 위 인기 순위가 1등부터 마지막까지 세운다(2026-10-23 사용자 «최근 48시간 기준»).
  *  하루 합계 문서(clickSum/yyyymmdd) 사흘치만 읽는다 — 예전엔 앱별 clicksDaily 를 통째로(방문마다 수백 건) 읽어
  *  Firestore 읽기가 30일 364만 건(₩1,428)까지 났다(2026-11-08). 합계 문서가 아직 없으면(옮기기 전) 예전 방식으로 읽는다. */
-export async function fetchRecentCounts(now = Date.now()): Promise<Record<string, number>> {
+type DayRow = { date: string; slug: string; count: number }
+async function fetchDayRows(now: number): Promise<DayRow[]> {
   const win = window48(now)
-  const db = getDb()
-  const [total, ...days] = await Promise.all([getDoc(doc(db, 'clickSum', 'total')), ...win.map((w) => getDoc(doc(db, 'clickSum', w.day)))])
-  if (!total.exists()) return fetchRecentCountsLegacy(win)
-  const rows: { date: string; slug: string; count: number }[] = []
-  days.forEach((d, i) => {
-    const c = (d.exists() ? d.data().c : null) as Record<string, number> | null
-    if (c) for (const [slug, count] of Object.entries(c)) rows.push({ date: win[i].day, slug, count: Number(count) || 0 })
-  })
-  return sumWindow(rows, win)
+  const [total, ...days] = await Promise.all([readSum('total'), ...win.map((w) => readSum(w.day))])
+  if (!total) return fetchDayRowsLegacy(win)
+  return days.flatMap((c, i) => Object.entries(c ?? {}).map(([slug, count]) => ({ date: win[i].day, slug, count })))
+}
+export async function fetchRecentCounts(now = Date.now()): Promise<Record<string, number>> {
+  return sumWindow(await fetchDayRowsOnce(now), window48(now))
+}
+
+let rowsOnce: Promise<DayRow[]> | null = null
+function fetchDayRowsOnce(now: number): Promise<DayRow[]> {
+  if (!rowsOnce) rowsOnce = fetchDayRows(now).catch((e) => { rowsOnce = null; throw e })
+  return rowsOnce
+}
+/** 어제·그제 이틀치(오늘은 뺀다) — 하루 종일 안 바뀌어 «오늘의 한 판»이 저녁에도 같은 놀이다. 위와 같은 문서를 쓰므로 더 읽지 않는다 */
+export async function fetchSettledCountsOnce(now = Date.now()): Promise<Record<string, number>> {
+  const win = window48(now).slice(1).map((w) => ({ day: w.day, weight: 1 }))
+  return sumWindow(await fetchDayRowsOnce(now), win)
 }
 
 let recentOnce: Promise<Record<string, number>> | null = null
-/** 48시간 클릭 — 순위 줄과 아래 목록이 한 번만 읽어 나눠 쓴다 */
+/** 48시간 클릭 — 고르기 카드와 아래 목록이 한 번만 읽어 나눠 쓴다 */
 export function fetchRecentCountsOnce(): Promise<Record<string, number>> {
   if (!recentOnce) recentOnce = fetchRecentCounts().catch((e) => { recentOnce = null; throw e })
   return recentOnce
 }
 
-async function fetchRecentCountsLegacy(win: ReturnType<typeof window48>): Promise<Record<string, number>> {
+async function fetchDayRowsLegacy(win: ReturnType<typeof window48>): Promise<DayRow[]> {
   const snap = await getDocs(
     query(collection(getDb(), 'clicksDaily'), where('date', 'in', win.map((w) => w.day)))
   )
-  return sumWindow(
-    snap.docs.map((d) => {
-      const v = d.data()
-      return { date: String(v.date ?? ''), slug: String(v.slug ?? ''), count: Number(v.count ?? 0) }
-    }),
-    win
-  )
+  return snap.docs.map((d) => {
+    const v = d.data()
+    return { date: String(v.date ?? ''), slug: String(v.slug ?? ''), count: Number(v.count ?? 0) }
+  })
 }
 
 /** 전체 누적 클릭 수 — slug → 수(인기 순위 카드에 48시간 수와 함께 보인다). 합계 문서 1개, 없으면 예전 방식. */
 export async function fetchTotalCounts(): Promise<Record<string, number>> {
-  const total = await getDoc(doc(getDb(), 'clickSum', 'total'))
-  if (total.exists()) {
-    const out: Record<string, number> = {}
-    for (const [slug, n] of Object.entries((total.data().c ?? {}) as Record<string, number>)) out[slug] = Number(n) || 0
-    return out
-  }
+  const total = await readSum('total')
+  if (total) return total
   const snap = await getDocs(collection(getDb(), 'clicks'))
   const out: Record<string, number> = {}
   for (const d of snap.docs) {
@@ -591,6 +616,7 @@ export async function postComment(input: {
   /** 답글이면 부모 id — 최상위 댓글 id 또는 방명록 쪽지 id */
   parentId?: string
 }): Promise<string> {
+  assertCanSave()
   const nickname = input.nickname.trim().slice(0, COMMENT_NICK_MAX)
   const message = input.message.trim().slice(0, COMMENT_MAX)
   if (!message) throw new Error('내용을 적어주세요.')
@@ -637,6 +663,7 @@ export async function postComment(input: {
 
 /** 본인 댓글만 지워진다 — 규칙이 commentOwners 를 열어 uid 를 검사한다. */
 export async function deleteComment(id: string): Promise<void> {
+  assertCanSave()
   await ensureUid()
   const db = getDb()
   const batch = writeBatch(db)
@@ -659,6 +686,7 @@ const VIEW_KEY_PREFIX = 'simteacher:viewed:'
  * 「이미 셌다」로 남아 그날은 영영 재시도되지 않는다(방문자 카운터에서 실제로 겪었다).
  */
 export async function recordPostView(slug: string): Promise<void> {
+  if (PREVIEW) return
   if (!/^[a-z0-9-]{1,100}$/.test(slug)) return
   const key = `${VIEW_KEY_PREFIX}${slug}`
   const day = todayKey()
@@ -709,6 +737,7 @@ const PLAY_KEY = 'simteacher:played'
 
 /** 곡 재생 1회 기록. 실패해도 재생은 그대로 된다. 표시는 쓰기가 성공한 뒤에 한다. */
 export async function recordSongPlay(id: string): Promise<void> {
+  if (PREVIEW) return
   if (!/^[a-z0-9-]{1,60}$/.test(id)) return
   const day = todayKey()
   let seen: Record<string, string> = {}
@@ -768,6 +797,7 @@ export function fetchSongPlays(now = Date.now()) {
 
 /** 책 표지 클릭 1회 기록. 실패해도 책은 그대로 열린다. */
 export function recordBookClick(slug: string): void {
+  if (PREVIEW) return
   if (!/^[a-z0-9-]{1,60}$/.test(slug)) return
   const day = todayKey()
   const db = getDb()

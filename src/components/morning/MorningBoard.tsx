@@ -75,7 +75,7 @@ export function MorningBoard() {
           )}
           <span className="ml-auto flex gap-2">
             <button type="button" onClick={() => { if (document.fullscreenElement) void document.exitFullscreen(); else void document.documentElement.requestFullscreen?.().catch(() => {}) }} className={btn}><Maximize className="w-5 h-5" aria-hidden />전체 화면</button>
-            <Link href="/" className={btn}><ArrowLeft className="w-5 h-5" aria-hidden />선행쌤</Link>
+            <Link href="/?view=teacher" className={btn}><ArrowLeft className="w-5 h-5" aria-hidden />선행쌤</Link>
           </span>
         </header>
 

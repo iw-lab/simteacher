@@ -1,48 +1,84 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
-import { Menu, Search, X, Moon, Sun } from 'lucide-react'
+import { usePathname, useRouter } from 'next/navigation'
+import { ChevronDown, Menu, Moon, Search, Sun, X } from 'lucide-react'
 import { useTheme } from 'next-themes'
-import { navigation } from '@/data/siteConfig'
-import { FIND_EVENT } from '@/lib/home-search'
+import { mainMenu, moreMenu } from '@/data/siteConfig'
+import { FIND_EVENT, useHomeQuery } from '@/lib/home-search'
+import { homeHref, setView, useHomeView, viewFromUrl, type HomeView } from '@/lib/home-view'
 import { VisitCounter } from '@/components/community/VisitCounter'
+import { HomeSearch } from '@/components/home/HomeSearch'
+import { OwnerNovelTab } from '@/components/home/OwnerNovelTab'
+import { TierCode } from '@/components/layout/TierCode'
 
+/** 맨 윗줄 하나(2027-01-02) — 이름 · [선생님|학생] · 찾기 · 메뉴 넷. 나머지는 «더 보기» 안에.
+ *  폰 = 이름 · [선생님|학생] · 줄 세 개, 첫 화면에서는 그 아래 찾기 칸(내려가면 접힌다) */
 export function Header() {
-  const [isMenuOpen, setIsMenuOpen] = useState(false)
-  const [isScrolled, setIsScrolled] = useState(false)
+  const [open, setOpen] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
+  const [finding, setFinding] = useState(false)
   const pathname = usePathname()
-  const { resolvedTheme, setTheme } = useTheme()
-  const [mounted, setMounted] = useState(false)
+  const router = useRouter()
+  const view = useHomeView()
+  const q = useHomeQuery()
+  const more = useRef<HTMLDivElement>(null)
+  const home = homeHref(pathname)
 
   useEffect(() => {
-    setMounted(true)
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 10)
-    }
-    window.addEventListener('scroll', handleScroll)
-    return () => window.removeEventListener('scroll', handleScroll)
+    const on = () => setScrolled(window.scrollY > 24)
+    on()
+    window.addEventListener('scroll', on, { passive: true })
+    return () => window.removeEventListener('scroll', on)
   }, [])
+  // 주소의 ?view= — 다른 쪽에서 눌러 온 때. 기억했으면 주소는 깨끗이 지운다
+  useLayoutEffect(() => {
+    if (pathname !== '/') return
+    const v = viewFromUrl()
+    if (v) setView(v)
+  }, [pathname])
+  useEffect(() => {
+    if (!open) return
+    const off = (e: PointerEvent) => { if (!more.current?.contains(e.target as Node)) setOpen(false) }
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false) }
+    document.addEventListener('pointerdown', off)
+    document.addEventListener('keydown', esc)
+    return () => { document.removeEventListener('pointerdown', off); document.removeEventListener('keydown', esc) }
+  }, [open])
 
-  const toggleTheme = () => {
-    setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')
+  const pickView = (v: HomeView) => {
+    setView(v)
+    if (pathname !== '/') router.push('/')
+    else window.scrollTo({ top: 0 })
   }
+  const active = (href: string) => (href === '/' ? pathname === '/' : pathname.startsWith(href.replace(/\/$/, '')))
+  const close = () => setOpen(false)
+  const showRow = finding || q !== '' || (pathname === '/' && !scrolled)
+
+  const viewBtn = (v: HomeView, label: string, on: string) => (
+    <a
+      href={`/?view=${v}`}
+      role="button"
+      data-testid={`view-${v}`}
+      aria-pressed={view === v}
+      onClick={(e) => { e.preventDefault(); pickView(v) }}
+      className={`inline-flex items-center justify-center min-h-11 px-3 sm:px-4 rounded-full text-[15px] font-bold whitespace-nowrap ${on}`}
+    >
+      {label}
+    </a>
+  )
+  const ON = { teacher: 'teacher:bg-primary-600 teacher:text-white pupil:text-muted-fg pupil:hover:text-fg', student: 'pupil:bg-primary-600 pupil:text-white teacher:text-muted-fg teacher:hover:text-fg' }
+  const item = 'flex items-center min-h-11 px-3 rounded-lg text-[15px] font-medium text-fg hover:bg-muted'
 
   return (
-    <header
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        isMenuOpen ? 'bg-card shadow-lg' : isScrolled ? 'bg-card/95 backdrop-blur-md border-b border-line shadow-lg' : 'bg-transparent'
-      }`}
-    >
+    <header className={`fixed top-0 inset-x-0 z-50 bg-card border-b border-line ${scrolled ? 'shadow-md' : ''}`}>
       <div className="max-w-[1800px] mx-auto px-4 sm:px-6 lg:px-10">
-        <div className="flex items-center justify-between h-16 md:h-20">
-          {/* Logo */}
-          {/* 🔴 이미 «/» 에 있으면 Link 는 아무 일도 안 한다 — 스크롤도 필터도 그대로다
-              (2026-10-27 사용자 «왼쪽 상단을 누르면 다시 첫화면으로 안 들어가니»).
+        <div className="flex flex-wrap items-center gap-x-2 sm:gap-x-3 lg:gap-x-5">
+          {/* 🔴 이미 «/» 에 있으면 Link 는 아무 일도 안 한다(2026-10-27 사용자 «왼쪽 상단을 누르면 다시 첫화면으로 안 들어가니»).
               같은 길이면 맨 위로 올리고 홈 화면 상태를 되돌린다(Catalog 가 듣는다). */}
           <Link
-            href="/"
+            href={home}
             aria-label="선행쌤 첫 화면"
             onClick={(e) => {
               if (pathname !== '/') return
@@ -56,125 +92,95 @@ export function Header() {
               el.classList.add('brand-tap')
               window.setTimeout(() => el.classList.remove('brand-tap'), 460)
             }}
-            className="flex items-center space-x-2"
+            className="inline-flex items-center h-14 lg:h-16 shrink-0 text-[22px] sm:text-2xl font-extrabold tracking-tight text-primary-700 dark:text-primary-300"
           >
-            <span className="text-2xl font-extrabold tracking-tight">
-              <span className="gradient-text">선행</span>
-              <span className="text-fg">쌤</span>
-            </span>
+            <span>선행쌤</span>
           </Link>
 
-          {/* Desktop Navigation — 메뉴 9개+숫자 칸이 1280 아래에선 안 들어가 숫자가 화면 밖으로 밀렸다(2026-12-17 실측) → 그 아래는 ☰ */}
-          <nav className="hidden xl:flex items-center space-x-1">
-            {navigation.map((item) => {
-              const isActive =
-                item.href === '/'
-                  ? pathname === '/'
-                  : pathname.startsWith(item.href)
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={`px-3 2xl:px-4 py-2 rounded-lg whitespace-nowrap text-[15px] font-medium transition-all duration-200 ${
-                    isActive
-                      ? 'text-primary-600 dark:text-primary-300 bg-primary-100 dark:bg-primary-500/15'
-                      : 'text-muted-fg hover:text-fg hover:bg-muted'
-                  }`}
-                >
-                  {item.label}
-                </Link>
-              )
-            })}
+          <div role="group" aria-label="누가 쓰나요" className="inline-flex shrink-0 rounded-full border border-line bg-muted">
+            {viewBtn('teacher', '선생님', ON.teacher)}
+            {viewBtn('student', '학생', ON.student)}
+          </div>
+
+          <HomeSearch
+            onOpen={() => setFinding(true)}
+            onClose={() => setFinding(false)}
+            className={`max-md:order-last max-md:basis-full max-md:pb-2 md:flex-1 md:min-w-0 ${showRow ? '' : 'max-md:hidden'}`}
+          />
+
+          <nav aria-label="메뉴" className="hidden lg:flex items-center shrink-0">
+            {mainMenu.map((m) => (
+              <Link
+                key={m.href}
+                href={m.href === '/' ? home : m.href}
+                data-testid={m.testid}
+                aria-current={active(m.href) ? 'page' : undefined}
+                className={`inline-flex items-center min-h-11 px-3 rounded-lg whitespace-nowrap text-[15px] font-bold ${active(m.href) ? 'text-primary-700 dark:text-primary-300' : 'text-muted-fg hover:text-fg hover:bg-muted'}`}
+              >
+                {m.label}
+              </Link>
+            ))}
           </nav>
 
-          {/* Actions */}
-          <div className="flex items-center space-x-0.5 min-[360px]:space-x-2">
-            {/* 방문자 수 — 상단에 둔다(2026-10-23 «총 방문자와 오늘 방문자 수를 상단으로») */}
-            <VisitCounter compact />
-
-            {/* 찾기 — 어느 쪽에서든, 얼마나 내려갔든(2026-12-23 «검색이 잘 안 보인다») */}
-            <Link
-              href="/#find"
-              data-testid="header-find"
-              aria-label="놀이·도구 찾기"
-              title="찾기"
-              onClick={(e) => {
-                if (pathname !== '/') return
-                e.preventDefault()
-                window.dispatchEvent(new CustomEvent(FIND_EVENT))
-              }}
-              className="hidden sm:inline-flex p-2 rounded-lg text-primary-600 dark:text-primary-300 hover:bg-muted transition-colors"
-            >
-              <Search className="w-5 h-5" />
-            </Link>
-
-            {/* Theme Toggle */}
-            {mounted && (
-              <button
-                onClick={toggleTheme}
-                className="p-2 rounded-lg text-muted-fg hover:text-fg hover:bg-muted transition-colors"
-                aria-label="테마 변경"
-              >
-                {resolvedTheme === 'dark' ? (
-                  <Sun className="w-5 h-5" />
-                ) : (
-                  <Moon className="w-5 h-5" />
-                )}
-              </button>
-            )}
-
-            {/* Mobile Menu Button */}
+          <div ref={more} className="relative shrink-0 max-lg:ml-auto">
             <button
-              onClick={() => setIsMenuOpen(!isMenuOpen)}
-              className="xl:hidden p-2 rounded-lg text-muted-fg hover:text-fg hover:bg-muted transition-colors"
-              aria-label="메뉴"
+              type="button"
+              data-testid="menu-more"
+              aria-expanded={open}
+              aria-controls="more-panel"
+              onClick={() => setOpen((v) => !v)}
+              className="inline-flex items-center justify-center gap-1 min-h-11 min-w-11 lg:px-3 rounded-lg text-[15px] font-bold text-muted-fg hover:text-fg hover:bg-muted"
             >
-              {isMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+              <span className="max-lg:sr-only">더 보기</span>
+              <ChevronDown className={`hidden lg:block w-4 h-4 transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden />
+              {open ? <X className="lg:hidden w-6 h-6" aria-hidden /> : <Menu className="lg:hidden w-6 h-6" aria-hidden />}
             </button>
+            {/* 늘 그려 두고 숨긴다 — 안의 티어 코드가 놀이로 나가는 링크마다 코드를 붙이고, 방문 수도 여기서 한 번 센다 */}
+            <div
+              id="more-panel"
+              data-testid="more-panel"
+              hidden={!open}
+              className="absolute z-50 right-0 top-full mt-1 w-[min(320px,calc(100vw-24px))] max-h-[calc(100dvh-72px)] overflow-y-auto rounded-2xl border border-line bg-card p-2 shadow-2xl"
+            >
+              <nav aria-label="더 보기">
+                <button type="button" data-testid="menu-find" onClick={() => { close(); window.dispatchEvent(new CustomEvent(FIND_EVENT)) }} className={`${item} w-full gap-2 md:hidden`}>
+                  <Search className="w-5 h-5 text-primary-600 dark:text-primary-300" aria-hidden /> 찾기
+                </button>
+                <div className="lg:hidden border-b border-line pb-1 mb-1">
+                  {mainMenu.map((m) => (
+                    <Link key={m.href} href={m.href === '/' ? home : m.href} onClick={close} className={`${item} font-bold`}>{m.label}</Link>
+                  ))}
+                </div>
+                <div className="grid grid-cols-2">
+                  {moreMenu.map((m) => (
+                    <Link key={m.href} href={m.href} data-testid={m.testid} aria-current={active(m.href) ? 'page' : undefined} onClick={close} className={`${item} ${m.label.length > 9 ? 'col-span-2' : ''}`}>{m.label}</Link>
+                  ))}
+                </div>
+              </nav>
+              <div className="mt-1 border-t border-line pt-2 grid gap-2">
+                <OwnerNovelTab />
+                <ThemeButton className={`${item} gap-2`} />
+                <TierCode />
+                <div className="px-3 pb-1"><VisitCounter /></div>
+              </div>
+            </div>
           </div>
         </div>
-
-        {/* Mobile Navigation */}
-        {isMenuOpen && (
-          <div className="xl:hidden py-4 border-t border-line bg-card rounded-b-2xl">
-            <nav className="flex flex-col space-y-1">
-              {/* 폰 머리말엔 돋보기 자리가 없다(방문자 수가 로고에 붙는다) — 메뉴 첫 줄에 */}
-              <Link
-                href="/#find"
-                onClick={(e) => {
-                  setIsMenuOpen(false)
-                  if (pathname !== '/') return
-                  e.preventDefault()
-                  window.dispatchEvent(new CustomEvent(FIND_EVENT))
-                }}
-                className="sm:hidden px-4 py-3 rounded-lg text-base font-bold text-primary-600 dark:text-primary-300 inline-flex items-center gap-2"
-              >
-                <Search className="w-5 h-5" /> 찾기
-              </Link>
-              {navigation.map((item) => {
-                const isActive =
-                  item.href === '/'
-                    ? pathname === '/'
-                    : pathname.startsWith(item.href)
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    onClick={() => setIsMenuOpen(false)}
-                    className={`px-4 py-3 rounded-lg text-base font-medium transition-all duration-200 ${
-                      isActive
-                        ? 'text-primary-600 dark:text-primary-300 bg-primary-100 dark:bg-primary-500/15'
-                        : 'text-muted-fg hover:text-fg hover:bg-muted'
-                    }`}
-                  >
-                    {item.label}
-                  </Link>
-                )
-              })}
-            </nav>
-          </div>
-        )}
       </div>
     </header>
+  )
+}
+
+/** 화면 밝기 — 기본은 밝은 화면, 어두운 화면을 고른 기기는 그대로 */
+function ThemeButton({ className }: { className: string }) {
+  const { resolvedTheme, setTheme } = useTheme()
+  const [mounted, setMounted] = useState(false)
+  useEffect(() => setMounted(true), [])
+  const dark = mounted && resolvedTheme === 'dark'
+  return (
+    <button type="button" data-testid="theme-toggle" onClick={() => setTheme(dark ? 'light' : 'dark')} className={className}>
+      {dark ? <Sun className="w-5 h-5" aria-hidden /> : <Moon className="w-5 h-5" aria-hidden />}
+      {dark ? '밝은 화면으로' : '어두운 화면으로'}
+    </button>
   )
 }

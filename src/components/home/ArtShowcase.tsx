@@ -1,5 +1,6 @@
 'use client'
 
+import { PREVIEW, PREVIEW_NOTE } from '@/lib/preview-mode'
 import { useEffect, useState } from 'react'
 import { ArrowRight, ChevronLeft, ChevronRight, EyeOff, Heart, Palette, Play, X } from 'lucide-react'
 import { recordClick } from '@/lib/community'
@@ -70,6 +71,7 @@ export function ArtShowcase({ live = false }: { live?: boolean }) {
   /** 하트 — 같은 기기는 한 작품에 하나(다시 누르면 취소). 화면은 먼저 바꾸고 서버 숫자로 맞춘다 */
   const toggleLike = async (w: ShowWork) => {
     pause()
+    if (PREVIEW) { setNote(PREVIEW_NOTE); return }
     const on = !liked.has(w.id)
     const next = new Set(liked); if (on) next.add(w.id); else next.delete(w.id)
     setLiked(next)
@@ -86,6 +88,7 @@ export function ArtShowcase({ live = false }: { live?: boolean }) {
   /** «이름·학교가 보여요» — 바로 내리지 않고 그림을 건 선생님(과 선행쌤 관리자)께 알린다(2026-11-17 — 장난 신고 한 번에 문제없는 그림이 내려갔다) */
   const report = async (w: ShowWork) => {
     setBig(null)
+    if (PREVIEW) { setNote(PREVIEW_NOTE); return }
     setNote('알려 줘서 고마워요 — 그림을 건 선생님께 전했어요')
     try { await fetch(`${ARTON_ORIGIN}/api/showcase/${w.id}/report`, { method: 'POST' }) } catch {}
   }

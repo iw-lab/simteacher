@@ -5,10 +5,11 @@ import { ArrowRight, ChevronLeft, ChevronRight, Gamepad2 } from 'lucide-react'
 import { recordClick } from '@/lib/community'
 import { learningSites } from '@/data/projects'
 import { fetchKidGamesOnce, playUrl, thumbUrl, type KidGame } from '@/lib/kid-games'
-import { AUTO_ADVANCE_MS } from '@/components/community/PopularStrip'
 import { OwnerWhileplayPulse } from '@/components/home/OwnerWhileplayPulse'
 
 const WHILEPLAY = learningSites.find((s) => s.slug === 'whileplay')
+/** 자동으로 다음으로 넘기는 간격(ms) — 2026-10-23 «자동으로 다음 순위로 넘어가게 · 일정 간격 두고» */
+const AUTO_ADVANCE_MS = 3500
 const RESUME_AFTER_MS = 8000
 
 /** «학생이 만든 게임» — 와일플레이 바이브 코딩으로 만든 게임 중 선생님이 올린 것만(제목·화면 사진, 이름 없이).
@@ -57,22 +58,22 @@ export function KidGames() {
   return (
     <section aria-labelledby="kid-games-title" data-testid="kid-games">
       <OwnerWhileplayPulse />
-      <div className="flex items-end justify-between gap-3 mb-2">
+      <div className="flex items-center justify-between gap-3 mb-1">
         <h2 id="kid-games-title" className="inline-flex flex-wrap items-baseline gap-x-1.5 text-lg md:text-xl font-extrabold text-fg">
           <Gamepad2 className="w-5 h-5 text-sky-500 self-center" />
-          학생이 만든 게임
-          <span className="text-sm font-medium text-muted-fg">48시간 놀이 순 · 새 게임은 3칸마다{grand > 0 && ` · 누적 ${grand.toLocaleString()}`}{games.length ? ` · ${games.length}개` : ''}</span>
+          학생이 만든 놀이
+          <span className="text-sm font-medium text-muted-fg">{games.length ? `${games.length}개` : ''}{grand > 0 && ` · 누적 ${grand.toLocaleString()}번`}</span>
         </h2>
-        <a href={WHILEPLAY.url} target="_blank" rel="noopener noreferrer" onClick={go} className="shrink-0 inline-flex items-center text-sm font-semibold text-muted-fg hover:text-fg">
+        <a href={WHILEPLAY.url} target="_blank" rel="noopener noreferrer" onClick={go} className="shrink-0 inline-flex items-center min-h-11 text-sm font-semibold text-muted-fg hover:text-fg">
           와일플레이에서 만들기 <ArrowRight className="ml-1 w-4 h-4" />
         </a>
       </div>
       {games.length > 0 ? (
         <div className="relative">
-          <button type="button" onClick={() => page(-1)} aria-label="앞 순위 보기" className="hidden md:inline-flex absolute -left-5 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full border border-line bg-card shadow-md items-center justify-center text-muted-fg hover:text-fg hover:border-sky-400/60">
+          <button type="button" onClick={() => page(-1)} aria-label="앞 순위 보기" className="hidden md:inline-flex absolute -left-5 top-1/2 -translate-y-1/2 z-10 w-11 h-11 rounded-full border border-line bg-card shadow-md items-center justify-center text-muted-fg hover:text-fg hover:border-sky-400/60">
             <ChevronLeft className="w-5 h-5" />
           </button>
-          <button type="button" onClick={() => page(1)} aria-label="다음 순위 보기" className="hidden md:inline-flex absolute -right-5 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full border border-line bg-card shadow-md items-center justify-center text-muted-fg hover:text-fg hover:border-sky-400/60">
+          <button type="button" onClick={() => page(1)} aria-label="다음 순위 보기" className="hidden md:inline-flex absolute -right-5 top-1/2 -translate-y-1/2 z-10 w-11 h-11 rounded-full border border-line bg-card shadow-md items-center justify-center text-muted-fg hover:text-fg hover:border-sky-400/60">
             <ChevronRight className="w-5 h-5" />
           </button>
           <ol
@@ -119,8 +120,8 @@ export function KidGames() {
             <Gamepad2 className="w-6 h-6" />
           </span>
           <span className="flex-1 min-w-0">
-            <span className="block font-extrabold text-fg">와일플레이 — 말로 만드는 내 게임</span>
-            <span className="block text-sm text-muted-fg">학생이 «선행쌤에 보내기»를 누르고 선생님이 올리면 여기 나와요 — 이름 없이 게임만</span>
+            <span className="block font-extrabold text-fg">와일플레이 — 말로 만드는 내 놀이</span>
+            <span className="block text-sm text-muted-fg">학생이 «선행쌤에 보내기»를 누르고 선생님이 올리면 여기 나와요 — 이름 없이 놀이만</span>
           </span>
           <ArrowRight className="w-5 h-5 text-muted-fg group-hover:text-fg" />
         </a>

@@ -7,8 +7,10 @@ import { SSAM_HOSTS } from './via-ssam'
 export const TIER_KEY = 'gb.tier'
 export const TIER_URL = 'https://ssam-tier.simssijjang-korea.workers.dev'
 
-export function myTierCode(store: Pick<Storage, 'getItem'> | null = typeof localStorage === 'undefined' ? null : localStorage): string {
-  try { const c = JSON.parse(store?.getItem(TIER_KEY) || '{}')?.code; return codeOk(c) ? c : '' } catch { return '' }
+// 저장이 막힌 브라우저는 localStorage 를 «만지기만» 해도 던진다(typeof 도) — 그래서 꺼내는 것까지 try 안에서 한다.
+// 전에는 기본값 자리에서 꺼내 모든 쪽이 «This page couldn't load» 로 죽었다(2027-01-02 실측 · tools/check-popular-strip.mjs ⑤ 가 본다).
+export function myTierCode(store?: Pick<Storage, 'getItem'> | null): string {
+  try { const c = JSON.parse((store === undefined ? localStorage : store)?.getItem(TIER_KEY) || '{}')?.code; return codeOk(c) ? c : '' } catch { return '' }
 }
 /** 게임 링크에 코드를 붙인 주소 — 선행쌤 안 주소·https 아님·코드 없음이면 그대로 */
 export function withTier(href: string, code: string): string {

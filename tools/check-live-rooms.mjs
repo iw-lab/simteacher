@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // «지금 열린 온라인 방» 실측 — 2026-10-23 «한쪽 부분에 지금 열린 온라인 방 모두 표시 · 누르면 바로 입장».
 //   ① 시험 방 하나를 방 게시판에 올리면 15초 안에 첫 화면 칸에 뜬다(넓은 화면 1600 · 폰 390)
-//   ② 칸이 스크롤 없이 첫 화면 안에 있다 · 가로 스크롤 없음
+//   ② 칸이 스크롤 없이 첫 화면 안에 있다 · 가로 스크롤 없음 (2027-01-02 새 첫 화면 기준)
 //   ③ «들어가기» 주소 = 그 게임의 ?room=코드 · 새 탭
 //   ④ 방을 닫으면 목록에서 빠진다(다음 읽기 때)
 // 쓰기: node tools/check-live-rooms.mjs <선행쌤 주소>   (종료코드 0 통과 · 1 실패)
@@ -35,7 +35,7 @@ try {
     const m = await p.evaluate((c) => {
       const box = document.querySelector('[data-testid=live-rooms]').getBoundingClientRect()
       const a = [...document.querySelectorAll('[data-testid=live-room]')].find((x) => x.href.includes(`room=${c}`))
-      const lg = document.querySelector('[data-testid=school-league]')?.getBoundingClientRect(); const t5 = [...document.querySelectorAll('[data-testid=school-top5]')].find((e) => e.offsetParent); const t5r = t5 ? t5.getBoundingClientRect() : null;   /* 넓은 화면·폰 두 벌 중 보이는 것 */ const card = [...document.querySelectorAll('a[data-slug], div[data-slug]')].find((e) => !e.closest('[data-testid=popular-rail]'))?.getBoundingClientRect(); const pop = document.querySelector('[data-testid=popular-strip]')?.getBoundingClientRect() || document.querySelector('main h1, h1')?.getBoundingClientRect()
+      const lg = document.querySelector('[data-testid=school-league]')?.getBoundingClientRect(); const t5 = [...document.querySelectorAll('[data-testid=school-top5]')].find((e) => e.offsetParent); const t5r = t5 ? t5.getBoundingClientRect() : null;   /* 넓은 화면·폰 두 벌 중 보이는 것 */ const card = document.querySelector('[data-testid=student-grid] a[data-slug]')?.getBoundingClientRect()
       return { top: box.top, left: box.left, bottom: box.bottom, ih: innerHeight, sw: document.documentElement.scrollWidth, iw: innerWidth, href: a.href, target: a.target, lgH: lg ? lg.height : 0, lgTop: lg ? lg.top : 0, t5H: t5r ? t5r.height : -1, t5N: t5 ? t5.querySelectorAll('li').length : 0, cardTop: card ? card.top : 1e9 }
     }, code)
     if (!(m.top >= 0 && m.top < m.ih - 60)) fails.push(`${w}: 칸이 첫 화면 밖(top ${Math.round(m.top)} / ${m.ih})`)
@@ -45,32 +45,32 @@ try {
       if (m.lgH > 0) fails.push(`${w}: 홈에 큰 학교 대항전 칸이 다시 생겼다(${Math.round(m.lgH)}px) — 제목 줄 «학교 종합» 한 줄만`)
       if (m.cardTop > m.ih) fails.push(`${w}: 게임 카드가 첫 화면 밖(top ${Math.round(m.cardTop)} / ${m.ih}) — 첫 화면은 콘텐츠가 먼저`)
     } else if (m.lgTop && m.lgTop < m.top) fails.push(`${w}: 폰에서 학교 대항전이 실시간 방보다 위`)
-    // 🔒 2026-11-03 «학교 성적 너무 과해 · 1~5등 종합 순위로 간단하게» — 한 줄(≤ 44px) · 5곳
-    if (!(m.t5H > 0 && m.t5H <= 44 && m.t5N === 5)) fails.push(`${w}: 학교 종합 1~5위 한 줄이 아니다(높이 ${Math.round(m.t5H)} · ${m.t5N}곳)`)
+    // 🔒 2026-11-03 «학교 성적 너무 과해» → 2027-01-02 첫 화면에는 전국 학교 줄이 아예 없다(순위는 «더 보기 › 학교 순위», 우리 학교 순위는 학교를 고른 뒤 작게)
+    if (m.t5H > 0) fails.push(`${w}: 첫 화면에 학교 종합 줄이 다시 생겼다(${Math.round(m.t5H)}px)`)
+    if (!(await p.$('a[href^="/ranks"]'))) fails.push(`${w}: 학교 순위로 가는 길이 없다`)
     if (m.sw > m.iw) fails.push(`${w}: 가로 스크롤 ${m.sw} > ${m.iw}`)
     if (!m.href.startsWith(`${GAME.origin}/?room=${code}`)) fails.push(`${w}: 들어가기 주소 ${m.href}`)   /* 뒤에 &via=ssam(들어온 길 표시)은 붙어도 된다 */
     if (m.target !== '_blank') fails.push(`${w}: 새 탭이 아니다`)
     // 🔒 2026-12-10 사용자 «킹수학처럼 온라인방 잘 보이고 잘 정리» — 방이 없어도 온라인 놀이 아이콘이 늘 보이고, 지금 인원 배지·머릿줄 «지금 N명», 그 게임 아이콘을 누르면 열린 방으로 바로
+    const folded = await p.$$eval('[data-testid=online-game]', (l) => l.filter((e) => e.offsetParent).length)
+    if (folded < 4) fails.push(`${w}: 접었을 때 방 만들기 그림이 ${folded}개 — 4개 이상 늘 보여야`)
+    await p.click('[data-testid=online-all]')
     const og = await p.evaluate((c, g) => {
       const tiles = [...document.querySelectorAll('[data-testid=online-game]')].filter((e) => e.offsetParent)
       const t = document.querySelector(`[data-testid=online-game][data-slug="${g}"]`)
       return { shown: tiles.length, people: (document.querySelector('[data-testid=online-people]')?.textContent || ''), href: t?.href || '', n: Number(t?.dataset.n || 0), badge: !!t?.querySelector('[data-testid=online-game-n]'), first: tiles[0]?.dataset.slug }
     }, code, GAME.g)
-    if (og.shown < 8) fails.push(`${w}: 온라인 놀이 아이콘이 ${og.shown}개 — 8개 이상 늘 보여야`)
+    if (og.shown < 40) fails.push(`${w}: «방 모두 보기»를 눌렀는데 온라인 놀이가 ${og.shown}개뿐`)
     if (!/지금 \d+명/.test(og.people)) fails.push(`${w}: 머릿줄에 «지금 N명» 없음(${og.people})`)
     if (!(og.n >= 1 && og.badge)) fails.push(`${w}: 시험 방 게임 아이콘에 인원 배지 없음(n ${og.n})`)
     if (!og.href.includes(`room=${code}`)) fails.push(`${w}: 시험 방 게임 아이콘이 그 방으로 안 감(${og.href})`)
     console.log(`  ${w}px: 온라인 놀이 아이콘 ${og.shown}개 · ${og.people.trim()} · 첫 칸 ${og.first}`)
-    // 🔒 2026-11-03 «학교 순위 있는 게임은 인기 순위에도 최신순처럼 이번 주 1위를» — 최신순 카드에 1위 줄이 있는 게임은 인기 순위 카드에도
-    await p.waitForSelector('[data-slug] [data-card-leader]', { timeout: 15000 }).catch(() => null)
-    await p.waitForSelector('[data-testid=popular-rail] a[data-slug] [data-card-leader]', { timeout: 15000 }).catch(() => null)   /* 인기 순위는 최신순보다 한 박자 늦게 온다 — 안 기다려 폰에서 «0장» 거짓 빨강(2026-12-23) */
-    const lead = await p.evaluate(() => { const has = (el) => !!el.querySelector('[data-card-leader]'); const cat = new Map([...document.querySelectorAll('div[data-slug], a[data-slug]')].filter((e) => !e.closest('[data-testid=popular-rail]')).map((e) => [e.dataset.slug, has(e)]));
-      const pop = [...document.querySelectorAll('[data-testid=popular-rail] a[data-slug]')].map((e) => ({ s: e.dataset.slug, has: has(e) })); return { pn: pop.length, n: [...cat.values()].filter(Boolean).length, miss: pop.filter((q) => cat.get(q.s) && !q.has).map((q) => q.s), popHas: pop.filter((q) => q.has).length }; })
-    if (!lead.n) fails.push(`${w}: 최신순 카드에 이번 주 1위 줄이 하나도 없다(판을 못 읽음?)`)
-    if (lead.pn < 3) fails.push(`${w}: 인기 순위 카드(data-slug)를 못 찾음 ${lead.pn}`)   /* 0장이면 «빠짐 0» 이 공짜 통과 */
-    if (lead.miss.length) fails.push(`${w}: 인기 순위 카드에 1위 줄 빠짐 ${lead.miss.join(',')}`)
-    console.log(`  ${w}px: 1위 줄 — 최신순 ${lead.n} · 인기 ${lead.popHas}`)
-    console.log(`  ${w}px: 칸 top ${Math.round(m.top)} left ${Math.round(m.left)} · 대항전 ${Math.round(m.lgH)} · 종합줄 ${Math.round(m.t5H)}px ${m.t5N}곳 · 첫 카드 ${Math.round(m.cardTop)} · ${m.href}`)
+    // 🔒 2026-11-03 «게임별 1등은 썸네일 아래» — 놀이 모두 보기 카드에 «이번 주 1위» 줄
+    await p.waitForSelector('#learning-sites [data-slug] [data-card-leader]', { timeout: 15000 }).catch(() => null)
+    const lead = await p.$$eval('#learning-sites [data-card-leader]', (l) => l.length)
+    if (!lead) fails.push(`${w}: 놀이 모두 보기 카드에 이번 주 1위 줄이 하나도 없다(판을 못 읽음?)`)
+    console.log(`  ${w}px: 1위 줄 ${lead}곳`)
+    console.log(`  ${w}px: 칸 top ${Math.round(m.top)} left ${Math.round(m.left)} · 첫 카드 ${Math.round(m.cardTop)} · ${m.href}`)
     await p.close()
   }
   // 🔒 2026-11-03 «아트온 전시관도 인기 순위처럼 자동으로 넘어가고 · 순위 표시 · 좌우 단추 · 바로 하트»(수업 보조 도구)

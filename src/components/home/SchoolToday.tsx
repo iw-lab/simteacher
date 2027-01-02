@@ -14,7 +14,7 @@ import { dateLabel, daysBetween, fetchEvents, fetchMeals, lookupSchool, pickMeal
 
 type Hit = { code: string; name: string; sido: string; region: string }
 
-/** «우리 학교 오늘» 한 줄 — 급식 · 방학까지 며칠 · 종합 순위(2026-12-17). 누르면 다음 급식 5번과 다가오는 행사가 펼쳐진다.
+/** «우리 학교» — 급식 · 방학까지 며칠 · 종합 순위(2026-12-17). 넓은 화면은 오른쪽 좁은 칸이라 세로로 접힌다(2027-01-02). 누르면 다음 급식 5번과 다가오는 행사가 펼쳐진다.
  *  학교는 여기서 한 번 고르거나, 놀이에서 «선행쌤 가 보기»로 오면 따라온다(#sch=코드). 이 기기에만 저장한다. */
 export function SchoolToday({ className = '' }: { className?: string }) {
   const [ready, setReady] = useState(false)
@@ -82,26 +82,25 @@ export function SchoolToday({ className = '' }: { className?: string }) {
   }, [school, day, voted])
 
   return (
-    <section data-testid="school-today" aria-label="우리 학교 급식" className={`rounded-xl border border-line bg-card ${open ? 'xl:shadow-2xl' : ''} ${className}`}>
-      <div className="flex items-center gap-2 min-h-11 px-3">
-        <UtensilsCrossed className="w-4 h-4 shrink-0 text-orange-500" aria-hidden />
+    <section data-testid="school-today" aria-label="우리 학교" className={`rounded-2xl border border-line bg-card ${className}`}>
+      <div className="flex items-center xl:items-start gap-2 min-h-11 px-3 xl:py-1.5">
+        <UtensilsCrossed className="w-4 h-4 shrink-0 text-orange-500 xl:mt-3.5" aria-hidden />
         {searching ? (
           <Finder onPick={choose} onCancel={school ? () => setFinding(false) : undefined} />
         ) : !school ? (
-          <span className="text-sm font-bold text-fg">우리 학교 급식</span>
+          <span className="text-sm font-bold text-fg xl:leading-[44px]">우리 학교</span>
         ) : (
-          <button type="button" data-testid="school-today-open" aria-expanded={open} onClick={() => setOpen((v) => !v)} className="flex-1 min-w-0 min-h-11 flex items-center gap-2 text-left text-sm">
+          <button type="button" data-testid="school-today-open" aria-expanded={open} onClick={() => setOpen((v) => !v)} className="flex-1 min-w-0 min-h-11 flex xl:flex-wrap items-center gap-2 xl:gap-y-1 xl:py-2 text-left text-sm">
             <b className="shrink-0 text-fg">{school.n}</b>
-            <span data-testid="school-meal" className="flex-1 min-w-0 truncate text-fg">
+            <span data-testid="school-meal" className="flex-1 min-w-0 truncate xl:order-last xl:basis-full xl:whitespace-normal xl:line-clamp-3 text-fg">
               {pick ? <><b className="text-orange-600 dark:text-orange-400">{pick.label} 급식</b> {pick.meal.dishes.join(' · ')}</>
                 : <span className="text-muted-fg">{meals === undefined ? '급식을 불러오는 중…' : meals === null ? '지금은 급식을 못 불러왔어요' : '올라온 급식이 없어요'}</span>}
             </span>
-            {local?.temp != null && <span data-testid="school-weather" title={SKY_NAME[local.sky]} className="hidden sm:inline-flex shrink-0 items-center gap-1 font-bold text-fg tabular-nums"><SkyIcon sky={local.sky} className="w-4 h-4 text-sky-500" />{local.temp}°{local.air && <><span className={`ml-1 w-2 h-2 rounded-full ${AIR_DOT[local.air.level]}`} aria-hidden /><span className="hidden lg:inline font-medium">미세먼지 {AIR_NAME[local.air.level]}</span></>}</span>}
+            {local?.temp != null && <span data-testid="school-weather" title={SKY_NAME[local.sky]} className="hidden sm:inline-flex shrink-0 items-center gap-1 font-bold text-fg tabular-nums"><SkyIcon sky={local.sky} className="w-4 h-4 text-sky-500" />{local.temp}°{local.air && <><span className={`ml-1 w-2 h-2 rounded-full ${AIR_DOT[local.air.level]}`} aria-hidden /><span className="hidden lg:max-xl:inline font-medium">미세먼지 {AIR_NAME[local.air.level]}</span></>}</span>}
             {ask && <span data-testid="meal-ask" className="shrink-0 rounded-full bg-orange-500 px-2.5 py-0.5 font-bold text-white dark:bg-orange-400 dark:text-orange-950">한 표</span>}
             {vac && <span data-testid="school-vacation" className="shrink-0 rounded-full bg-sky-500/15 px-2.5 py-0.5 font-bold text-sky-700 dark:text-sky-300 tabular-nums">{vac}</span>}
-            {rank && <span className="hidden md:inline shrink-0 font-bold text-amber-600 dark:text-amber-400 tabular-nums">종합 {rank}위</span>}
-            <NationalTop top={top} />
-            <ChevronDown className={`w-4 h-4 shrink-0 text-muted-fg transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden />
+            {rank && <span data-testid="school-rank" className="max-md:hidden shrink-0 font-bold text-amber-700 dark:text-amber-400 tabular-nums">종합 {rank}위</span>}
+            <ChevronDown className={`w-4 h-4 xl:ml-auto shrink-0 text-muted-fg transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden />
           </button>
         )}
       </div>
@@ -120,7 +119,7 @@ export function SchoolToday({ className = '' }: { className?: string }) {
           )}
           {lunch && <MealVote school={school} meal={lunch} now={now} onVoted={() => setVoted(voted + 1)} />}
           {!!meals?.length && (
-            <ol className="grid gap-2 sm:grid-cols-3 lg:grid-cols-5">
+            <ol className="grid gap-2 sm:grid-cols-3 lg:grid-cols-5 xl:grid-cols-1">
               {meals.map((m) => (
                 <li key={m.d} className={`rounded-lg border p-2.5 text-sm ${m === pick?.meal ? 'border-orange-400/70 bg-orange-500/10' : 'border-line'}`}>
                   <b className="text-fg">{dateLabel(m.d)}</b>
@@ -129,6 +128,7 @@ export function SchoolToday({ className = '' }: { className?: string }) {
               ))}
             </ol>
           )}
+          <NationalTop top={top} />
           {picking && <AllergyPicker {...allergy} />}
           {allergy.picks.length > 0 && <p data-testid="allergy-note" className="text-xs text-muted-fg">학교가 나이스에 올린 번호로만 표시해요. 표시가 없어도 꼭 학교 급식표로 확인해요.</p>}
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm">
@@ -149,18 +149,18 @@ export function SchoolToday({ className = '' }: { className?: string }) {
   )
 }
 
-/** 전국 친구들이 고른 메뉴(서버가 학교 3곳 넘게 고른 것만 준다 · 2026-12-18 «더 안전하게») — 넓은 화면만. xl(1280~) = 1위만, 2xl(1536~) = 1~3위. 이름이 길면 자른다(줄의 급식 글이 먼저 보여야 한다) */
+/** 전국 친구들이 고른 메뉴(서버가 학교 3곳 넘게 고른 것만 준다 · 2026-12-18 «더 안전하게») — 펼쳤을 때만 나온다(2027-01-02) */
 function NationalTop({ top }: { top: Count[] }) {
   if (!top.length) return null
   const three = top.slice(0, 3)
   return (
     <span data-testid="meal-national" title={`이번 주 전국 친구들이 «급식 한 표»로 고른 메뉴(학교 3곳 넘게 고른 것만 · 학교 이름은 안 나와요) — ${top.map((x, i) => `${i + 1}위 ${x.d} ${x.n}표`).join(' · ')}`}
-      className="hidden xl:inline-flex shrink-0 items-center gap-1.5 border-l border-line pl-2 text-xs text-muted-fg">
+      className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-muted-fg">
       <span className="shrink-0">전국 친구들 투표</span>
       {three.map((x, i) => (
-        <span key={x.d} className={`${i ? 'hidden 2xl:inline-flex' : 'inline-flex'} items-center gap-0.5 min-w-0`}>
+        <span key={x.d} className="inline-flex items-center gap-0.5 min-w-0">
           <b className="text-orange-600 dark:text-orange-400 tabular-nums">{i + 1}</b>
-          <span className={`${i ? 'max-w-[6.5em]' : 'max-w-[9em]'} truncate text-fg`}>{x.d}</span>
+          <span className="text-fg">{x.d}</span>
         </span>
       ))}
     </span>
@@ -181,11 +181,11 @@ export function Finder({ onPick, onCancel }: { onPick: (s: MySchool) => void; on
   }, [q])
   return (
     <div className="flex-1 min-w-0">
-      <label className="flex items-center gap-2 min-h-11">
-        <b className="shrink-0 text-sm text-fg">우리 학교 급식</b>
+      <label className="flex xl:flex-wrap items-center gap-2 xl:gap-y-0 min-h-11">
+        <b className="shrink-0 text-sm xl:text-base xl:basis-full xl:leading-[40px] text-fg">우리 학교</b>
         <Search className="w-4 h-4 shrink-0 text-muted-fg" aria-hidden />
         <input data-testid="school-find" value={q} onFocus={() => void list().catch(() => { load.current = null })} onChange={(e) => setQ(e.target.value)}
-          placeholder="학교 이름 (예: 김제 중앙)" autoComplete="off" spellCheck={false} aria-label="학교 이름으로 찾기"
+          placeholder="학교 이름 찾기" autoComplete="off" spellCheck={false} aria-label="학교 이름으로 찾기"
           className="flex-1 min-w-0 min-h-11 bg-transparent text-base text-fg outline-none placeholder:text-muted-fg" />
         {onCancel && <button type="button" onClick={onCancel} className="shrink-0 min-h-11 px-2 text-sm text-muted-fg hover:text-fg">취소</button>}
       </label>

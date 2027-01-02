@@ -63,6 +63,7 @@ describe('최근 실행(이 컴퓨터만)', () => {
     const c = readFileSync('src/lib/community.ts', 'utf8')
     expect(c.slice(c.indexOf('export function recordClick'), c.indexOf('export function recordClick') + 300)).toContain('pushRecent(slug)')
     expect(readFileSync('src/app/page.tsx', 'utf8')).toContain('<RecentStrip')
+    expect(readFileSync('src/components/home/StudentHome.tsx', 'utf8')).toContain('<ContinueTiles')
     expect(readFileSync('src/app/tools/page.tsx', 'utf8')).toContain('<RecentStrip')
   })
 })

@@ -23,7 +23,7 @@ describe('빌드 HTML — 게임 ↔ 수업 도구', () => {
   it('/teacher 에 선생님 책상 프로그램이 전부 · 수업 도구 사이트는 없다', () => {
     expect([...new Set(slugsIn(teacher))].sort()).toEqual(teacherTools.map((s) => s.slug).sort())
   })
-  it('갈래 단추 순서 = 교실 놀이 · 수업 보조 도구 · 선생님 도구(세 쪽 모두) · /teacher 에서 선생님 도구가 현재 탭', () => {
+  it('메뉴 순서 = 놀이 · 수업 도구 · 선생님 도구(세 쪽 모두) · /teacher 에서 선생님 도구가 현재 탭', () => {
     for (const h of [home, tools, teacher]) {
       const a = h.indexOf('data-testid="tab-games"'), b = h.indexOf('data-testid="tab-tools"'), c = h.indexOf('data-testid="tab-teacher"')
       expect(a).toBeGreaterThan(-1); expect(b).toBeGreaterThan(a); expect(c).toBeGreaterThan(b)
@@ -33,7 +33,7 @@ describe('빌드 HTML — 게임 ↔ 수업 도구', () => {
     if (site === 'https://sunhaengssam.web.app') expect(html('sitemap.xml')).toContain(`${site}/teacher/`)
   })
   // 2026-11-24 사용자 «탭 하나 추가해서.. 출시전?? 거기에 다 넣어줘봐»
-  it('/preview 에 출시 전 앱이 전부 · 네 쪽 모두 탭 순서 끝에 출시 전 · 검색에는 안 나간다', () => {
+  it('/preview 에 출시 전 앱이 전부 · 네 쪽 모두 메뉴(더 보기)에 출시 전 · 검색에는 안 나간다', () => {
     const preview = html('preview/index.html')
     expect([...new Set(slugsIn(preview))].sort()).toEqual(previewSites.map((s) => s.slug).sort())
     for (const h of [home, tools, teacher, preview]) {
@@ -56,12 +56,20 @@ describe('빌드 HTML — 게임 ↔ 수업 도구', () => {
     expect(previewSites.filter((s) => !kinds.has(s.kind)).map((s) => s.slug)).toEqual([])
     expect(previewSites.filter((s) => new URL(s.url!).searchParams.get('via') !== 'ssam').map((s) => s.slug)).toEqual([])
   })
+  // 2027-01-02 첫 화면 새로 만듦 — 스크립트 없이도(검색 로봇·느린 망) 학생 화면의 카드와 놀이 전체 링크가 있어야 한다
+  it('홈 HTML 에 학생 화면·선생님 화면이 다 있고, 보기 대본이 머리에 있고, 카드마다 진짜 주소가 있다', () => {
+    const part = (v: string) => { const a = home.indexOf(`data-view-only="${v}"`); expect(a, v).toBeGreaterThan(-1); return home.slice(a, home.indexOf(v === 'student' ? 'data-view-only="teacher"' : 'id="kid-games"', a)) }
+    for (const v of ['student', 'teacher']) expect([...part(v).matchAll(/<a data-slug="[^"]+" href="https:\/\/[^"]+"/g)].length, v).toBe(8)
+    expect(home.slice(0, home.indexOf('</head>'))).toContain("setAttribute('data-view'")
+    const linked = new Set([...home.slice(home.indexOf('id="learning-sites"')).matchAll(/data-slug="([^"]+)"/g)].map((m) => m[1]))
+    expect(gameSites(learningSites).filter((s) => !linked.has(s.slug)).map((s) => s.slug)).toEqual([])
+  })
   it('홈 카드 = 게임 쪽 전부, 도구뿐인 곳·책상 프로그램은 없다', () => {
     const got = new Set(slugsIn(home))
     expect([...got].sort()).toEqual(gameSites(learningSites).map((s) => s.slug).sort())
     for (const s of [...learningSites.filter(isToolOnly), ...teacherTools]) expect(got.has(s.slug)).toBe(false)
   })
-  it('두 페이지 모두 «게임 | 수업 도구» 갈래 단추 · 사이트맵에 /tools/', () => {
+  it('두 페이지 모두 메뉴에 «놀이 | 수업 도구» · 사이트맵에 /tools/', () => {
     for (const h of [home, tools]) {
       expect(h).toContain('data-testid="tab-games"')
       expect(h).toContain('data-testid="tab-tools"')
@@ -78,7 +86,9 @@ describe('빌드 HTML — 게임 ↔ 수업 도구', () => {
   // 10-25 «첫화면에 저렇게 써놓으면 안 쓰고 싶겠어 — 소개나 문의에» → 안내 풀 문장은 소개·문의에만, 홈·/tools 에는 없다.
   it('정규 수업용 표현이 화면에 없고 쓰임새 안내는 소개·문의에만', () => {
     const BANNED = ['수업에 바로', '한 시간 수업', '정규 수업용', '심의 불필요', '심의 대상 아님', '>수업 도구<']
-    for (const [name, h] of [['home', home], ['tools', tools]] as const) {
+    // 메뉴 이름 «수업 도구»는 2027-01-02 사용자가 정한 짧은 이름 — 머리글 메뉴에서만. 본문·제목은 그대로 «수업 보조 도구»
+    const body = (h: string) => h.replace(/<header[\s\S]*?<\/header>/, '')
+    for (const [name, h] of [['home', body(home)], ['tools', body(tools)]] as const) {
       for (const b of BANNED) expect(h.includes(b), `${name} 에 «${b}»`).toBe(false)
       expect(h, `${name} 에 쓰임새 안내 풀 문장`).not.toContain('data-use-notice')
     }

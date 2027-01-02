@@ -60,7 +60,7 @@ async function checkHome(page, base) {
 
   // ① 찾는 말을 넣어 목록을 좁히고 ② 한참 내려간다
   const typed = await page.evaluate(() => {
-    const i = document.querySelector('[data-testid="catalog-search"]');
+    const i = document.querySelector('[data-testid="home-search"]');
     if (!i) return false;
     const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
     setter.call(i, '구구');
@@ -68,7 +68,8 @@ async function checkHome(page, base) {
     return true;
   });
   await new Promise((r) => setTimeout(r, 500));
-  const narrowed = await page.evaluate(() => document.querySelectorAll('[data-slug]').length);
+  await page.keyboard.press('Escape');
+  const narrowed = await page.evaluate(() => document.querySelectorAll('#learning-sites [data-slug]').length);
   await page.evaluate(() => window.scrollTo(0, 1200));
   await new Promise((r) => setTimeout(r, 300));
 
@@ -87,8 +88,8 @@ async function checkHome(page, base) {
 
   const after = await page.evaluate(() => ({
     y: Math.round(window.scrollY),
-    cards: document.querySelectorAll('[data-slug]').length,
-    q: (document.querySelector('[data-testid="catalog-search"]') || {}).value ?? '',
+    cards: document.querySelectorAll('#learning-sites [data-slug]').length,
+    q: (document.querySelector('[data-testid="home-search"]') || {}).value ?? '',
     path: location.pathname,
   }));
 

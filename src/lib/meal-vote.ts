@@ -1,5 +1,6 @@
 // «급식 한 표» — 오늘 급식에서 제일 맛있었던 것 하나(2026-12-17). 서버 = ~/Documents/dev/ssam-meal(korea 워커). 글 쓰는 칸·싫은 메뉴 뽑기는 없다.
 import type { MySchool } from './school-league'
+import { PREVIEW } from './preview-mode'
 import { officeOf, ymd } from './school-today'
 
 export const VOTE_URL = 'https://ssam-meal.simssijjang-korea.workers.dev/v1'
@@ -25,6 +26,7 @@ export const votedToday = (now: number): string => { const v = read(); return v.
 export const fetchVotes = (code: string): Promise<VoteBoard | null> =>
   fetch(`${VOTE_URL}/board?school=${code}`).then((r) => (r.ok ? r.json() : null)).then(safeVotes).catch(() => null)
 export async function castVote(s: MySchool, dish: string, now: number): Promise<VoteBoard | null> {
+  if (PREVIEW) return null
   const v = read()
   const dev = /^[0-9a-f]{32}$/.test(v.dev ?? '') ? v.dev! : [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, '0')).join('')
   write({ ...v, dev })

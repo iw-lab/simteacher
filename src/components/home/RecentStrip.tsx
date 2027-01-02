@@ -4,16 +4,13 @@ import { useEffect, useState } from 'react'
 import Image from 'next/image'
 import { History, X } from 'lucide-react'
 import { recordClick } from '@/lib/community'
+import { koName } from '@/lib/ko-name'
 import { learningSites } from '@/data/projects'
 import { RECENT_EVENT, RECENT_KEY, clearRecent, readRecent, removeRecent, resolveRecent } from '@/lib/recent'
 
-/** 최근 실행 한 줄 — 이 컴퓨터에서 연 게임·도구를 최근 것부터(킹수학 «최근 실행»과 같은 쓰임, 2026-12-14).
- *  기록이 없으면 칸째 숨는다. 서버 렌더에선 늘 비어 있다(저장소는 브라우저에만 있음) → 뜬 뒤에 채운다.
- *  지우기는 창(알림창) 대신 같은 줄에서 한 번 더 묻는다. */
-export function RecentStrip({ className = '' }: { className?: string }) {
+/** 이 기기에서 연 것(최근 것 먼저) — 서버 렌더에선 비어 있다 */
+function useRecent() {
   const [slugs, setSlugs] = useState<string[]>([])
-  const [asking, setAsking] = useState(false)
-
   useEffect(() => {
     const load = () => setSlugs(readRecent())
     load()
@@ -25,8 +22,41 @@ export function RecentStrip({ className = '' }: { className?: string }) {
       window.removeEventListener('storage', onStorage)
     }
   }, [])
+  return resolveRecent(slugs, learningSites)
+}
 
-  const list = resolveRecent(slugs, learningSites)
+/** 학생 첫 화면의 «이어서 하기» — 그림 셋. 기록이 없으면 칸째 숨고 오늘의 한 판이 넓어진다(2027-01-02) */
+export function ContinueTiles({ className = '' }: { className?: string }) {
+  const list = useRecent().slice(0, 3)
+  if (!list.length) return null
+  return (
+    <section data-testid="continue-tiles" aria-labelledby="continue-title" className={`rounded-2xl border border-line bg-card p-3 shadow-sm ${className}`}>
+      <div className="flex items-center justify-between -mt-1.5">
+        <h2 id="continue-title" className="text-sm font-bold text-primary-700 dark:text-primary-300">이어서 하기</h2>
+        <button type="button" data-testid="continue-clear" aria-label="이어서 하기 기록 지우기" onClick={() => clearRecent()} className="min-h-11 -my-2 px-2 text-xs text-muted-fg hover:text-fg">지우기</button>
+      </div>
+      <ol className="mt-1 grid grid-cols-3 gap-2.5">
+        {list.map((site) => (
+          <li key={site.slug} className="min-w-0">
+            <a data-slug={site.slug} href={site.url} target="_blank" rel="noopener noreferrer" onClick={() => recordClick(site.slug, site.name)} className="group block">
+              <span className="relative block aspect-[16/9] overflow-hidden rounded-xl bg-muted">
+                <Image src={site.thumb ?? site.image} alt="" fill sizes="180px" className="object-cover object-top" />
+              </span>
+              <span className="mt-1 block truncate text-[13px] font-bold text-fg group-hover:underline">{koName(site.name)}</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </section>
+  )
+}
+
+/** 최근 실행 한 줄 — 이 컴퓨터에서 연 게임·도구를 최근 것부터(킹수학 «최근 실행»과 같은 쓰임, 2026-12-14).
+ *  기록이 없으면 칸째 숨는다. 서버 렌더에선 늘 비어 있다(저장소는 브라우저에만 있음) → 뜬 뒤에 채운다.
+ *  지우기는 창(알림창) 대신 같은 줄에서 한 번 더 묻는다. */
+export function RecentStrip({ className = '' }: { className?: string }) {
+  const [asking, setAsking] = useState(false)
+  const list = useRecent()
   if (!list.length) return null
 
   return (

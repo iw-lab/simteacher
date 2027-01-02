@@ -1,6 +1,5 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { SectionTabs } from '@/components/home/SectionTabs'
 import { TeacherBoard } from '@/components/teacher/TeacherBoard'
 
 export const metadata: Metadata = {
@@ -16,10 +15,8 @@ export default function TeacherPage() {
         <div className="aurora-blob aurora-cyan w-[420px] h-[420px] -top-24 left-[8%] opacity-60" />
       </div>
       <div className="relative max-w-[1800px] mx-auto px-4 sm:px-6 lg:px-10">
-        {/* 탭은 홈과 같은 왼쪽 자리(2026-12-10 «누르면 옆 탭들이 사라진다» — 오른쪽 끝으로 튀어 사라진 듯 보였다 · tests/tabs-stay-left) */}
         <div className="mb-6 flex flex-wrap items-center gap-3">
-          <SectionTabs active="teacher" />
-          <h1 className="text-base md:text-lg font-bold text-fg">선생님 도구</h1>
+          <h1 className="text-xl md:text-2xl font-extrabold text-fg">선생님 도구</h1>
         </div>
         {/* 아침 칠판(2026-12-17) — 선생님이 아침마다 켤 까닭 */}
         <Link href="/morning/" data-testid="teacher-morning" className="mb-6 flex items-center gap-4 rounded-2xl bg-[#1f3b30] px-5 py-4 text-[#f4f1e6] hover:bg-[#27493c]">

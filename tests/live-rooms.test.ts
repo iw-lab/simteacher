@@ -11,10 +11,10 @@ const read = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), 'u
 const room = (o: object) => ({ g: 'racket-rush', title: '테니스 대결', code: 'AB12', n: 1, max: 2, since: 0, url: 'https://tennis-battle.pages.dev/?room=AB12', ...o })
 
 describe('지금 열린 온라인 방', () => {
-  it('첫 화면에 한 번 그린다(인기 순위 옆·밑)', () => {
+  it('첫 화면에 한 번 그린다(고르기 카드 옆·밑)', () => {
     const page = read('src/app/page.tsx')
     expect(page.match(/<LiveRooms\b/g)?.length).toBe(1)
-    expect(page.indexOf('<PopularStrip')).toBeLessThan(page.indexOf('<LiveRooms'))
+    expect(page.indexOf('<StudentHome')).toBeLessThan(page.indexOf('<LiveRooms'))
   })
   it('등재 주소와 다른 호스트·https 아닌 주소는 버린다', () => {
     const ok = safeRooms({ rooms: [room({}), room({ url: 'https://evil.example/?room=AB12' }), room({ url: 'javascript:alert(1)' }), room({ url: 'http://racket-rush.vercel.app/?room=1' })] }, LISTED)
@@ -48,7 +48,7 @@ describe('지금 열린 온라인 방', () => {
     expect(out).toHaveLength(9)
     const ui = read('src/components/community/LiveRooms.tsx')
     expect(ui).toMatch(/setRooms\(orderRooms\(safeRooms\(/)
-    expect(ui).toMatch(/방 \$\{count - ROOM_FOLD\}개 더 보기/)
+    expect(ui).toMatch(/방 모두 보기\$\{count > ROOM_FOLD \? ` \(열린 방 \$\{count\}개\)`/)
     expect(ui.match(/<ul data-testid="live-room-list" className="([^"]*)"/)?.[1]).not.toMatch(/max-h|overflow/)   // 상자 안에 말없이 가리지 않는다
   })
   // 2026-11-09 «별빛 용사단은 서버에 한 명이라도 있으면 선행쌤에 표시되지?» → «비슷한 멀티 게임은 다 이런 식으로»
@@ -62,6 +62,15 @@ describe('지금 열린 온라인 방', () => {
     expect(ui).toMatch(/safeWorlds\(j,/)
     expect(ui).toMatch(/data-testid="live-world"/)
     expect(ui).toMatch(/\{w\.n\}명<\/span>/)
+  })
+})
+
+describe('열린 방이 없을 때(2027-01-02)', () => {
+  const ui = read('src/components/community/LiveRooms.tsx')
+  it('«0명» 대신 방 만드는 법을 말하고, 그림 넷과 «방 모두 보기»가 있다', () => {
+    expect(ui).toContain('방을 열고 번호를 알려 주세요.')
+    expect(ui).toMatch(/has && people > 0 && \(/)
+    expect(ui).toMatch(/const FOLD = 4\b/)
   })
 })
 

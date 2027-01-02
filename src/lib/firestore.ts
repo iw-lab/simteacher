@@ -1,5 +1,6 @@
 import { collection, addDoc, Timestamp } from 'firebase/firestore';
 import { getDb } from './firebase';
+import { assertCanSave } from './preview-mode';
 import { ContactForm } from '@/types';
 
 // Contact Form — contacts 컬렉션에 저장 (rules: 필드·크기 검증 후 create만 허용)
@@ -7,6 +8,7 @@ export async function submitContactForm(
   form: ContactForm
 ): Promise<string | null> {
   try {
+    assertCanSave();
     const write = addDoc(collection(getDb(), 'contacts'), {
       ...form,
       createdAt: Timestamp.now(),

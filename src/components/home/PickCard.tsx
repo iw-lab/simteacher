@@ -1,0 +1,63 @@
+'use client'
+
+import Image from 'next/image'
+import { recordClick } from '@/lib/community'
+import { koName } from '@/lib/ko-name'
+import { SITUATIONS } from '@/data/situations'
+import type { LearningSite } from '@/data/projects'
+import { TriedButton } from '@/components/home/TriedButton'
+
+/** 카드에 적는 학년 — 못 정한 곳은 적지 않는다 */
+export function gradeText(slug: string): string {
+  const g = SITUATIONS[slug]?.grade
+  if (!g) return ''
+  return g[0] === 1 && g[1] === 6 ? '전 학년' : g[0] === g[1] ? `${g[0]}학년` : `${g[0]}~${g[1]}학년`
+}
+
+/** 첫 화면 고르기 카드 — 그림·이름·학년·해 봤어요. 폰은 그림과 이름만(첫 화면에 여섯 장이 들어가게) */
+export function PickCard({ site, fresh }: { site: LearningSite; fresh?: 'new' | 'updated' | null }) {
+  const grade = gradeText(site.slug)
+  return (
+    <div className="h-full overflow-hidden rounded-2xl border border-line bg-card shadow-sm transition-colors hover:border-primary-500/60">
+      <a
+        data-slug={site.slug}
+        href={site.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        onClick={() => recordClick(site.slug, site.name)}
+        className="group block"
+      >
+        <span className="relative block aspect-[16/9] overflow-hidden bg-muted">
+          <Image src={site.thumb ?? site.image} alt="" fill sizes="(max-width: 768px) 50vw, (max-width: 1280px) 25vw, 20vw" className="object-cover object-top transition-transform duration-300 group-hover:scale-[1.03]" />
+        </span>
+        <span data-card-name className="block truncate px-3 pt-2 max-md:pb-2.5 text-[15px] font-bold leading-snug text-fg">{koName(site.name)}</span>
+      </a>
+      <div className="hidden md:flex items-center justify-between gap-1 pl-3 pr-2 -mt-1">
+        <span className="min-w-0 truncate text-[13px] text-muted-fg">
+          {fresh === 'new' && <b data-fresh-badge className="text-pink-700 dark:text-pink-300">새로 나옴{grade && ' · '}</b>}
+          {grade}
+        </span>
+        <TriedButton slug={site.slug} name={site.name} />
+      </div>
+    </div>
+  )
+}
+
+/** 카드 여덟 장(폰은 여섯 장) — 한 줄에 넷, 폰은 둘 */
+export function PickGrid({ sites, freshOf, testid }: { sites: LearningSite[]; freshOf?: (s: LearningSite) => 'new' | 'updated' | null; testid: string }) {
+  return (
+    <ul data-testid={testid} className="grid grid-cols-2 md:grid-cols-4 gap-2.5 md:gap-3">
+      {sites.map((s) => (
+        <li key={s.slug} className="min-w-0 max-md:[&:nth-child(n+7)]:hidden"><PickCard site={s} fresh={freshOf?.(s)} /></li>
+      ))}
+    </ul>
+  )
+}
+
+/** 고르기 단추 모양 — 눌린 것은 색으로 채운다 */
+export const chipClass = (on: boolean, tone: 'blue' | 'green' = 'blue') =>
+  `shrink-0 inline-flex items-center justify-center min-h-11 px-4 rounded-full border text-[15px] font-bold whitespace-nowrap transition-colors ${
+    on
+      ? tone === 'blue' ? 'border-primary-600 bg-primary-600 text-white' : 'border-emerald-700 bg-emerald-700 text-white'
+      : 'border-line bg-card text-fg hover:border-primary-500/60'
+  }`

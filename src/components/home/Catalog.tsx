@@ -2,13 +2,13 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
-import { ArrowRight, ChevronDown, Lock, Search, X } from 'lucide-react'
+import { ArrowRight, ChevronDown, Lock } from 'lucide-react'
 import { Badge } from '@/components/ui/Badge'
 import { fetchRecentCountsOnce, fetchTotalCountsOnce } from '@/lib/community'
 import { freshKind, shelfOrder } from '@/lib/ranking'
 import { gameSites, searchAll, GAME_KINDS, GAME_SUBJECTS } from '@/lib/catalog'
 import { setHomeQuery, useHomeQuery } from '@/lib/home-search'
-import { SEARCH_ALL } from '@/components/home/HomeSearch'
+import { SEARCH_ALL } from '@/components/home/SearchPanel'
 import { SiteCard, ToolCard } from '@/components/home/Cards'
 import {
   learningSites,
@@ -116,7 +116,7 @@ function FilterMenu(props: Parameters<typeof ChipRow>[0]) {
 export function Catalog() {
   const [subject, setSubject] = useState<SiteTag | ''>('')
   const [kind, setKind] = useState<SiteTag | ''>('')
-  const q = useHomeQuery()   // 맨 위 찾기(HomeSearch)와 같은 말
+  const q = useHomeQuery()   // 머리글 찾기(HomeSearch)와 같은 말 — 찾기 칸은 하나뿐이다(2027-01-02)
   const setQ = setHomeQuery
   const [totals, setTotals] = useState<Record<string, number> | null>(null)
   // 머리말의 «선행쌤»을 이미 첫 화면에서 누르면 길이 같아 Link 가 아무 일도 안 한다 —
@@ -174,32 +174,10 @@ export function Catalog() {
         {/* 제목·찾기 한 줄(2026-12-09 «상하 여백 줄여 최신 게임 첫 줄이 첫 화면에») */}
         <div className="mb-3 md:mb-4 flex flex-col md:flex-row md:items-center gap-3 md:gap-4">
         <h2 className="whitespace-nowrap text-xl md:text-2xl font-extrabold tracking-tight text-fg">
-          <span className="gradient-text">교실 놀이·학습 사이트</span> {GAMES.length}개
+          놀이 모두 보기 <span className="text-primary-700 dark:text-primary-300">{GAMES.length}개</span>
           <span className="ml-2 text-sm font-medium text-muted-fg">{q.trim() ? `찾은 것 ${sites.length}개` : '새로 나온 것 먼저'}</span>
         </h2>
 
-        <label className="relative block w-full md:w-auto md:flex-1 md:min-w-0 max-w-md">
-          <span className="sr-only">놀이·사이트 찾기</span>
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-fg" aria-hidden />
-          <input
-            type="search"
-            data-testid="catalog-search"
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder="놀이·도구 찾기 (예: 축구, 구구단)"
-            className="[&::-webkit-search-cancel-button]:hidden w-full h-11 pl-11 pr-11 rounded-2xl border-2 border-primary-500/50 bg-card text-[15px] text-fg placeholder:text-muted-fg focus:outline-none focus:border-primary-500"
-          />
-          {q && (
-            <button
-              type="button"
-              onClick={() => setQ('')}
-              aria-label="찾기 지우기"
-              className="absolute right-1 top-1/2 -translate-y-1/2 w-10 h-10 inline-flex items-center justify-center text-muted-fg hover:text-fg"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          )}
-        </label>
         <div className="hidden md:flex items-center gap-2">
           <FilterMenu label="과목" allLabel="모든 과목" options={GAME_SUBJECTS} value={subject} onChange={setSubject} pool={pick(pool, '', kind)} />
           <FilterMenu label="종류" allLabel="모든 종류" options={GAME_KINDS} value={kind} onChange={setKind} pool={pick(pool, subject, '')} />
@@ -248,7 +226,7 @@ export function Catalog() {
         {/* 폰은 두 칸 — 한 칸씩이면 55장이 29,000px 로 늘어났다(2026-10-21 실측) */}
         <div className={GRID}>
           {sites.map((site, i) => (
-            <SiteCard key={site.slug} site={site} i={i} views={views(site.slug)} fresh={shelf ? freshKind(site, shelf.now) : null} />
+            <SiteCard key={site.slug} site={site} i={i} views={views(site.slug)} fresh={shelf ? freshKind(site, shelf.now) : null} tried />
           ))}
         </div>
 

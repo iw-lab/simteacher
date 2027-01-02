@@ -5,16 +5,15 @@ import { SITE_SUBJECTS, learningSites } from '../src/data/projects'
 
 const src = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8')
 
-describe('모바일 메뉴', () => {
+describe('펼친 메뉴', () => {
   const h = src('src/components/layout/Header.tsx')
-  const menu = h.slice(h.indexOf('Mobile Navigation'))
-  it('펼친 메뉴는 반투명 glass 가 아니라 불투명 배경', () => {
-    const cls = menu.match(/<div className="(?:md|xl):hidden[^"]*"/)?.[0] ?? ''
-    expect(cls).not.toMatch(/\bglass\b/)
-    expect(cls).toMatch(/\bbg-card\b/)
+  it('«더 보기»는 반투명이 아니라 불투명 배경', () => {
+    const cls = h.slice(h.indexOf('id="more-panel"')).match(/className="([^"]*)"/)?.[1] ?? ''
+    expect(cls).not.toMatch(/\bglass\b|bg-card\/|backdrop/)
+    expect(cls).toMatch(/(^| )bg-card( |$)/)
   })
-  it('메뉴가 열리면 머리줄도 불투명', () => {
-    expect(h).toMatch(/isMenuOpen\s*\?\s*'bg-card/)
+  it('머리줄도 늘 불투명', () => {
+    expect(h).toMatch(/<header className=\{`fixed[^`]* bg-card /)
   })
 })
 

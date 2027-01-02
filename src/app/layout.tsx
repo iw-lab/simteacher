@@ -4,6 +4,9 @@ import { Header } from '@/components/layout/Header'
 import { Footer } from '@/components/layout/Footer'
 import './globals.css'
 import { OLD_HOST_REDIRECT } from '@/lib/oldHostRedirect'
+import { VIEW_BOOT } from '@/lib/view-boot'
+import { PreviewNote } from '@/components/layout/PreviewNote'
+import { PREVIEW } from '@/lib/preview-mode'
 import { CANONICAL_URL, IS_SEARCH_SITE } from '@/lib/siteUrl'
 import { SITE_NAME, HOME_TITLE, OG_BASE, MIRROR_ROBOTS } from '@/lib/siteMeta'
 
@@ -41,7 +44,7 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#f8f7fc' },
+    { media: '(prefers-color-scheme: light)', color: '#ffffff' },
     { media: '(prefers-color-scheme: dark)', color: '#0a0a12' },
   ],
   width: 'device-width',
@@ -56,6 +59,8 @@ export default function RootLayout({
   return (
     <html lang="ko" suppressHydrationWarning>
       <head>
+        {/* 학생 화면·선생님 화면을 첫 그리기 전에 정한다 — 뒤에 정하면 한 번 깜빡인다(src/lib/view-boot.ts) */}
+        <script dangerouslySetInnerHTML={{ __html: VIEW_BOOT }} />
         {/* 옛 주소(sunhaengssam.web.app·firebaseapp.com)로 들어오면 새 주소 ssamzip.com 으로 넘긴다 — Firebase 는 호스트별 301 을 못 건다.
             단 ssamzip.com 이 «열릴 때만»(그림 하나를 3초 안에 받아 보고): 학교 망이 새 도메인 ssamzip.com 을 막아(2026-10-26) 넘기면 아이들이 빈 화면에 갇혔다. 🔒 tests/old-host-redirect.test.ts */}
         <script
@@ -75,7 +80,7 @@ export default function RootLayout({
       <body className="antialiased min-h-screen flex flex-col">
         <ThemeProvider
           attribute="class"
-          defaultTheme="dark"
+          defaultTheme="light"
           disableTransitionOnChange={false}
         >
           <Header />
@@ -83,6 +88,7 @@ export default function RootLayout({
             {children}
           </main>
           <Footer />
+          {PREVIEW && <PreviewNote />}
         </ThemeProvider>
       </body>
     </html>

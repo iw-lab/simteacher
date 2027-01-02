@@ -85,7 +85,7 @@ describe('뜻으로 찾기', () => {
     expect(searchAll('축구', FULL).instead).toBe(false)
   })
   it('처음 보이는 추천 말은 전부 결과가 있다', () => {
-    const src = readFileSync(new URL('../src/components/home/HomeSearch.tsx', import.meta.url), 'utf8')
+    const src = readFileSync(new URL('../src/components/home/SearchPanel.tsx', import.meta.url), 'utf8')
     const hints = [...src.match(/HINTS = \[(.*?)\]/)![1].matchAll(/'([^']+)'/g)].map((m) => m[1])
     expect(hints.length).toBeGreaterThan(4)
     for (const h of hints) { const r = searchAll(h, FULL); expect(r.total, h).toBeGreaterThan(0); expect(r.instead, h).toBe(false) }

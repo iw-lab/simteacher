@@ -1,0 +1,36 @@
+// 처음 온 기기 = 학생 화면 · 바꾸면 기억 · ?view=teacher · 저장이 막힌 브라우저(2027-01-02). 첫 그리기 전 대본을 글자 그대로 돌린다
+import { describe, expect, it } from 'vitest'
+import { readFileSync } from 'node:fs'
+import { VIEW_BOOT, VIEW_KEY } from '../src/lib/view-boot'
+import { homeHref } from '../src/lib/home-view'
+
+const read = (p: string) => readFileSync(p, 'utf8')
+function boot(search: string, saved: string | null, blocked = false) {
+  const m = new Map<string, string>(saved === null ? [] : [[VIEW_KEY, saved]])
+  const no = () => { throw new Error('막힘') }
+  const ls = blocked ? { getItem: no, setItem: no } : { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v) }
+  const attr: Record<string, string> = {}
+  new Function('document', 'location', 'localStorage', VIEW_BOOT)({ documentElement: { setAttribute: (k: string, v: string) => { attr[k] = v } } }, { search }, ls)
+  return { view: attr['data-view'], saved: m.get(VIEW_KEY) ?? null }
+}
+describe('첫 화면 보기', () => {
+  it('처음 온 기기는 학생', () => expect(boot('', null)).toEqual({ view: 'student', saved: null }))
+  it('기억한 대로', () => { expect(boot('', 'teacher').view).toBe('teacher'); expect(boot('', 'student').view).toBe('student') })
+  it('?view=teacher 면 선생님으로 열고 기억 · 학생으로도', () => {
+    expect(boot('?view=teacher', null)).toEqual({ view: 'teacher', saved: 'teacher' })
+    expect(boot('?view=student', 'teacher')).toEqual({ view: 'student', saved: 'student' })
+  })
+  it('이상한 값은 학생', () => { expect(boot('?view=<b>', null).view).toBe('student'); expect(boot('', 'admin').view).toBe('student') })
+  it('저장이 막혀도 열린다', () => { expect(boot('', null, true).view).toBe('student'); expect(boot('?view=teacher', null, true).view).toBe('teacher') })
+  it('선생님 쪽에서 첫 화면으로 가면 선생님 화면', () => {
+    for (const p of ['/teacher/', '/teacher', '/first-week/', '/morning/']) expect(homeHref(p)).toBe('/?view=teacher')
+    for (const p of ['/', '/tools/', '/teachers-room/', '/library/']) expect(homeHref(p)).toBe('/')
+    expect(read('src/components/morning/MorningBoard.tsx')).toMatch(/href="\/\?view=teacher"/)
+  })
+  it('대본은 head 에서 글꼴·다른 것보다 먼저 돈다 · 밝은 화면이 기본', () => {
+    const l = read('src/app/layout.tsx')
+    expect(l.indexOf('__html: VIEW_BOOT')).toBeGreaterThan(l.indexOf('<head>'))
+    expect(l.indexOf('__html: VIEW_BOOT')).toBeLessThan(l.indexOf('OLD_HOST_REDIRECT,'))
+    expect(l).toMatch(/defaultTheme="light"/)
+  })
+})
