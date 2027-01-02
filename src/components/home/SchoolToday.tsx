@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { CalendarDays, ChevronDown, Search, UtensilsCrossed } from 'lucide-react'
 import { MY_SCHOOL_KEY, medalRank, readMySchool, type MySchool } from '@/lib/school-league'
+import { learningSites } from '@/data/projects'
+import { recordClick } from '@/lib/community'
 import { MealVote } from '@/components/home/MealVote'
 import { fetchVotes, voteOpen, votedToday, type Count } from '@/lib/meal-vote'
 import { AIR_DOT, SkyIcon, useLocal } from '@/components/home/Weather'
@@ -11,6 +13,9 @@ import { AllergyPicker, Dishes, usePicks } from '@/components/home/Allergy'
 import { AIR_NAME, outdoor, SKY_NAME } from '@/lib/school-weather'
 import { useBoard } from '@/components/home/SchoolLeague'
 import { dateLabel, daysBetween, fetchEvents, fetchMeals, lookupSchool, pickMeal, schoolFromHash, upcoming, vacation, ymd, type Event, type Meal } from '@/lib/school-today'
+
+/** 급식표로 그 음식을 직접 만들어 보는 놀이 */
+const LUNCH = learningSites.find((s) => s.slug === 'school-lunch-maker')
 
 type Hit = { code: string; name: string; sido: string; region: string }
 
@@ -92,16 +97,20 @@ export function SchoolToday({ className = '' }: { className?: string }) {
         ) : (
           <button type="button" data-testid="school-today-open" aria-expanded={open} onClick={() => setOpen((v) => !v)} className="flex-1 min-w-0 min-h-11 flex items-center gap-2 text-left text-sm">
             <b className="shrink-0 text-fg">{school.n}</b>
-            <span data-testid="school-meal" className="flex-1 min-w-0 truncate text-fg">
+            <span data-testid="school-meal" className={`flex-1 min-w-0 truncate text-fg ${!pick && vac ? 'pupil:max-sm:invisible' : ''}`}>
               {pick ? <><b className="text-orange-600 dark:text-orange-400">{pick.label} 급식</b> {pick.meal.dishes.join(' · ')}</>
                 : <span className="text-muted-fg">{meals === undefined ? '급식을 불러오는 중…' : meals === null ? '지금은 급식을 못 불러왔어요' : '올라온 급식이 없어요'}</span>}
             </span>
             {local?.temp != null && <span data-testid="school-weather" title={SKY_NAME[local.sky]} className="hidden sm:inline-flex shrink-0 items-center gap-1 font-bold text-fg tabular-nums"><SkyIcon sky={local.sky} className="w-4 h-4 text-sky-500" />{local.temp}°{local.air && <><span className={`ml-1 w-2 h-2 rounded-full ${AIR_DOT[local.air.level]}`} aria-hidden /><span className="hidden lg:inline font-medium">미세먼지 {AIR_NAME[local.air.level]}</span></>}</span>}
             {ask && <span data-testid="meal-ask" className="shrink-0 rounded-full bg-orange-500 px-2.5 py-0.5 font-bold text-white dark:bg-orange-400 dark:text-orange-950">한 표</span>}
-            {vac && <span data-testid="school-vacation" className="shrink-0 rounded-full bg-sky-500/15 px-2.5 py-0.5 font-bold text-sky-700 dark:text-sky-300 tabular-nums">{vac}</span>}
+            {vac && <span data-testid="school-vacation" className={`shrink-0 ${pick ? 'pupil:max-sm:hidden' : ''} rounded-full bg-sky-500/15 px-2.5 py-0.5 font-bold text-sky-700 dark:text-sky-300 tabular-nums`}>{vac}</span>}
             {rank && <span data-testid="school-rank" className="max-md:hidden shrink-0 font-bold text-amber-700 dark:text-amber-400 tabular-nums">종합 {rank}위</span>}
             <ChevronDown className={`w-4 h-4 shrink-0 text-muted-fg transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden />
           </button>
+        )}
+        {LUNCH?.url && (
+          <a href={LUNCH.url} data-testid="lunch-make" target="_blank" rel="noopener noreferrer" aria-label={`${LUNCH.name} 놀이 열기`} onClick={() => recordClick(LUNCH.slug, LUNCH.name)}
+            className="teacher:hidden shrink-0 -mr-1 inline-flex items-center min-h-11 px-1.5 text-[13px] sm:text-sm font-bold text-orange-700 dark:text-orange-300 hover:underline">만들어 보기</a>
         )}
       </div>
       {open && school && !searching && (

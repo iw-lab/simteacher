@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { ChevronDown, Menu, Moon, Search, Sun, X } from 'lucide-react'
@@ -65,7 +66,7 @@ export function Header() {
       data-testid={`view-${v}`}
       aria-pressed={view === v}
       onClick={(e) => { e.preventDefault(); pickView(v) }}
-      className={`inline-flex items-center justify-center min-h-11 px-3 sm:px-4 rounded-full text-[15px] font-bold whitespace-nowrap ${on}`}
+      className={`inline-flex items-center justify-center min-h-11 px-3 max-[359px]:px-2 sm:px-4 rounded-full text-[15px] font-bold whitespace-nowrap ${on}`}
     >
       {label}
     </a>
@@ -97,6 +98,7 @@ export function Header() {
             className="inline-flex items-center h-14 lg:h-16 shrink-0 text-[22px] sm:text-2xl font-extrabold tracking-tight text-primary-700 dark:text-primary-300"
           >
             <span>선행쌤</span>
+            <Image src="/images/brand/ssam-logo.webp" alt="" width={36} height={36} priority className="ml-1 w-[30px] h-[30px] lg:w-9 lg:h-9" />
           </Link>
 
           <div role="group" aria-label="누가 쓰나요" className="inline-flex shrink-0 rounded-full border border-line bg-muted">
@@ -125,7 +127,7 @@ export function Header() {
           </nav>
 
           {/* 한 곳에만 그린다 — 둘이면 방문이 두 번 세지고 읽기도 두 배 · 🔒 tests/visit-counter-top.test.ts */}
-          <VisitCounter className="max-xl:order-1 max-xl:basis-full max-xl:h-5 max-xl:pb-1 max-md:justify-center xl:shrink-0" />
+          <VisitCounter className="max-xl:order-1 max-xl:basis-full max-xl:h-5 max-xl:pb-1 justify-end xl:shrink-0" />
 
           <div ref={more} className="relative shrink-0 max-lg:ml-auto">
             <button

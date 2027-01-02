@@ -1,8 +1,7 @@
 // 첫 화면에서 놀이 고르기 — 순수 함수만(tests/home-picks.test.ts). 화면은 components/home/{StudentHome,TeacherHome}.tsx
 import { NOT_ON_PHONE, SITUATIONS, type GradeBand, type When } from '../data/situations'
-import type { LearningSite } from '../data/projects'
+import type { LearningSite, SiteTag } from '../data/projects'
 import { isToolOnly } from './catalog'
-import { MAKE_ROOM_GAMES, BOARD_ALIAS, WORLD_GAMES } from './live-rooms'
 import { freshKind, placeFresh, rankByClicks, shelfOrder } from './ranking'
 
 type Site = Pick<LearningSite, 'slug' | 'added' | 'updated' | 'tags' | 'url'>
@@ -95,60 +94,55 @@ export function teacherPicks<T extends Site>(sites: T[], p: Pick3, day: string):
 export const teacherSites = <T extends Site>(all: T[]): T[] => all.filter((s) => !isToolOnly(s) || fitsWhen(s.slug, 'board'))
 
 // ── 학생 화면 ───────────────────────────────────────────────────────────────
+/** 종류 단추 열 개 — 폰은 다섯씩 두 줄로 모두 보인다(2027-01-02). tags = 이 꼬리표 가운데 하나라도 있으면 그 종류 */
 export const STUDENT_CHIPS = [
-  { key: 'hot', label: '인기', on: 'all' },
-  { key: 'friends', label: '친구랑', on: 'all' },
-  { key: 'solo', label: '혼자서', on: 'all' },
-  { key: 'new', label: '새로 나온', on: 'all' },
-  { key: 'mine', label: '내 학년', on: 'phone' },
-  { key: '12', label: '1·2학년', on: 'wide' },
-  { key: '34', label: '3·4학년', on: 'wide' },
-  { key: '56', label: '5·6학년', on: 'wide' },
-  { key: '수학', label: '수학', on: 'wide' },
-  { key: '영어', label: '영어', on: 'wide' },
-  { key: '국어', label: '국어', on: 'wide' },
-] as const
+  { key: 'all', label: '전체', tags: [] },
+  { key: 'new', label: '새로', tags: [] },
+  { key: 'action', label: '액션', tags: ['액션', '디펜스'] },
+  { key: 'puzzle', label: '퍼즐', tags: ['퍼즐', '방탈출'] },
+  { key: 'sports', label: '스포츠', tags: ['스포츠'] },
+  { key: 'grow', label: '키우기', tags: ['키우기·경영', '만들기'] },
+  { key: 'board', label: '보드', tags: ['보드·놀이'] },
+  { key: 'rhythm', label: '리듬', tags: ['리듬'] },
+  { key: 'typing', label: '타자', tags: ['타자'] },
+  { key: 'study', label: '공부', tags: ['공부·연습'] },
+] as const satisfies readonly { key: string; label: string; tags: readonly SiteTag[] }[]
 export type ChipKey = (typeof STUDENT_CHIPS)[number]['key']
-
-const ONLINE = new Set<string>([...MAKE_ROOM_GAMES, ...WORLD_GAMES].map((g) => BOARD_ALIAS[g] ?? g))
-/** 사람이 둘 이상 있어야만 되는 곳 — 혼자서 칸에 안 넣는다(선생님이 반 전체와 여는 것) */
-const NEED_PEOPLE = new Set(['iwpick', 'song-title-singer-quiz', 'quizundong', 'numrush', 'spanland', 'yutdash', 'parabola-crew'])
-export const withFriends = (slug: string) => ONLINE.has(slug) || fitsWhen(slug, 'pair')
-export const bySelf = (slug: string) => fitsWhen(slug, 'device') && !NEED_PEOPLE.has(slug)
-
-/** «인기» 카드에 붙이는 표시 — 진짜 순위 숫자, 끌어올린 새 놀이는 «새로». 48시간 동안 한 번도 안 눌린 곳은 순위가 아니라 붙이지 않는다 */
-export function rankMark(s: object): number | '새로' | null {
-  const { rank, count, promoted } = s as { rank?: number; count?: number; promoted?: boolean }
-  return promoted ? '새로' : rank && count ? rank : null
+export const fitsKind = (s: Pick<Site, 'tags'>, key: ChipKey) => {
+  const tags: readonly string[] = STUDENT_CHIPS.find((c) => c.key === key)!.tags
+  return !tags.length || s.tags.some((t) => tags.includes(t))
 }
-/** 고르기 단추 하나 → 놀이 차례. counts = 최근 48시간 누른 수(못 읽었으면 null — 새로 나온 차례로) */
-export function studentPicks<T extends Site>(sites: T[], key: ChipKey, counts: Record<string, number> | null, now: number, myGrade: GradeBand | '' = ''): T[] {
-  const open = sites.filter((s) => s.url)
-  // now = 0 은 미리 만든 화면(아직 시각을 모른다) — 받은 차례 그대로
-  const rank = (l: T[]): T[] => (!now ? l : counts ? (rankByClicks(l, counts) as unknown as T[]) : shelfOrder(l, {}, now))
-  switch (key) {
-    case 'hot': return now && counts ? (placeFresh(rankByClicks(open, counts), now) as unknown as T[]) : rank(open)
-    case 'friends': return rank(open.filter((s) => withFriends(s.slug)))
-    case 'solo': return rank(open.filter((s) => bySelf(s.slug)))
-    case 'new': {
-      const l = now ? shelfOrder(open, counts ?? {}, now) : open
-      const fresh = l.filter((s) => now && freshKind(s, now) === 'new')
-      return fresh.length >= SHOW ? fresh : l
-    }
-    case 'mine': return rank(myGrade ? open.filter((s) => fitsGrade(s.slug, myGrade)) : open)
-    case '12': case '34': case '56': return rank(open.filter((s) => fitsGrade(s.slug, key)))
-    default: return rank(open.filter((s) => fitsSubject(s, key)))
+
+/** 사람이 둘 이상 있어야만 되는 곳 — 오늘의 한 판에 안 넣는다(선생님이 반 전체와 여는 것) */
+const NEED_PEOPLE = new Set(['iwpick', 'song-title-singer-quiz', 'quizundong', 'numrush', 'spanland', 'yutdash', 'parabola-crew'])
+
+/** 숫자를 붙이는 순위 — 여기까지는 번호가 안 건너뛴다(끌어올리는 새 놀이는 이보다 뒤에서만 고른다) */
+export const RANKED = 18
+export interface Mark { rank?: number; count?: number; promoted?: boolean }
+/** 놀이 이름 앞 순위 숫자 — 최근 48시간 진짜 순위. 끌어올린 새 놀이·한 번도 안 눌린 곳은 없다 */
+export const rankMark = (s: Mark): number | null => (!s.promoted && s.count && s.rank && s.rank <= RANKED ? s.rank : null)
+
+/** 종류 단추 하나(와 «1·2학년만») → 놀이 차례. counts = 최근 48시간 누른 수(못 읽었으면 null — 새로 나온 차례로).
+ *  now = 0 은 미리 만든 화면(아직 시각을 모른다) — 받은 차례 그대로 */
+export function studentPicks<T extends Site>(sites: T[], key: ChipKey, counts: Record<string, number> | null, now: number, low = false): (T & Mark)[] {
+  const open = sites.filter((s) => s.url && fitsKind(s, key) && (!low || fitsGrade(s.slug, '12')))
+  if (!now) return open
+  if (key === 'new') {
+    const fresh = shelfOrder(open, counts ?? {}, now).filter((s) => freshKind(s, now) === 'new')
+    return fresh.length ? fresh : shelfOrder(open, counts ?? {}, now).slice(0, SHOW)
   }
+  return counts ? (placeFresh(rankByClicks(open, counts), now, RANKED) as (T & Mark)[]) : shelfOrder(open, {}, now)
 }
 
 /** 오늘의 한 판 — 한국 날짜마다 한 곳. 인기 위 20곳(어제까지 이틀치라 하루 종일 안 바뀐다) 가운데 학생이 각자 기기로, 폰에서도 되는 것만.
- *  못 읽었으면 전체에서 고른다 — 그때도 같은 날은 같은 곳 */
-export function todayPick<T extends Site>(sites: T[], counts: Record<string, number> | null, day: string): T | null {
+ *  not = 지금 1위 — 바로 아래 카드 첫 자리와 같은 놀이가 되지 않게 다음 것으로(2027-01-02). 못 읽었으면 전체에서 고른다 */
+export function todayPick<T extends Site>(sites: T[], counts: Record<string, number> | null, day: string, not?: string): T | null {
   const can = (s: Site) => !!s.url && fitsWhen(s.slug, 'device') && !NOT_ON_PHONE.has(s.slug) && !NEED_PEOPLE.has(s.slug)
   const some = counts && Object.values(counts).some((n) => n > 0)
   const top = some ? rankByClicks(sites.filter((s) => s.url), counts).slice(0, 20).filter((s) => s.count > 0 && can(s)) : []
-  const pool = (top.length ? top : sites.filter(can)).map((s) => s.slug).sort()
+  const pool = (top.length > 1 ? top : sites.filter(can)).map((s) => s.slug).sort()
   if (!pool.length) return null
-  const slug = pool[hash(`pan|${day}`) % pool.length]
+  const i = hash(`pan|${day}`) % pool.length
+  const slug = pool[i] === not ? pool[(i + 1) % pool.length] : pool[i]
   return sites.find((s) => s.slug === slug) ?? null
 }

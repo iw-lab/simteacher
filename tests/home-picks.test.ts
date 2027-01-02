@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { learningSites } from '../src/data/projects'
 import { NOT_ON_PHONE, SITUATIONS } from '../src/data/situations'
 import { gameSites } from '../src/lib/catalog'
-import { ENOUGH, GRADES, SHOW, STUDENT_CHIPS, SUBJECTS, WHENS, fitsGrade, fitsSubject, fitsWhen, hash, pickTitle, rankMark, shuffleByDay, studentPicks, teacherPicks, teacherSites, todayPick, type Pick3 } from '../src/lib/home-picks'
+import { ENOUGH, GRADES, RANKED, SHOW, STUDENT_CHIPS, SUBJECTS, WHENS, fitsGrade, fitsKind, fitsSubject, fitsWhen, hash, pickTitle, rankMark, shuffleByDay, studentPicks, teacherPicks, teacherSites, todayPick, type Pick3 } from '../src/lib/home-picks'
 
 const G = gameSites(learningSites)
 const T = teacherSites(learningSites)
@@ -72,27 +72,25 @@ describe('선생님 화면', () => {
 describe('학생 화면', () => {
   const now = Date.parse('2027-01-02T09:00:00+09:00')
   const counts = Object.fromEntries(G.map((s, i) => [s.slug, 1000 - i]))
-  it('단추마다 카드가 여덟 장 나온다', () => {
-    for (const c of STUDENT_CHIPS) for (const n of [counts, null]) expect(studentPicks(G, c.key, n, now, '12').length, c.key).toBeGreaterThanOrEqual(SHOW)
+  it('종류 단추 열 개 — 전체·새로·액션·퍼즐·스포츠·키우기·보드·리듬·타자·공부, 모든 놀이에 종류가 하나는 있다', () => {
+    expect(STUDENT_CHIPS.map((c) => c.label)).toEqual(['전체', '새로', '액션', '퍼즐', '스포츠', '키우기', '보드', '리듬', '타자', '공부'])
+    const kinds = STUDENT_CHIPS.filter((c) => c.tags.length)
+    expect(G.filter((s) => !kinds.some((c) => fitsKind(s, c.key))).map((s) => s.name)).toEqual([])
+    for (const c of kinds) { const n = studentPicks(G, c.key, counts, now); expect(n.length, c.label).toBeGreaterThan(3); expect(n.every((s) => fitsKind(s, c.key))).toBe(true) }
   })
-  it('인기는 누른 수 차례 — 1등이 맨 앞', () => {
-    expect(studentPicks(G, 'hot', { kongkong: 9999 }, now)[0].slug).toBe('kongkong')
+  it('전체는 놀이를 하나도 안 빼고, «1·2학년만»은 그 학년 것만', () => {
+    for (const n of [counts, null]) expect(studentPicks(G, 'all', n, now).length).toBe(G.filter((s) => s.url).length)
+    expect(studentPicks(G, 'all', null, 0).length).toBe(G.filter((s) => s.url).length)   // 미리 만든 화면에도 모두
+    const low = studentPicks(G, 'all', counts, now, true); expect(low.length).toBeGreaterThan(SHOW); expect(low.every((s) => fitsGrade(s.slug, '12'))).toBe(true)
   })
-  it('인기 순위 숫자 — 1위부터 안 건너뛰고, 끌어올린 것은 «새로», 안 눌린 곳·집계 없음은 숫자가 없다', () => {
-    const m = studentPicks(G, 'hot', counts, now).slice(0, SHOW).map(rankMark)
-    expect(m.filter((x) => typeof x === 'number')).toEqual(Array.from({ length: m.filter((x) => typeof x === 'number').length }, (_, i) => i + 1))
-    expect(m[0]).toBe(1); expect(m.every((x) => x !== null)).toBe(true)
-    const pan = todayPick(G, counts, '20270102')!.slug
-    expect(studentPicks(G, 'hot', counts, now).map((s) => s.slug)).toContain(pan)   // 오늘의 한 판도 순위에 있다
-    expect(studentPicks(G, 'hot', { kongkong: 5 }, now).map(rankMark).filter((x) => typeof x === 'number')).toEqual([1])
-    expect(studentPicks(G, 'hot', null, now).every((s) => rankMark(s) === null)).toBe(true)
-    expect(rankMark({ rank: 9, count: 3, promoted: true })).toBe('새로')
+  it('순위 숫자 — 1위부터 안 건너뛰고, 끌어올린 새 놀이·안 눌린 곳·집계 없음은 숫자가 없다', () => {
+    for (const c of STUDENT_CHIPS) if (c.key !== 'new') { const m = studentPicks(G, c.key, counts, now).map(rankMark).filter((x) => x !== null); expect(m, c.label).toEqual(Array.from({ length: m.length }, (_, i) => i + 1)) }
+    expect(studentPicks(G, 'all', counts, now).map(rankMark).filter((x) => x !== null)).toHaveLength(RANKED)
+    expect(studentPicks(G, 'all', { kongkong: 5 }, now).map(rankMark).filter((x) => x !== null)).toEqual([1])
+    expect(studentPicks(G, 'all', { kongkong: 5 }, now)[0].slug).toBe('kongkong')
+    expect(studentPicks(G, 'all', null, now).every((s) => rankMark(s) === null)).toBe(true)
   })
-  it('혼자서 칸에 여럿이 있어야 되는 곳이 없고, 친구랑 칸에 방 놀이가 있다', () => {
-    const solo = studentPicks(G, 'solo', counts, now).map((s) => s.slug)
-    for (const s of ['song-title-singer-quiz', 'yutdash', 'parabola-crew']) expect(solo).not.toContain(s)
-    expect(studentPicks(G, 'friends', counts, now).map((s) => s.slug)).toContain('kkeut-bomb')
-  })
+  it('오늘의 한 판은 지금 1위와 다르다', () => { for (const d of DAYS) { const a = todayPick(G, counts, d)!.slug; expect(todayPick(G, counts, d, a)!.slug).not.toBe(a); expect(todayPick(G, counts, d, 'zz')!.slug).toBe(a) } })
   it('오늘의 한 판 — 인기 위 20곳 안 · 폰에서 되는 것 · 하루 내내 같고 날마다 바뀐다', () => {
     const top = new Set(G.slice(0, 20).map((s) => s.slug))
     const got = DAYS.map((d) => todayPick(G, counts, d)!.slug)

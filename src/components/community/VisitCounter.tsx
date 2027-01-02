@@ -33,15 +33,15 @@ export function VisitCounter({ className = '' }: { className?: string }) {
     }
   }, [])
 
-  const num = (v: number | undefined, w: string) => <b className={`inline-block text-fg tabular-nums ${w}`}>{v === undefined ? '–' : v.toLocaleString()}</b>
+  const num = (v: number | undefined) => <b className="text-fg tabular-nums">{v === undefined ? '–' : v.toLocaleString()}</b>
   const dot = <span aria-hidden className="opacity-40">·</span>
   return (
-    <p data-visit-counter className={`flex items-center gap-1.5 whitespace-nowrap text-xs xl:text-[13px] leading-4 text-muted-fg ${className}`}>
-      <span>오늘 방문 {num(counts?.today, 'min-w-[2.6em]')}</span>
+    <p data-visit-counter className={`flex items-center gap-1.5 whitespace-nowrap xl:min-w-[290px] text-xs xl:text-[13px] leading-4 text-muted-fg ${className}`}>
+      <span>오늘 방문 {num(counts?.today)}</span>
       {dot}
-      <span>누적 {num(counts?.total, 'min-w-[4em]')}</span>
+      <span>누적 {num(counts?.total)}</span>
       {dot}
-      <span title="오늘 놀이·도구를 누른 횟수">오늘 이용 {num(clicks ?? undefined, 'min-w-[3.2em]')}</span>
+      <span title="오늘 놀이·도구를 누른 횟수">오늘 이용 {num(clicks ?? undefined)}</span>
     </p>
   )
 }

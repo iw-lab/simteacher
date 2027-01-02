@@ -7,6 +7,7 @@ import { Badge } from '@/components/ui/Badge'
 import { fetchRecentCountsOnce, fetchTotalCountsOnce } from '@/lib/community'
 import { freshKind, shelfOrder } from '@/lib/ranking'
 import { gameSites, searchAll, GAME_KINDS, GAME_SUBJECTS } from '@/lib/catalog'
+import { useHomeView } from '@/lib/home-view'
 import { setHomeQuery, useHomeQuery } from '@/lib/home-search'
 import { SEARCH_ALL } from '@/components/home/SearchPanel'
 import { SiteCard, ToolCard } from '@/components/home/Cards'
@@ -113,11 +114,33 @@ function FilterMenu(props: Parameters<typeof ChipRow>[0]) {
   )
 }
 
+const GRID = 'grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-3 sm:gap-5'
+/** 찾는 말이 있을 때 — 수업 보조 도구·선생님 도구·출시 전에서 찾은 것 */
+export function Elsewhere({ other, views }: { other: ReturnType<typeof searchAll<LearningSite, (typeof SEARCH_ALL)['preview'][number]>>; views: (slug: string) => number | undefined }) {
+  if (!(other.tools.length + other.teacher.length + other.preview.length)) return null
+  const head = (testid: string, title: string, n: number, href: string) => (
+    <h3 className="mb-4 flex items-baseline gap-2 text-lg md:text-xl font-extrabold tracking-tight text-fg" data-testid={testid}>
+      {title} <span className="text-base font-semibold text-muted-fg tabular-nums">{n}</span>
+      <Link href={href} className="ml-auto text-sm font-semibold text-muted-fg hover:text-fg">
+        탭으로 가기 →
+      </Link>
+    </h3>
+  )
+  return (
+    <div className="mt-12 space-y-12" data-testid="catalog-elsewhere">
+      {other.tools.length > 0 && <div>{head('found-tools', '수업 보조 도구에서 찾음', other.tools.length, '/tools/')}<div className={GRID}>{other.tools.map((s, i) => <SiteCard key={s.slug} site={s} i={i} views={views(s.slug)} />)}</div></div>}
+      {other.teacher.length > 0 && <div>{head('found-teacher', '선생님 도구에서 찾음', other.teacher.length, '/teacher/')}<div className={GRID}>{other.teacher.map((t) => <ToolCard key={t.slug} tool={t} views={views(t.slug)} />)}</div></div>}
+      {other.preview.length > 0 && <div>{head('found-preview', '출시 전에서 찾음', other.preview.length, '/preview/')}<div className={GRID}>{other.preview.map((s, i) => <SiteCard key={s.slug} site={s} i={i} views={views(s.slug)} />)}</div></div>}
+    </div>
+  )
+}
+
 export function Catalog() {
   const [subject, setSubject] = useState<SiteTag | ''>('')
   const [kind, setKind] = useState<SiteTag | ''>('')
   const q = useHomeQuery()   // 머리글 찾기(HomeSearch)와 같은 말 — 찾기 칸은 하나뿐이다(2027-01-02)
   const setQ = setHomeQuery
+  const view = useHomeView()   // 학생 화면은 고르기 카드가 전체 목록이다(StudentHome) — 같은 목록을 두 번 그리지 않는다
   const [totals, setTotals] = useState<Record<string, number> | null>(null)
   // 머리말의 «선행쌤»을 이미 첫 화면에서 누르면 길이 같아 Link 가 아무 일도 안 한다 —
   // 그때 찾는 말·과목·종류를 처음 상태로 되돌린다(2026-10-27 사용자 제보).
@@ -157,15 +180,7 @@ export function Catalog() {
   const pool = other.games
   const sites = useMemo(() => pick(pool, subject, kind), [pool, subject, kind])
   const otherCount = other.tools.length + other.teacher.length + other.preview.length
-  const GRID = 'grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-3 sm:gap-5'
-  const otherHead = (testid: string, title: string, n: number, href: string) => (
-    <h3 className="mb-4 flex items-baseline gap-2 text-lg md:text-xl font-extrabold tracking-tight text-fg" data-testid={testid}>
-      {title} <span className="text-base font-semibold text-muted-fg tabular-nums">{n}</span>
-      <Link href={href} className="ml-auto text-sm font-semibold text-muted-fg hover:text-fg">
-        탭으로 가기 →
-      </Link>
-    </h3>
-  )
+  if (view !== 'teacher') return null
 
   return (
     <div className="space-y-24">
@@ -230,41 +245,7 @@ export function Catalog() {
           ))}
         </div>
 
-        {/* ── 다른 탭에서 찾은 것(찾는 말이 있을 때만) ── */}
-        {otherCount > 0 && (
-          <div className="mt-12 space-y-12" data-testid="catalog-elsewhere">
-            {other.tools.length > 0 && (
-              <div>
-                {otherHead('found-tools', '수업 보조 도구에서 찾음', other.tools.length, '/tools/')}
-                <div className={GRID}>
-                  {other.tools.map((site, i) => (
-                    <SiteCard key={site.slug} site={site} i={i} views={views(site.slug)} />
-                  ))}
-                </div>
-              </div>
-            )}
-            {other.teacher.length > 0 && (
-              <div>
-                {otherHead('found-teacher', '선생님 도구에서 찾음', other.teacher.length, '/teacher/')}
-                <div className={GRID}>
-                  {other.teacher.map((tool) => (
-                    <ToolCard key={tool.slug} tool={tool} views={views(tool.slug)} />
-                  ))}
-                </div>
-              </div>
-            )}
-            {other.preview.length > 0 && (
-              <div>
-                {otherHead('found-preview', '출시 전에서 찾음', other.preview.length, '/preview/')}
-                <div className={GRID}>
-                  {other.preview.map((site, i) => (
-                    <SiteCard key={site.slug} site={site} i={i} views={views(site.slug)} />
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
-        )}
+        <Elsewhere other={other} views={views} />
 
         <div className="mt-8 text-center">
           <Link
@@ -276,7 +257,14 @@ export function Catalog() {
           </Link>
         </div>
       </section>
+    </div>
+  )
+}
 
+/** 목록 아래 — 수업 보조 도구로 가는 길과 알찬(두 화면 공통) */
+export function CatalogMore() {
+  return (
+    <div className="mt-16 space-y-24">
       {/* ── 수업 도구는 따로 칸(/tools) · 선생님 책상 프로그램은 /teacher(2026-11-04) ── */}
       <section id="class-tools-link" className="scroll-mt-24">
         <Link

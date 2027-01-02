@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // «지금 열린 온라인 방» 실측 — 2026-10-23 «한쪽 부분에 지금 열린 온라인 방 모두 표시 · 누르면 바로 입장».
 //   ① 시험 방 하나를 방 게시판에 올리면 15초 안에 첫 화면 칸에 뜬다(넓은 화면 1600 · 폰 390)
-//   ② 넓은 화면은 스크롤 없이 첫 화면 안 · 폰은 카드 바로 밑(24px 안) — 사용자가 정한 폰 차례: 급식 → 이어서 하기 → 오늘의 한 판 → 카드(2027-01-02) · 가로 스크롤 없음
+//   ② 넓은 화면은 스크롤 없이 첫 화면 안 · 폰은 카드와 «더 보기» 바로 밑(90px 안), 카드 위에는 작은 칸 — 사용자가 정한 폰 차례: 급식 → 이어서 하기 → 오늘의 한 판 → 카드(2027-01-02) · 가로 스크롤 없음
 //   ③ «들어가기» 주소 = 그 게임의 ?room=코드 · 새 탭
 //   ④ 방을 닫으면 목록에서 빠진다(다음 읽기 때)
 // 쓰기: node tools/check-live-rooms.mjs <선행쌤 주소>   (종료코드 0 통과 · 1 실패)
@@ -39,7 +39,7 @@ try {
       return { top: box.top, left: box.left, bottom: box.bottom, ih: innerHeight, sw: document.documentElement.scrollWidth, iw: innerWidth, href: a.href, target: a.target, lgH: lg ? lg.height : 0, lgTop: lg ? lg.top : 0, t5H: t5r ? t5r.height : -1, t5N: t5 ? t5.querySelectorAll('li').length : 0, cardTop: card ? card.top : 1e9, gridBottom: document.querySelector('[data-testid=student-grid]').getBoundingClientRect().bottom }
     }, code)
     if (w >= 1280 && !(m.top >= 0 && m.top < m.ih - 60)) fails.push(`${w}: 칸이 첫 화면 밖(top ${Math.round(m.top)} / ${m.ih})`)
-    if (w < 1280 && !(m.top >= m.gridBottom && m.top - m.gridBottom <= 24)) fails.push(`${w}: 칸이 카드 바로 밑이 아니다(카드 끝 ${Math.round(m.gridBottom)} · 칸 ${Math.round(m.top)})`)
+    if (w < 1280 && !(m.top >= m.gridBottom && m.top - m.gridBottom <= 90)) fails.push(`${w}: 칸이 카드 바로 밑이 아니다(카드 끝 ${Math.round(m.gridBottom)} · 칸 ${Math.round(m.top)})`)
     // 🔒 2026-11-03 사용자 «학교 대항전이 너무 많이 차지 · 오른쪽 첫 화면에 실시간 방 · 실시간 방이 더 중요»
     if (w >= 1280) {
       if (!(m.left > m.iw * 0.6 && m.top < m.ih * 0.5)) fails.push(`${w}: 실시간 방이 오른쪽 첫 화면 위쪽이 아니다(left ${Math.round(m.left)} · top ${Math.round(m.top)})`)
@@ -66,11 +66,13 @@ try {
     if (!(og.n >= 1 && og.badge)) fails.push(`${w}: 시험 방 게임 아이콘에 인원 배지 없음(n ${og.n})`)
     if (!og.href.includes(`room=${code}`)) fails.push(`${w}: 시험 방 게임 아이콘이 그 방으로 안 감(${og.href})`)
     console.log(`  ${w}px: 온라인 놀이 아이콘 ${og.shown}개 · ${og.people.trim()} · 첫 칸 ${og.first}`)
+    await p.click('[data-testid=view-teacher]')   // 이번 주 1위 줄은 선생님 화면의 전체 목록 카드에(학생 카드는 그림·이름·누적만 — 2027-01-02)
     // 🔒 2026-11-03 «게임별 1등은 썸네일 아래» — 놀이 모두 보기 카드에 «이번 주 1위» 줄
     await p.waitForSelector('#learning-sites [data-slug] [data-card-leader]', { timeout: 15000 }).catch(() => null)
     const lead = await p.$$eval('#learning-sites [data-card-leader]', (l) => l.length)
     if (!lead) fails.push(`${w}: 놀이 모두 보기 카드에 이번 주 1위 줄이 하나도 없다(판을 못 읽음?)`)
     console.log(`  ${w}px: 1위 줄 ${lead}곳`)
+    await p.click('[data-testid=view-student]')
     console.log(`  ${w}px: 칸 top ${Math.round(m.top)} left ${Math.round(m.left)} · 첫 카드 ${Math.round(m.cardTop)} · ${m.href}`)
     await p.close()
   }

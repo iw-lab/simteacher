@@ -1,8 +1,8 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import Image from 'next/image'
-import { Radio, Users } from 'lucide-react'
+import { Plus, Radio, Users } from 'lucide-react'
 import { recordClick } from '@/lib/community'
 import { learningSites } from '@/data/projects'
 import { koName } from '@/lib/ko-name'
@@ -19,39 +19,71 @@ const ROOM_FOLD = 4
 const FOLD = 4
 const MAKEABLE = new Set<string>(MAKE_ROOM_GAMES.map((g) => BOARD_ALIAS[g] ?? g))
 
-/** 친구랑 온라인 방 — 넓은 화면은 오른쪽 칸, 폰·태블릿은 고르기 카드 바로 밑. 열린 방이 먼저, 없으면 «0명» 대신 방 만드는 법(2027-01-02).
+interface Board { rooms: LiveRoom[] | null; worlds: LiveWorld[]; /** 목록을 못 읽었나 — «열린 방 없음»과 다르다 */ lost: boolean }
+let board: Board = { rooms: null, worlds: [], lost: false }
+const NONE = board
+const subs = new Set<() => void>()
+const put = (b: Board) => { board = b; subs.forEach((f) => f()) }
+const load = () => {
+  if (document.hidden) return
+  fetch(`${ROOM_BOARD}/v1/rooms`)
+    .then((r) => r.json())
+    .then((j) => put({
+      lost: false,
+      rooms: orderRooms(safeRooms(j, (g) => BY_SLUG.get(g)?.url)).map((r) => ({ ...r, url: viaSsam(r.url) })),
+      worlds: safeWorlds(j, (g) => BY_SLUG.get(g)?.url).map((w) => ({ ...w, url: viaSsam(w.url) })),
+    }))
+    .catch(() => put({ ...board, lost: true, rooms: board.rooms ?? [] }))
+}
+let timer = 0
+/** 방 목록 — 큰 칸과 작은 칸이 같이 써도 읽기는 하나(20초마다) */
+function watch(f: () => void) {
+  if (!subs.size) { load(); timer = window.setInterval(load, ROOMS_POLL_MS); document.addEventListener('visibilitychange', load) }
+  subs.add(f)
+  return () => { subs.delete(f); if (!subs.size) { window.clearInterval(timer); document.removeEventListener('visibilitychange', load) } }
+}
+const useBoard = () => useSyncExternalStore(watch, () => board, () => NONE)
+/** «새 방 열기» → 큰 칸을 펼치고 그리로 */
+const OPEN_ROOMS = 'ssamzip:rooms'
+
+/** 오늘의 한 판 옆 작은 칸(폰·태블릿 학생 화면) — 사람이 있으면 그 놀이로 바로, 없으면 «새 방 열기»(2027-01-02) */
+export function RoomsTile({ className = '' }: { className?: string }) {
+  const { rooms, worlds } = useBoard()
+  const top = onlineGames(ONLINE_GAMES, rooms ?? [], worlds).find((x) => x.n > 0 && x.joinUrl && BY_SLUG.get(x.g)?.url)
+  const site = top && BY_SLUG.get(top.g)
+  const box = `block rounded-2xl border border-emerald-600/25 bg-emerald-50 dark:bg-emerald-500/10 p-2 text-left ${className}`
+  const title = <span className="block text-xs leading-4 font-bold text-emerald-800 dark:text-emerald-300">친구랑 온라인 방</span>
+  const name = 'min-w-0 flex-1 break-keep text-[13px] max-[359px]:text-[11.5px] leading-[1.2] font-extrabold text-fg'
+  if (top && site) return (
+    <a href={top.joinUrl} data-testid="rooms-tile" data-slug={top.g} target="_blank" rel="noopener noreferrer" onClick={() => recordClick(top.g, site.name)} className={box}>
+      {title}
+      <span className="mt-1 flex items-center gap-2 h-11">
+        <span className="relative shrink-0 w-11 h-11 overflow-hidden rounded-lg bg-muted"><Image src={site.thumb ?? site.image} alt="" fill sizes="44px" className="object-cover object-top" /></span>
+        <span className={name}>{koName(site.name)} <b className="whitespace-nowrap text-emerald-800 dark:text-emerald-300 tabular-nums">{top.n}명</b></span>
+      </span>
+    </a>
+  )
+  return (
+    <button type="button" data-testid="rooms-tile" onClick={() => window.dispatchEvent(new CustomEvent(OPEN_ROOMS))} className={box}>
+      {title}
+      <span className="mt-1 flex items-center gap-2 h-11">
+        <span className="shrink-0 w-11 h-11 grid place-items-center rounded-lg bg-emerald-700 text-white"><Plus className="w-6 h-6" aria-hidden /></span>
+        <span className={name}>새 방 열기</span>
+      </span>
+    </button>
+  )
+}
+
+/** 친구랑 온라인 방 — 넓은 화면은 오른쪽 칸, 폰·태블릿은 카드 아래. 열린 방이 먼저, 없으면 «0명» 대신 방 만드는 법(2027-01-02).
  *  2026-10-23 사용자 «학생들이 온라인방 찾으러 각 게임에 가지 않고 그곳에서 누르면 바로 입장» */
 export function LiveRooms({ className = '' }: { className?: string }) {
-  const [rooms, setRooms] = useState<LiveRoom[] | null>(null)
-  const [worlds, setWorlds] = useState<LiveWorld[]>([])
+  const { rooms, worlds, lost } = useBoard()
   const [all, setAll] = useState(false)
-  /** 목록을 못 읽었나 — «열린 방 없음»과 다르다 */
-  const [lost, setLost] = useState(false)
-
+  const box = useRef<HTMLElement>(null)
   useEffect(() => {
-    let alive = true
-    let timer = 0
-    const load = () => {
-      if (document.hidden) return
-      fetch(`${ROOM_BOARD}/v1/rooms`)
-        .then((r) => r.json())
-        .then((j) => {
-          if (!alive) return
-          setLost(false)
-          setRooms(orderRooms(safeRooms(j, (g) => BY_SLUG.get(g)?.url)).map((r) => ({ ...r, url: viaSsam(r.url) })))
-          setWorlds(safeWorlds(j, (g) => BY_SLUG.get(g)?.url).map((w) => ({ ...w, url: viaSsam(w.url) })))
-        })
-        .catch(() => { if (alive) { setLost(true); setRooms((prev) => prev ?? []) } })
-    }
-    load()
-    timer = window.setInterval(load, ROOMS_POLL_MS)
-    const onShow = () => !document.hidden && load()
-    document.addEventListener('visibilitychange', onShow)
-    return () => {
-      alive = false
-      window.clearInterval(timer)
-      document.removeEventListener('visibilitychange', onShow)
-    }
+    const go = () => { setAll(true); box.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }
+    window.addEventListener(OPEN_ROOMS, go)
+    return () => window.removeEventListener(OPEN_ROOMS, go)
   }, [])
 
   const has = (!!rooms && rooms.length > 0) || worlds.length > 0
@@ -61,7 +93,7 @@ export function LiveRooms({ className = '' }: { className?: string }) {
   const people = games.reduce((a, x) => a + x.n, 0)
 
   return (
-    <aside aria-labelledby="live-rooms-title" data-testid="live-rooms" className={`rounded-2xl border border-emerald-600/25 bg-emerald-50 dark:bg-emerald-500/10 p-3 ${className}`}>
+    <aside ref={box} aria-labelledby="live-rooms-title" data-testid="live-rooms" className={`scroll-mt-24 rounded-2xl border border-emerald-600/25 bg-emerald-50 dark:bg-emerald-500/10 p-3 ${className}`}>
       <h2 id="live-rooms-title" className="flex items-center gap-1.5 text-base font-extrabold text-fg">
         <span className="relative inline-flex w-2.5 h-2.5">
           {has && <span className="absolute inset-0 rounded-full bg-emerald-500 animate-ping opacity-70" />}
@@ -83,7 +115,7 @@ export function LiveRooms({ className = '' }: { className?: string }) {
           {worlds.slice(0, roomFold).map((w) => {
             const site = BY_SLUG.get(w.g)
             return (
-              <li key={`world:${w.g}`} className="min-w-0">
+              <li key={`world:${w.g}`} className={`min-w-0 ${count === 1 ? 'col-span-2' : ''}`}>
                 <a
                   href={w.url}
                   target="_blank"
@@ -101,7 +133,7 @@ export function LiveRooms({ className = '' }: { className?: string }) {
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block text-[13px] font-bold text-fg line-clamp-1">{site ? koName(site.name) : w.title}</span>
-                    <span className="flex items-center gap-1 text-xs text-muted-fg tabular-nums">
+                    <span className="flex flex-wrap items-center gap-1 text-xs text-muted-fg tabular-nums">
                       <Users className="w-3.5 h-3.5" />
                       <span className="leading-snug font-bold text-emerald-700 dark:text-emerald-400">{w.n}명</span>
                       <span className="ml-auto shrink-0 rounded-md bg-emerald-700 px-1.5 py-0.5 text-[11px] font-extrabold text-white group-hover:bg-emerald-800">들어가기</span>
@@ -114,7 +146,7 @@ export function LiveRooms({ className = '' }: { className?: string }) {
           {(rooms ?? []).slice(0, Math.max(0, roomFold - worlds.length)).map((r) => {
             const site = BY_SLUG.get(r.g)
             return (
-              <li key={`${r.g}:${r.code}`} className="min-w-0">
+              <li key={`${r.g}:${r.code}`} className={`min-w-0 ${count === 1 ? 'col-span-2' : ''}`}>
                 <a
                   href={r.url}
                   target="_blank"
@@ -132,7 +164,7 @@ export function LiveRooms({ className = '' }: { className?: string }) {
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block text-[13px] font-bold text-fg line-clamp-1">{site ? koName(site.name) : r.title}</span>
-                    <span className="flex items-center gap-1 text-xs text-muted-fg tabular-nums">
+                    <span className="flex flex-wrap items-center gap-1 text-xs text-muted-fg tabular-nums">
                       <Users className="w-3.5 h-3.5" />
                       {/* 두 줄 = 이름 / 지금/최대 명만(2026-12-10 «기다린 시간 필요 없다») */}
                       <span className="leading-snug font-bold">{r.n}/{r.max}명</span>

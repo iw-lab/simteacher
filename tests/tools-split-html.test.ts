@@ -60,7 +60,8 @@ describe('빌드 HTML — 게임 ↔ 수업 도구', () => {
   // 2027-01-02 첫 화면 새로 만듦 — 스크립트 없이도(검색 로봇·느린 망) 학생 화면의 카드와 놀이 전체 링크가 있어야 한다
   it('홈 HTML 에 학생 화면·선생님 화면이 다 있고, 보기 대본이 머리에 있고, 카드마다 진짜 주소가 있다', () => {
     const part = (v: string) => { const a = home.indexOf(`data-view-only="${v}"`); expect(a, v).toBeGreaterThan(-1); return home.slice(a, home.indexOf(v === 'student' ? 'data-view-only="teacher"' : 'id="kid-games"', a)) }
-    for (const v of ['student', 'teacher']) expect([...part(v).matchAll(/<a data-slug="[^"]+" href="https:\/\/[^"]+"/g)].length, v).toBe(8)
+    // 학생 화면은 카드 목록이 곧 전체 목록(처음 안 보이는 것도 링크는 남는다 · 2027-01-02 다음 판), 선생님은 여덟 장
+    for (const [v, n] of [['student', gameSites(learningSites).filter((s) => s.url).length], ['teacher', 8]] as const) expect([...part(v).matchAll(/<a data-slug="[^"]+" href="https:\/\/[^"]+"/g)].length, v).toBe(n)
     expect(home.slice(0, home.indexOf('</head>'))).toContain("setAttribute('data-view'")
     const linked = new Set([...home.slice(home.indexOf('id="learning-sites"')).matchAll(/data-slug="([^"]+)"/g)].map((m) => m[1]))
     expect(gameSites(learningSites).filter((s) => !linked.has(s.slug)).map((s) => s.slug)).toEqual([])

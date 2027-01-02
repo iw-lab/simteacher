@@ -1,5 +1,5 @@
 import { LiveRooms } from '@/components/community/LiveRooms'
-import { Catalog } from '@/components/home/Catalog'
+import { Catalog, CatalogMore } from '@/components/home/Catalog'
 import { HomeShelves } from '@/components/home/HomeShelves'
 import { KidGames } from '@/components/home/KidGames'
 import { CTASection } from '@/components/home/CTASection'
@@ -50,7 +50,7 @@ export default function Home() {
             <div data-view-only="teacher" className="order-1 min-w-0 pupil:hidden"><TeacherHome /></div>
             {/* 학생이 만든 놀이 — 카드 바로 밑(2026-12-09 «너무 안 보인다» · 2027-01-02 «첫 화면에 계속 보이게») · 🔒 tools/check-kid-games-top.mjs */}
             <div id="kid-games" className="order-3 min-w-0 scroll-mt-28 empty:hidden"><KidGames /></div>
-            <div className="order-7 min-w-0"><Catalog /><HomeShelves /></div>
+            <div className="order-7 min-w-0"><Catalog /><CatalogMore /><HomeShelves /></div>
           </div>
           <aside aria-label="옆 칸" className="contents xl:flex xl:flex-col xl:gap-4">
             <MorningCard className="order-2 pupil:hidden" />

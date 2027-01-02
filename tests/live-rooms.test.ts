@@ -47,7 +47,7 @@ describe('지금 열린 온라인 방', () => {
     expect(out.slice(0, 3).map((r) => r.code)).toEqual(['B2', 'E', 'S'])
     expect(out).toHaveLength(9)
     const ui = read('src/components/community/LiveRooms.tsx')
-    expect(ui).toMatch(/setRooms\(orderRooms\(safeRooms\(/)
+    expect(ui).toMatch(/rooms: orderRooms\(safeRooms\(/)
     expect(ui).toMatch(/방 모두 보기\$\{count > ROOM_FOLD \? ` \(열린 방 \$\{count\}개\)`/)
     expect(ui.match(/<ul data-testid="live-room-list" className="([^"]*)"/)?.[1]).not.toMatch(/max-h|overflow/)   // 상자 안에 말없이 가리지 않는다
   })

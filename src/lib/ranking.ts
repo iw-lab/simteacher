@@ -54,10 +54,12 @@ export function shelfOrder<T extends Dated & { slug: string }>(sites: T[], count
  *  앞 7등 안은 이미 잘 보이니 제 순위에 둔다. 당겨 온 것은 promoted = 순위 숫자를 안 붙인다(가짜 순위 금지). */
 export function placeFresh<T extends Dated & { slug: string; rank: number; count: number }>(
   ranked: T[],
-  now = Date.now()
+  now = Date.now(),
+  /** 이 순위까지는 제자리 — 그 뒤에 있는 새 것만 끌어온다 */
+  keep = 7
 ): (T & { fresh: 'new' | 'updated' | null; promoted: boolean })[] {
   const all = ranked.map((s) => ({ ...s, fresh: freshKind(s, now), promoted: false }))
-  const lift = shelfOrder(all.filter((s) => s.fresh && s.rank > 7), Object.fromEntries(all.map((s) => [s.slug, s.count])), now)
+  const lift = shelfOrder(all.filter((s) => s.fresh && s.rank > keep), Object.fromEntries(all.map((s) => [s.slug, s.count])), now)
   const used = new Set<string>()
   const out: typeof all = []
   let r = 0
