@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import Image from 'next/image'
 import { Plus, Radio, Users } from 'lucide-react'
 import { recordClick } from '@/lib/community'
@@ -43,6 +43,12 @@ function watch(f: () => void) {
   return () => { subs.delete(f); if (!subs.size) { window.clearInterval(timer); document.removeEventListener('visibilitychange', load) } }
 }
 const useBoard = () => useSyncExternalStore(watch, () => board, () => NONE)
+/** 놀이마다 지금 하는 사람 수 — 온라인 방 칸이 읽은 것을 나눠 쓴다(새로 읽지 않는다) */
+export function useLiveCounts(): (slug: string) => number {
+  const { rooms, worlds } = useBoard()
+  const by = useMemo(() => new Map(onlineGames(ONLINE_GAMES, rooms ?? [], worlds).map((x) => [x.g, x.n])), [rooms, worlds])
+  return (slug) => by.get(BOARD_ALIAS[slug] ?? slug) ?? 0
+}
 /** «새 방 열기» → 큰 칸을 펼치고 그리로 */
 const OPEN_ROOMS = 'ssamzip:rooms'
 

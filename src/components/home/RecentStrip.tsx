@@ -4,6 +4,8 @@ import { useEffect, useLayoutEffect, useState } from 'react'
 import Image from 'next/image'
 import { History, X } from 'lucide-react'
 import { recordClick } from '@/lib/community'
+import { useLiveCounts } from '@/components/community/LiveRooms'
+import { LiveBadge } from '@/components/home/LiveBadge'
 import { koName } from '@/lib/ko-name'
 import { learningSites } from '@/data/projects'
 import { RECENT_EVENT, RECENT_KEY, clearRecent, readRecent, removeRecent, resolveRecent } from '@/lib/recent'
@@ -31,6 +33,7 @@ function useRecent() {
 export function ContinueTiles({ big = false, className = '' }: { big?: boolean; className?: string }) {
   const [list, setList] = useState<ReturnType<typeof resolveRecent<(typeof learningSites)[number]>> | null>(null)   // null = 아직 안 읽음(자리만)
   useLayoutEffect(() => setList(resolveRecent(readRecent(), learningSites).slice(0, 3)), [])
+  const live = useLiveCounts()
   if (list && !list.length) return null
   const wide = big
     ? { box: '2xl:p-3', head: '2xl:mb-1', list: 'md:gap-2.5', a: '', img: '2xl:h-auto 2xl:aspect-[16/9] 2xl:rounded-xl', name: '' }
@@ -47,6 +50,7 @@ export function ContinueTiles({ big = false, className = '' }: { big?: boolean; 
             <a data-slug={site?.slug} href={site?.url} target="_blank" rel="noopener noreferrer" onClick={site ? () => recordClick(site.slug, site.name) : undefined} className={`group block ${wide.a}`}>
               <span className={`relative block h-12 overflow-hidden rounded-lg bg-muted ${wide.img}`}>
                 {site && <Image src={site.thumb ?? site.image} alt="" fill sizes="180px" className="object-cover object-top" />}
+                {site && big && <LiveBadge small n={live(site.slug)} />}
               </span>
               <span className={`mt-1 block min-w-0 truncate text-[13px] leading-5 font-bold text-fg group-hover:underline ${wide.name}`}>{site ? koName(site.name) : '\u00a0'}</span>
             </a>

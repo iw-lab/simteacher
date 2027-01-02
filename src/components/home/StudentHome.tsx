@@ -11,8 +11,9 @@ import { setHomeQuery, useHomeQuery } from '@/lib/home-search'
 import { useHomeView } from '@/lib/home-view'
 import { learningSites, type LearningSite } from '@/data/projects'
 import { koName } from '@/lib/ko-name'
-import { RoomsTile } from '@/components/community/LiveRooms'
+import { RoomsTile, useLiveCounts } from '@/components/community/LiveRooms'
 import { Elsewhere } from '@/components/home/Catalog'
+import { LiveBadge } from '@/components/home/LiveBadge'
 import { ContinueTiles } from '@/components/home/RecentStrip'
 import { GameGrid } from '@/components/home/GameGrid'
 import { SEARCH_ALL } from '@/components/home/SearchPanel'
@@ -156,6 +157,7 @@ export function StudentHome() {
 
 /** 오늘의 한 판 — 날마다 한 곳(지금 1위와는 다른 놀이). 폰은 온라인 방과 나란한 작은 칸 */
 function TodayPan({ site }: { site: LearningSite | null }) {
+  const live = useLiveCounts()
   return (
     <section aria-labelledby="today-title" data-testid="today-pan" className="xl:flex-1 min-w-0 rounded-2xl border border-line bg-card p-2 xl:p-2.5 2xl:p-3 shadow-sm">
       <a
@@ -170,6 +172,7 @@ function TodayPan({ site }: { site: LearningSite | null }) {
         <span id="today-title" className="max-xl:col-span-2 max-xl:mb-1 xl:col-start-2 xl:self-end block text-xs leading-4 xl:text-sm font-bold text-primary-700 dark:text-primary-300">오늘의 한 판</span>
         <span className="relative block w-11 h-11 xl:row-span-3 xl:row-start-1 xl:w-[136px] xl:h-auto xl:aspect-[16/10] 2xl:w-[200px] overflow-hidden rounded-lg xl:rounded-xl bg-muted">
           {site && <Image src={site.thumb ?? site.image} alt="" fill sizes="200px" className="object-cover object-top" />}
+          {site && <LiveBadge small n={live(site.slug)} />}
         </span>
         <span data-pan-name className="self-center h-11 xl:h-auto flex items-center break-keep text-[13px] max-[359px]:text-[11.5px] leading-[1.2] xl:text-lg 2xl:text-xl font-extrabold text-fg xl:min-h-[1.4em]">{site && koName(site.name)}</span>
         <span className={`max-xl:hidden self-start justify-self-start inline-flex items-center gap-1 min-h-11 px-4 rounded-full bg-amber-300 text-[15px] font-extrabold text-amber-950 group-hover:bg-amber-400 ${site ? '' : 'opacity-0'}`}>

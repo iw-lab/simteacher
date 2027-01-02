@@ -7,6 +7,7 @@
 //   ⑧ 320·390·1366: 카드 폰 세 칸 18장·넓은 화면 다섯 칸 15장 + «더 보기» · 이름이 하나도 안 잘리고 이름 자리 높이가 같다 · 종류 단추 열 개가 다 보인다(폰 5개씩 두 줄)
 //   ⑨ 로고 폰 30·컴퓨터 36px, 글자와 세로 가운데 · 방문 줄 오른쪽 정렬 · 오늘의 한 판 ≠ 1위 · 급식 줄 «만들어 보기»(학생만)
 //   ⑩ 온라인 방 작은 칸 — 사람이 있으면 놀이 이름과 N명, 없으면 «새 방 열기» · 열린 방이 하나든 셋이든 «들어가기»가 칸 밖으로 안 나간다
+//   ⑪ 지금 하는 놀이 — 그림 오른쪽 위 «지금 N명» 한 줄, «새로»와 안 겹치고 카드 높이가 그대로 · 이어서 하기·오늘의 한 판은 숫자만 · 방 목록은 한 번만 읽는다
 //   ⑤ 카드 밑 누적 N번 · 막히면 안 적는다
 //   ⑥ 위쪽 글자 대비 4.5 이상(밝은·어두운 화면)
 //   ⑦ Firestore 읽기가 안 늘었다(학생 7 · 선생님 8까지) · 방문 기록은 한 번(--visit: 저장이 켜진 빌드에서만. 보내는 것은 가로채 진짜 집계에 안 남긴다)
@@ -22,7 +23,7 @@ const RECENT = JSON.stringify(['kongkong', 'sullae', 'gugu', 'baton']), SCHOOL =
 const b = await puppeteer.launch({ headless: 'new', timeout: 240000 })
 // 집계가 2.5초 넘게 걸리면 카드는 숫자 없이 먼저 보인다(정해 둔 일). 이 컴퓨터가 바쁜 것과 섞이지 않게, 일부러 늦추거나 막은 판이 아니면 그 기다림만 30초로 늘린다
 async function open({ w = 360, h = 640, rooms, view = 'student', recent = false, school = false, dark = false, ls = {}, route, path = '' }) {
-  const c = await b.createBrowserContext(), p = await c.newPage(); p.errs = []; p.reads = []; p.writes = []
+  const c = await b.createBrowserContext(), p = await c.newPage(); p.errs = []; p.reads = []; p.writes = []; p.boards = 0
   p.on('pageerror', (e) => p.errs.push(e.message))
   await p.setViewport({ width: w, height: h, isMobile: w < 700, hasTouch: w < 700 })
   const set = { ...(recent && { 'simteacher:recent:v1': RECENT }), ...(school && { 'ssam.school': SCHOOL }), ...(dark && { theme: 'dark' }), ...ls }
@@ -36,6 +37,7 @@ async function open({ w = 360, h = 640, rooms, view = 'student', recent = false,
       if (/documents:commit/.test(u)) { p.writes.push(r.postData() || ''); return r.respond({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{}' }) }
       p.reads.push(decodeURIComponent(u.split('/documents')[1]?.split('?')[0] || u))
     }
+    if (/\/v1\/rooms/.test(u)) p.boards++
     if (rooms && /\/v1\/rooms/.test(u)) return r.respond({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ rooms, worlds: [] }) })
     const ms = route?.(u) ?? 0
     if (ms < 0) return r.abort(); if (!ms) return r.continue(); setTimeout(() => r.continue().catch(() => {}), ms)
@@ -82,7 +84,8 @@ try {
     ok(await p.evaluate(() => { const r = document.querySelector('[data-visit-counter]').getBoundingClientRect(); return r.top >= 0 && r.bottom < 90 && r.height > 10 }), '① 내려가도 방문 숫자가 보인다'); await close(p) }
   const ROOM = (g, origin, n) => ({ g, title: g, code: 'AB12', n, max: 30, since: 0, url: `${origin}/?room=AB12` })
   for (const [w, h] of [[320, 640], [390, 844], [1366, 768]]) for (const rooms of [[], [ROOM('racket-rush', 'https://tennis-battle.pages.dev', 2)], ['AB12', 'AB13', 'AB14'].map((code) => ({ ...ROOM('racket-rush', 'https://tennis-battle.pages.dev', 12), code, url: `https://tennis-battle.pages.dev/?room=${code}` }))]) {
-    const p = await open({ w, h, rooms, school: true, recent: true }); await wait(1000)
+    const p = await open({ w, h, rooms, school: true, ls: { 'simteacher:recent:v1': JSON.stringify(['racket-rush', 'sullae', 'gugu']) } }); await wait(1000)
+    const pan0 = await p.$eval('[data-testid=today-pan] a', (e) => e.dataset.slug)
     const phone = w < 700, k = phone ? [3, 18] : [5, 15]
     const d = await p.evaluate(() => {
       const box = (e) => e.getBoundingClientRect(), vis = (q) => [...document.querySelectorAll(q)].filter((e) => e.offsetParent), cut = (e) => e.scrollHeight > e.clientHeight + 1 || e.scrollWidth > e.clientWidth + 1
@@ -103,6 +106,12 @@ try {
     ok(!!d.pan && d.pan !== d.first, `⑨ ${tag}: 오늘의 한 판 ${d.pan} ≠ 1위 ${d.first}`); ok(d.lunch === 1, `⑨ ${tag}: 급식 줄 «만들어 보기»(다른 것과 안 겹친다)`)
     if (phone) ok((rooms.length ? /테니스 대결 \d+명/ : /새 방 열기/).test(d.tile) && !d.same && !d.small.length, `⑩ ${tag}: 작은 칸 «${d.tile}» · 잘린 이름 ${d.small}`)
     ok(d.live === Math.min(rooms.length, 4) && !d.out, `⑩ ${tag}: 열린 방 ${d.live}칸 가운데 밖으로 나간 칸 ${d.out}`)
+    { const all = rooms.reduce((a, r) => a + r.n, 0), v = await p.evaluate(() => { const box = (e) => e.getBoundingClientRect()
+        for (const li of document.querySelectorAll('[data-testid=student-grid] > li')) li.className = 'min-w-0'   // 가린 카드까지 펴서 잰다
+        const b = [...document.querySelectorAll('[data-testid=student-grid] [data-live]')], t = [...document.querySelectorAll('[data-view-only=student] [data-testid=continue-tiles] [data-live]')]
+        return { b: b.map((e) => { const q = box(e), im = box(e.parentElement), f = e.parentElement.querySelector('[data-fresh-badge]'); return { slug: e.closest('a').dataset.slug, t: e.textContent, in: q.left >= im.left && q.right <= im.right && q.top >= im.top && q.height <= 20, hit: !!f && box(f).top < q.bottom } }), t: t.map((e) => e.textContent), hs: ((l) => Math.max(...l) - Math.min(...l))([...document.querySelectorAll('[data-testid=student-grid] [data-card-name]')].map((e) => box(e.closest('a')).height)), teacher: document.querySelectorAll('[data-view-only=teacher] [data-live]').length } })
+      ok(v.hs < 1 && !v.teacher && (rooms.length ? v.b.length === 1 && v.b[0].slug === 'racket-rush' && v.b[0].t === `지금 ${all}명지금 ${all}명이 하고 있어요` && v.b[0].in && !v.b[0].hit && v.t.length === 1 : !v.b.length && !v.t.length), `⑪ ${tag}: 카드 표 ${JSON.stringify(v.b)} · 이어서 하기 ${v.t} · 카드 높이 차이 ${v.hs.toFixed(2)}px`)
+      ok(p.boards === 1 || p.boards === 2, `⑪ ${tag}: 방 목록 읽기 ${p.boards}번(20초에 한 번)`); await p.reload({ waitUntil: 'networkidle2' }); await wait(1000); ok((await p.$eval('[data-testid=today-pan] a', (e) => e.dataset.slug)) === pan0, `⑨ ${tag}: 다시 열어도 같은 오늘의 한 판`) }
     if (!rooms.length) {
       for (let i = 0; i < 9 && (await p.evaluate(() => { const e = document.querySelector('[data-testid=more-games]'); if (!e?.offsetParent) return false; e.click(); return true })); i++) await wait(150)
       const nm = await p.$$eval('[data-testid=student-grid] [data-card-name]', (l) => { const v = l.filter((e) => e.offsetParent); return { n: v.length, all: l.length, h: [...new Set(v.map((e) => Math.round(e.getBoundingClientRect().height)))], cut: v.filter((e) => e.scrollHeight > e.clientHeight + 1 || e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent) } })
