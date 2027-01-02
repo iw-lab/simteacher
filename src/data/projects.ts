@@ -1856,7 +1856,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'schoolstars',
     added: '2026-10-01T09:24',
-    updated: '2027-01-01',
+    updated: '2027-01-02',
     name: '스쿨 스타즈',
     subject: '5과목 통합',
     category: '국어·통합',
