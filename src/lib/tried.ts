@@ -27,7 +27,7 @@ export function fetchTriedOnce(): Promise<Record<string, number>> {
   once ??= (async () => {
     try {
       const r = await patientGet(`${FS_DOCS}/triedSum/total?key=${FS_KEY}`)
-      if (!r.ok) { if (r.status !== 404) once = null; return {} }
+      if (!r.ok) { if (r.status >= 500) once = null; return {} }   // 없음·거절은 다시 물어도 같다
       const j = (await r.json()) as { fields?: { c?: { mapValue?: { fields?: Record<string, { integerValue?: string }> } } } }
       return Object.fromEntries(Object.entries(j.fields?.c?.mapValue?.fields ?? {}).map(([k, v]) => [k, Number(v.integerValue ?? 0)]))
     } catch { once = null; return {} }   // 못 읽은 것은 기억하지 않는다

@@ -29,4 +29,15 @@ describe('해 봤어요', () => {
     expect(await markTried('a')).toBe('fail'); expect(n).toBe(1)
   })
   it('깨진 기억은 빈 것으로', () => { expect(readTried('{x', '1')).toEqual([]); expect(readTried('{"d":"1","s":["a",3,"<b>"]}', '1')).toEqual(['a']); expect(readTried('{"d":"0","s":["a"]}', '1')).toEqual([]) })
+  it('거절(403)·없음(404)은 한 번만 읽고, 연결이 끊긴 것은 다음에 다시 읽는다', async () => {
+    for (const [answer, times] of [[403, 1], [404, 1], ['끊김', 2]] as const) {
+      vi.resetModules()
+      const get = vi.fn(async () => { if (answer === '끊김') throw new Error('끊김'); return new Response('{}', { status: answer }) })
+      vi.doMock('../src/lib/patient', () => ({ patientGet: get }))
+      const m = await import('../src/lib/tried')
+      expect(await m.fetchTriedOnce()).toEqual({}); expect(await m.fetchTriedOnce()).toEqual({})
+      expect(get, String(answer)).toHaveBeenCalledTimes(times)
+      vi.doUnmock('../src/lib/patient')
+    }
+  })
 })
