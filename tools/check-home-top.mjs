@@ -15,19 +15,17 @@ const av = process.argv.slice(2), url = (av.find((x) => /^https?:/.test(x)) || '
 const shots = av.includes('--shots') ? av[av.indexOf('--shots') + 1] : '', fails = []
 const ok = (c, m) => { console.log(`${c ? '✅' : '❌'} ${m}`); if (!c) fails.push(m) }
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
-const RECENT = JSON.stringify(['kongkong', 'sullae', 'gugu', 'baton']), SCHOOL = JSON.stringify({ c: '7130106', n: '서울옥수초', r: '서울', g: '성동구' })
+const RECENT = JSON.stringify(['kongkong', 'sullae', 'gugu', 'baton']), SCHOOL = JSON.stringify({ c: '7130106', n: '○○초', r: '서울', g: '성동구' })
 const b = await puppeteer.launch({ headless: 'new', timeout: 240000 })
-// 집계가 2.5초 넘게 걸리면 카드는 숫자 없이 먼저 보인다(정해 둔 일) — 이 컴퓨터가 바빠 그리 된 판은 버리고 다시 연다. 일부러 늦추거나 막은 판은 그대로
-async function open(o) {
-  for (let i = 0; ; i++) { const p = await open1(o); if (i >= 5 || (o.route && !o.ls) || (await p.evaluate(() => document.documentElement.dataset.picks)) !== 'late') return p; console.log('   (집계가 늦은 판 — 다시)'); await close(p) }
-}
-async function open1({ w = 360, h = 640, view = 'student', recent = false, school = false, dark = false, ls = {}, route, path = '' }) {
+// 집계가 2.5초 넘게 걸리면 카드는 숫자 없이 먼저 보인다(정해 둔 일). 이 컴퓨터가 바쁜 것과 섞이지 않게, 일부러 늦추거나 막은 판이 아니면 그 기다림만 30초로 늘린다
+async function open({ w = 360, h = 640, view = 'student', recent = false, school = false, dark = false, ls = {}, route, path = '' }) {
   const c = await b.createBrowserContext(), p = await c.newPage(); p.errs = []; p.reads = []; p.writes = []
   p.on('pageerror', (e) => p.errs.push(e.message))
   await p.setViewport({ width: w, height: h, isMobile: w < 700, hasTouch: w < 700 })
   const set = { ...(recent && { 'simteacher:recent:v1': RECENT }), ...(school && { 'ssam.school': SCHOOL }), ...(dark && { theme: 'dark' }), ...ls }
   await p.evaluateOnNewDocument((o) => { try { if (!sessionStorage.getItem('t')) { sessionStorage.setItem('t', '1'); for (const k in o) localStorage.setItem(k, o[k]) } } catch { /* 빈 쪽 */ }
     window.__y = []; const f = () => { const t = [...document.querySelectorAll('[data-testid=student-grid],[data-testid=teacher-grid]')].find((e) => e.offsetParent), a = t?.querySelector('a'); if (a && getComputedStyle(a).visibility === 'visible') { const y = Math.round(t.getBoundingClientRect().top + scrollY); if (window.__y.at(-1) !== y) window.__y.push(y) } requestAnimationFrame(f) }; requestAnimationFrame(f) }, set)
+  if (!route || ls['ssam.hot']) await p.evaluateOnNewDocument(() => { const st = window.setTimeout; window.setTimeout = (f, ms, ...r) => st(f, ms === 2500 ? 30000 : ms, ...r) })
   await p.setRequestInterception(true)
   p.on('request', (r) => {
     const u = r.url()
@@ -83,7 +81,7 @@ try {
   for (const w of [360, 1366]) { const p = await open({ w, h: 768, route: (u) => (/documents\/stats\//.test(u) ? 5000 : 0) }); await p.waitForFunction(() => /누적 [\d,]+/.test(document.querySelector('[data-visit-counter]').textContent), { timeout: 30000 }).catch(() => {})
     ok((await p.evaluate(() => window.__y)).length === 1 && /누적 [\d,]+/.test(await p.$eval('[data-visit-counter]', (e) => e.textContent)), `① ${w}: 숫자가 5초 늦어도 안 밀린다`); await close(p) }
   { const p = await open({ route: (u) => (/firestore\.googleapis/.test(u) ? -1 : 0) }); await wait(2500); ok((await marks(p)).every((x) => !x), '④ 집계가 막히면 순위 숫자가 없다'); ok((await p.$$eval('[data-testid=student-grid] [data-views]', (l) => l.every((e) => !e.textContent))), '⑤ 누적도 지어내지 않는다'); await close(p) }
-  { const p = await open({ ls: { 'ssam.hot': JSON.stringify({ t: Date.now() - 36e5, c: { kongkong: 9999, sullae: 9998 } }) }, route: (u) => (/clickSum/.test(u) ? -1 : 0) }); await wait(1800); const first = await p.$eval('[data-testid=student-grid] a', (a) => a.dataset.slug); ok(first === 'kongkong' && (await marks(p)).every((x) => !x), '④ 지난번 기억만 있으면 그 차례로 보이되 숫자는 없다'); await close(p) }
+  { const p = await open({ ls: { 'ssam.hot': JSON.stringify({ t: Date.now() - 36e5, c: { kongkong: 9999, sullae: 9998 } }) }, route: (u) => (/firestore\.googleapis/.test(u) ? -1 : 0) }); await wait(1800); const first = await p.$eval('[data-testid=student-grid] a', (a) => a.dataset.slug); ok(first === 'kongkong' && (await marks(p)).every((x) => !x), '④ 지난번 기억만 있으면 그 차례로 보이되 숫자는 없다'); await close(p) }
   { const p = await open({}); await p.$eval('[data-testid=student-grid] a', (a) => { a.addEventListener('click', (e) => e.preventDefault()); a.click() }); await wait(500)
     ok((await p.evaluate(() => window.__y)).length === 1 && !(await p.$('[data-testid=continue-tiles]')), '③ 놀이를 눌러도 보고 있던 카드가 안 밀린다'); await p.reload({ waitUntil: 'networkidle2' }); ok((await p.$$('[data-view-only=student] [data-testid=continue-tiles] li')).length === 1, '③ 다시 들어오면 이어서 하기에 있다')
     await p.evaluate(() => document.querySelector('[data-view-only=student] [data-testid=continue-clear]').click()); await wait(300); ok(!(await p.evaluate(() => [...document.querySelectorAll('[data-testid=continue-tiles]')].some((e) => e.offsetParent))), '③ 지우기를 누르면 칸이 사라진다'); await close(p) }
