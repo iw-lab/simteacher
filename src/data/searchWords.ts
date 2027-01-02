@@ -134,6 +134,7 @@ export const SEARCH_WORDS: Record<string, string> = {
   'color-bus-passenger': '버스 주차 색깔 승객 정류장 버스잼 두뇌',
   'hidden-picture-find': '숨은그림 숨은그림찾기 월리를찾아라 찾기 관찰 집중력',
   'spot-the-difference': '틀린그림 다른그림찾기 다른그림 찾기 관찰 집중력 친구랑 온라인',
+  'salgeum-algeum': '알 훔치기 알 키우기 동물 키우기 펫 부화 도감 모으기 잠입 몰래 술래 방치형 인크리멘탈 달리기 곱셈 나눗셈 분수 어휘 낱말 친구랑 온라인 멀티 협동 3d',
   'eat-grow-jireongi': '지렁이 뱀 스네이크 슬리더리오 지렁이키우기 커지기 친구랑 온라인 멀티 snake',
   'zombie-jump': '좀비 점프맵 탈출 도망 옥상 건물 타워 파쿠르',
   // ── 선생님 도구

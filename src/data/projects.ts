@@ -166,6 +166,30 @@ export const teacherTools: TeacherTool[] = [
 
 export const learningSites: LearningSite[] = [
   {
+    slug: 'salgeum-algeum',
+    added: '2027-01-02T12:23',
+    name: '살금알금',
+    subject: '수학·국어',
+    category: '미술·놀이',
+    tags: ['키우기·경영', '3D', '수학', '국어', '학교 대항'],
+    tagline: '잠든 지기 몰래 살금살금 걸어가 알을 데려와요 — 깨어난 동물들이 별사탕을 모아 주는 3D 키우기',
+    description:
+      '지기가 잠든 둥지까지 살금살금 걸어가 알을 안고 집으로 달려오는 3D 키우기 놀이입니다. 쿵쿵 걸으면 지기가 깨어 쫓아오고, 잡히면 알만 굴러떨어질 뿐 모은 별사탕과 동물은 그대로입니다. 데려온 알은 집에서 깨어나 별사탕을 모아 주고, 달리기판에서 발이 빨라지면 다음 땅이 열립니다. 알을 깨울 때·달리기판에서 달릴 때·지기에게서 빠져나올 때 자기 학년의 셈과 낱말 문제를 풀면 더 빨라집니다. 문제를 풀어야만 시작되는 관문은 없습니다.',
+    features: [
+      '여덟 땅 — 도토리숲·연잎못·갈대벌·붉은모래·덩굴밀림·눈꽃산·불씨산·구름섬, 땅마다 지기의 버릇이 달라요',
+      '도감 48가지 동물과 은빛·금빛·무지개 변신',
+      '2~6학년 수학·낱말 문제 — 학년을 고르거나 문제를 끌 수 있어요',
+      '친구와 함께 — 방 번호로 최대 8명, 친구의 동물은 가져갈 수 없어요',
+      '알 세 개를 데려올 때마다 우리 학교 점수가 올라요',
+      '그래픽 가속이 꺼진 학교 PC에서는 평면 화면으로 바뀌어요',
+      '가입·이름 입력 없음(학교만 목록에서 고름) · 글 채팅 없음(정해진 신호 8가지만) · 광고·결제 없음',
+    ],
+    target: '초등 2~6학년',
+    tech: ['TypeScript', 'Vite', 'Three.js', 'Cloudflare Pages · Workers · Durable Objects'],
+    image: '/images/portfolio/salgeum-algeum.webp',
+    url: 'https://salgeum-algeum.pages.dev/',
+  },
+  {
     slug: 'clue-finder',
     added: '2027-01-02T10:20',
     name: '단서로 범인 찾기',
