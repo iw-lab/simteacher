@@ -345,6 +345,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'hero-battle-math',
     added: '2027-01-01T12:04',
+    updated: '2027-01-02',
     name: '부활 문제 영웅 대전',
     subject: '수학',
     category: '수학',
@@ -3397,6 +3398,7 @@ export const learningSites: LearningSite[] = [
   {
     slug: 'korean-history-defense',
     added: '2027-01-01T20:53',
+    updated: '2027-01-02',
     name: '한국사 디펜스',
     subject: '사회',
     category: '국어·통합',
