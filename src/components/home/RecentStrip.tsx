@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useState } from 'react'
 import Image from 'next/image'
 import { History, X } from 'lucide-react'
 import { recordClick } from '@/lib/community'
@@ -25,24 +25,30 @@ function useRecent() {
   return resolveRecent(slugs, learningSites)
 }
 
-/** 학생 첫 화면의 «이어서 하기» — 그림 셋. 기록이 없으면 칸째 숨고 오늘의 한 판이 넓어진다(2027-01-02) */
-export function ContinueTiles({ className = '' }: { className?: string }) {
-  const list = useRecent().slice(0, 3)
-  if (!list.length) return null
+/** 첫 화면의 «이어서 하기» — 전에 누른 놀이 셋(두 화면 모두 · 2027-01-02). 기록이 없으면 칸째 숨는다.
+ *  폰과 선생님 화면은 낮은 카드, 학생 넓은 화면은 오늘의 한 판 옆에 그림 카드(big).
+ *  들어올 때 한 번만 읽는다 — 놀이를 누르고 돌아왔을 때 칸이 새로 끼어들어 아래 카드가 밀리지 않게. 새 기록은 다음에 들어오면 보인다 */
+export function ContinueTiles({ big = false, className = '' }: { big?: boolean; className?: string }) {
+  const [list, setList] = useState<ReturnType<typeof resolveRecent<(typeof learningSites)[number]>> | null>(null)   // null = 아직 안 읽음(자리만)
+  useLayoutEffect(() => setList(resolveRecent(readRecent(), learningSites).slice(0, 3)), [])
+  if (list && !list.length) return null
+  const wide = big
+    ? { box: '2xl:p-3', head: '2xl:mb-1', list: 'md:gap-2.5', a: '', img: '2xl:h-auto 2xl:aspect-[16/9] 2xl:rounded-xl', name: '' }
+    : { box: 'md:flex md:items-center md:gap-3 md:px-3', head: 'md:contents', list: 'md:flex-1 md:gap-3', a: 'md:flex md:items-center md:gap-2.5', img: 'md:w-20 md:shrink-0', name: 'md:mt-0 md:text-[15px]' }
   return (
-    <section data-testid="continue-tiles" aria-labelledby="continue-title" className={`rounded-2xl border border-line bg-card p-3 shadow-sm ${className}`}>
-      <div className="flex items-center justify-between -mt-1.5">
-        <h2 id="continue-title" className="text-sm font-bold text-primary-700 dark:text-primary-300">이어서 하기</h2>
-        <button type="button" data-testid="continue-clear" aria-label="이어서 하기 기록 지우기" onClick={() => clearRecent()} className="min-h-11 -my-2 px-2 text-xs text-muted-fg hover:text-fg">지우기</button>
+    <section data-testid={list ? 'continue-tiles' : undefined} data-recent-hold={list ? undefined : ''} aria-label="이어서 하기" className={`rounded-2xl border border-line bg-card p-2 shadow-sm ${wide.box} ${className}`}>
+      <div className={`flex items-center justify-between h-7 ${wide.head}`}>
+        <h2 className="shrink-0 text-sm font-bold text-primary-700 dark:text-primary-300">이어서 하기</h2>
+        <button type="button" data-testid="continue-clear" aria-label="이어서 하기 기록 지우기" onClick={() => { clearRecent(); setList([]) }} className={`shrink-0 min-h-11 min-w-11 px-2 text-xs text-muted-fg hover:text-fg ${big ? '' : 'md:order-last'}`}>지우기</button>
       </div>
-      <ol className="mt-1 grid grid-cols-3 gap-2.5">
-        {list.map((site) => (
-          <li key={site.slug} className="min-w-0">
-            <a data-slug={site.slug} href={site.url} target="_blank" rel="noopener noreferrer" onClick={() => recordClick(site.slug, site.name)} className="group block">
-              <span className="relative block aspect-[16/9] overflow-hidden rounded-xl bg-muted">
-                <Image src={site.thumb ?? site.image} alt="" fill sizes="180px" className="object-cover object-top" />
+      <ol className={`grid grid-cols-3 gap-2 ${wide.list}`}>
+        {(list ?? [null, null, null]).map((site, i) => (
+          <li key={site?.slug ?? i} className="min-w-0">
+            <a data-slug={site?.slug} href={site?.url} target="_blank" rel="noopener noreferrer" onClick={site ? () => recordClick(site.slug, site.name) : undefined} className={`group block ${wide.a}`}>
+              <span className={`relative block h-12 overflow-hidden rounded-lg bg-muted ${wide.img}`}>
+                {site && <Image src={site.thumb ?? site.image} alt="" fill sizes="180px" className="object-cover object-top" />}
               </span>
-              <span className="mt-1 block truncate text-[13px] font-bold text-fg group-hover:underline">{koName(site.name)}</span>
+              <span className={`mt-1 block min-w-0 truncate text-[13px] leading-5 font-bold text-fg group-hover:underline ${wide.name}`}>{site ? koName(site.name) : '\u00a0'}</span>
             </a>
           </li>
         ))}

@@ -14,7 +14,8 @@ import { OwnerNovelTab } from '@/components/home/OwnerNovelTab'
 import { TierCode } from '@/components/layout/TierCode'
 
 /** 맨 윗줄 하나(2027-01-02) — 이름 · [선생님|학생] · 찾기 · 메뉴 넷. 나머지는 «더 보기» 안에.
- *  폰 = 이름 · [선생님|학생] · 줄 세 개, 첫 화면에서는 그 아래 찾기 칸(내려가면 접힌다) */
+ *  폰 = 이름 · [선생님|학생] · 줄 세 개, 첫 화면에서는 그 아래 찾기 칸(내려가면 접힌다)
+ *  방문 숫자는 모든 기기에서 늘 보인다 — 아주 넓으면 메뉴 옆, 아니면 아래 얇은 한 줄(20px, 자리는 처음부터 잡아 둔다) */
 export function Header() {
   const [open, setOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
@@ -123,6 +124,9 @@ export function Header() {
             ))}
           </nav>
 
+          {/* 한 곳에만 그린다 — 둘이면 방문이 두 번 세지고 읽기도 두 배 · 🔒 tests/visit-counter-top.test.ts */}
+          <VisitCounter className="max-xl:order-1 max-xl:basis-full max-xl:h-5 max-xl:pb-1 max-md:justify-center xl:shrink-0" />
+
           <div ref={more} className="relative shrink-0 max-lg:ml-auto">
             <button
               type="button"
@@ -136,7 +140,7 @@ export function Header() {
               <ChevronDown className={`hidden lg:block w-4 h-4 transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden />
               {open ? <X className="lg:hidden w-6 h-6" aria-hidden /> : <Menu className="lg:hidden w-6 h-6" aria-hidden />}
             </button>
-            {/* 늘 그려 두고 숨긴다 — 안의 티어 코드가 놀이로 나가는 링크마다 코드를 붙이고, 방문 수도 여기서 한 번 센다 */}
+            {/* 늘 그려 두고 숨긴다 — 안의 티어 코드가 놀이로 나가는 링크마다 코드를 붙이고, 방문 수는 머리글 줄에서 센다 */}
             <div
               id="more-panel"
               data-testid="more-panel"
@@ -162,7 +166,6 @@ export function Header() {
                 <OwnerNovelTab />
                 <ThemeButton className={`${item} gap-2`} />
                 <TierCode />
-                <div className="px-3 pb-1"><VisitCounter /></div>
               </div>
             </div>
           </div>

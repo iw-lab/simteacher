@@ -12,6 +12,8 @@
 /* 카드 차례가 정해지기 전 — 칸은 그대로 두고 카드만 감춘다(안 보이는 것은 안 눌린다 · src/lib/pick-hold.ts) */
 html[data-picks='wait'] [data-pick-hold='wait'] > li { border-radius: 1rem; background: var(--color-muted); }
 html[data-picks='wait'] [data-pick-hold='wait'] > li > * { visibility: hidden; }
+/* «이어서 하기» 빈 자리 — 전에 누른 놀이가 있는 기기에서만(src/lib/view-boot.ts) */
+html:not([data-recent]) [data-recent-hold] { display: none; }
 
 /* ===== Primitives (Tailwind palette) — Aurora Dark 테마 ===== */
 @theme {

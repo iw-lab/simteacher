@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { learningSites } from '../src/data/projects'
 import { NOT_ON_PHONE, SITUATIONS } from '../src/data/situations'
 import { gameSites } from '../src/lib/catalog'
-import { ENOUGH, GRADES, SHOW, STUDENT_CHIPS, SUBJECTS, WHENS, fitsGrade, fitsSubject, fitsWhen, hash, pickTitle, shuffleByDay, studentPicks, teacherPicks, teacherSites, todayPick, type Pick3 } from '../src/lib/home-picks'
+import { ENOUGH, GRADES, SHOW, STUDENT_CHIPS, SUBJECTS, WHENS, fitsGrade, fitsSubject, fitsWhen, hash, pickTitle, rankMark, shuffleByDay, studentPicks, teacherPicks, teacherSites, todayPick, type Pick3 } from '../src/lib/home-picks'
 
 const G = gameSites(learningSites)
 const T = teacherSites(learningSites)
@@ -77,6 +77,16 @@ describe('학생 화면', () => {
   })
   it('인기는 누른 수 차례 — 1등이 맨 앞', () => {
     expect(studentPicks(G, 'hot', { kongkong: 9999 }, now)[0].slug).toBe('kongkong')
+  })
+  it('인기 순위 숫자 — 1위부터 안 건너뛰고, 끌어올린 것은 «새로», 안 눌린 곳·집계 없음은 숫자가 없다', () => {
+    const m = studentPicks(G, 'hot', counts, now).slice(0, SHOW).map(rankMark)
+    expect(m.filter((x) => typeof x === 'number')).toEqual(Array.from({ length: m.filter((x) => typeof x === 'number').length }, (_, i) => i + 1))
+    expect(m[0]).toBe(1); expect(m.every((x) => x !== null)).toBe(true)
+    const pan = todayPick(G, counts, '20270102')!.slug
+    expect(studentPicks(G, 'hot', counts, now).map((s) => s.slug)).toContain(pan)   // 오늘의 한 판도 순위에 있다
+    expect(studentPicks(G, 'hot', { kongkong: 5 }, now).map(rankMark).filter((x) => typeof x === 'number')).toEqual([1])
+    expect(studentPicks(G, 'hot', null, now).every((s) => rankMark(s) === null)).toBe(true)
+    expect(rankMark({ rank: 9, count: 3, promoted: true })).toBe('새로')
   })
   it('혼자서 칸에 여럿이 있어야 되는 곳이 없고, 친구랑 칸에 방 놀이가 있다', () => {
     const solo = studentPicks(G, 'solo', counts, now).map((s) => s.slug)

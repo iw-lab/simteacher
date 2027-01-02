@@ -7,6 +7,7 @@ import { GRADES, SHOW, SUBJECTS, WHENS, teacherPicks, teacherSites, type Pick3 }
 import { useHomeView } from '@/lib/home-view'
 import { learningSites } from '@/data/projects'
 import { holdPicks, picksShown } from '@/lib/pick-hold'
+import { ContinueTiles } from '@/components/home/RecentStrip'
 import { PickGrid, chipClass } from '@/components/home/PickCard'
 import { WishForm } from '@/components/wish/WishForm'
 
@@ -32,6 +33,7 @@ export function TeacherHome() {
 
   return (
     <div className="grid grid-cols-1 gap-3">
+      <ContinueTiles />
       <div className="grid grid-cols-1 gap-2 md:rounded-2xl md:border md:border-line md:bg-card md:p-3">
         <div role="group" aria-label="지금 교실은?" data-testid="when-row">
           <p className="md:hidden mb-1 text-sm font-extrabold text-fg">지금 교실은?</p>

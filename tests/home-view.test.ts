@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { VIEW_BOOT, VIEW_KEY } from '../src/lib/view-boot'
+import { RECENT_KEY } from '../src/lib/recent'
 import { homeHref } from '../src/lib/home-view'
 
 const read = (p: string) => readFileSync(p, 'utf8')
@@ -25,6 +26,11 @@ describe('첫 화면 보기', () => {
     expect(boot('', null, true, '/teacher/').view).toBe('teacher')
     for (const p of ['/', '/tools/', '/teachers-room/']) expect(boot('', null, false, p).view, p).toBe('student')
     expect(read('src/components/layout/Header.tsx')).toMatch(/isTeacherPage\(pathname\)\) return setView\('teacher'\)/)
+  })
+  it('전에 누른 놀이가 있으면 «이어서 하기» 자리를 첫 그리기부터 잡는다', () => {
+    const run = (v: string | null) => { const a: Record<string, string> = {}; new Function('document', 'location', 'localStorage', 'setTimeout', VIEW_BOOT)({ documentElement: { setAttribute: (k: string, x: string) => { a[k] = x }, getAttribute: (k: string) => a[k] } }, { search: '', pathname: '/' }, { getItem: (k: string) => (k === RECENT_KEY ? v : null), setItem() {} }, () => 0); return a['data-recent'] }
+    expect(run('["kongkong"]')).toBe('1')
+    for (const v of [null, '[]', '{나쁨', '{"a":1}']) expect(run(v), String(v)).toBeUndefined()
   })
   it('이상한 값은 학생', () => { expect(boot('?view=<b>', null).view).toBe('student'); expect(boot('', 'admin').view).toBe('student') })
   it('저장이 막혀도 열린다', () => { expect(boot('', null, true).view).toBe('student'); expect(boot('?view=teacher', null, true).view).toBe('teacher') })

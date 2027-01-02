@@ -45,11 +45,11 @@ try {
       ok((await slugs(p, GRID)) !== hot, '③ 단추를 누르면 카드가 바뀐다')
       await p.click('header a'); await wait(300); ok((await slugs(p, GRID)) === hot, '③ 로고를 누르면 처음 카드로')
       const pan = await p.$eval('[data-testid=today-pan] a', (e) => e.dataset.slug)
-      ok(!!pan && !hot.split(',').includes(pan), `⑥ 오늘의 한 판 ${pan} · 아래 카드와 안 겹친다`)
+      ok(!!pan, `⑥ 오늘의 한 판 ${pan}`)   // 2027-01-02: 인기에서 빼지 않는다(순위가 건너뛴다) — 순위는 check-home-top ④
       await p.evaluate(() => localStorage.removeItem('ssam.pan')); await p.reload({ waitUntil: 'networkidle2' }); await wait(1500)
       ok((await p.$eval('[data-testid=today-pan] a', (e) => e.dataset.slug)) === pan, '⑥ 다시 열어도 같은 놀이'); ok(!(await p.$('[data-testid=continue-tiles]')), '⑥ 기록이 없으면 이어서 하기가 없다')
       await p.evaluate(() => localStorage.setItem('simteacher:recent:v1', JSON.stringify(['kongkong', 'sullae', 'gugu', 'baton']))); await p.reload({ waitUntil: 'networkidle2' })
-      ok((await p.$$('[data-testid=continue-tiles] li')).length === 3, '⑥ 이어서 하기 셋')
+      ok((await p.$$('[data-view-only=student] [data-testid=continue-tiles] li')).length === 3, '⑥ 이어서 하기 셋')
       await p.waitForSelector('#learning-sites [data-views]', { timeout: 15000 }).catch(() => {})
       const v = await p.evaluate(() => { const l = [...document.querySelectorAll('#learning-sites a[data-slug]')]; return { n: l.length, views: l.filter((a) => /누적 [\d,]+번/.test(a.querySelector('[data-views]')?.textContent || '')).length, tried: document.querySelectorAll('#learning-sites [data-tried]').length } })
       ok(v.n > 100 && v.views === v.n && v.tried === v.n, `⑦ 놀이 모두 보기 ${v.n}장 · 누적 ${v.views} · 해 봤어요 ${v.tried}`)
@@ -102,7 +102,7 @@ try {
   for (const [w, h] of [[360, 640], [390, 844], [768, 1024], [1024, 768], [1366, 768], [1920, 1080], [3840, 2160]]) for (const v of ['student', 'teacher']) {
     const p = await open(w, h, `?view=${v}`)
     const r = await p.evaluate(() => {
-      const small = [...document.querySelectorAll('header button, header a, [data-view-only] button, [data-view-only] a, [data-view-only] input, aside button, aside a')].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 1 && r.height > 1 && (r.height < 43.5 || r.width < 43.5) }).map((e) => `${e.textContent.trim().slice(0, 12)} ${Math.round(e.getBoundingClientRect().width)}×${Math.round(e.getBoundingClientRect().height)}`)
+      const small = [...document.querySelectorAll('header button, header a, [data-view-only] button, [data-view-only] a, [data-view-only] input, aside button, aside a, [data-testid=school-today] button, [data-testid=school-today] input')].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 1 && r.height > 1 && (r.height < 43.5 || r.width < 43.5) }).map((e) => `${e.textContent.trim().slice(0, 12)} ${Math.round(e.getBoundingClientRect().width)}×${Math.round(e.getBoundingClientRect().height)}`)
       const cut = [...document.querySelectorAll('header a, header button, [aria-pressed]')].filter((e) => e.offsetParent && e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent.trim().slice(0, 12))
       return { over: Math.max(document.documentElement.scrollWidth, document.body.scrollWidth) - document.documentElement.clientWidth, small, cut }
     })

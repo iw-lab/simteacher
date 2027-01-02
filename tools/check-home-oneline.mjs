@@ -39,7 +39,8 @@ for (const k of ['brand', 'rooms', 'catalog']) {
   if (x.right > r.vw) fails.push(`${k} 가 화면 밖(${x.right}px > ${r.vw}px)으로 넘친다`)
 }
 console.log('첫 화면 글자', r.chars)
-if (r.chars > 180) fails.push(`첫 화면 글자가 ${r.chars}자(180자까지)`)
+// 180 → 220: 사용자가 방문 숫자를 늘 보이게, 급식을 맨 위로, 카드 밑에 누적을 적게 했다(2027-01-02 실측 198)
+if (r.chars > 220) fails.push(`첫 화면 글자가 ${r.chars}자(220자까지)`)
 if (r.wordy) fails.push('안내 문장(새 창에서 열립니다 등)이 남아 있다')
 console.log(fails.length ? `FAIL\n- ${fails.join('\n- ')}` : 'PASS')
 process.exit(fails.length ? 1 : 0)

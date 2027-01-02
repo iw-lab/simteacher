@@ -1,7 +1,6 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { Users } from 'lucide-react'
 import { fetchTodayClicks, fetchVisitCounts, recordVisit, type VisitCounts } from '@/lib/community'
 import { sumClicks } from '@/lib/click-writes'
 
@@ -10,9 +9,9 @@ const loadClicks = async () => sumClicks(await fetchTodayClicks())
 /**
  * 방문·이용(게임+도구 클릭) 카운터. 마운트되면 새로 들어온 방문일 때만(새로고침·페이지 이동 제외) 1을 올리고 현재 수치를 읽는다.
  * 들어올 때 한 번만 읽는다 — 자동 갱신은 사람이 늘면 서버비가 같이 늘어 뺐다(2026-12-17 사용자 «비용이 드는거면 실시간은 빼자»).
- * 집계가 실패하면 아무것도 그리지 않는다 — 통계는 사이트의 본체가 아니다.
+ * 줄은 처음부터 그려 자리를 잡아 둔다 — 숫자가 늦게 와도 아래가 안 밀린다. 못 읽은 숫자는 «–»(0이나 지어낸 수를 적지 않는다).
  */
-export function VisitCounter({ compact = false }: { compact?: boolean }) {
+export function VisitCounter({ className = '' }: { className?: string }) {
   const [counts, setCounts] = useState<VisitCounts | null>(null)
   const [clicks, setClicks] = useState<number | null>(null)
 
@@ -34,30 +33,15 @@ export function VisitCounter({ compact = false }: { compact?: boolean }) {
     }
   }, [])
 
-  if (!counts) return null
-
+  const num = (v: number | undefined, w: string) => <b className={`inline-block text-fg tabular-nums ${w}`}>{v === undefined ? '–' : v.toLocaleString()}</b>
+  const dot = <span aria-hidden className="opacity-40">·</span>
   return (
-    <div
-      data-visit-counter
-      className={`inline-flex items-center whitespace-nowrap text-muted-fg ${
-        compact ? 'gap-1.5 text-[11px] min-[360px]:text-xs xl:text-sm' : 'gap-2 text-sm'
-      }`}
-    >
-      <Users className={`${compact ? 'hidden sm:block' : ''} w-4 h-4 text-primary-500 dark:text-primary-300`} />
-      {/* 좁은 화면은 두 줄, 넓은 화면은 한 줄 */}
-      <span className="flex flex-col items-end leading-tight min-[1400px]:flex-row min-[1400px]:items-center min-[1400px]:gap-1.5">
-        <span>
-          오늘 방문 <b className="text-fg tabular-nums">{counts.today.toLocaleString()}</b>
-          <span aria-hidden className="opacity-40 mx-1 sm:mx-1.5">·</span>
-          전체 <b className="text-fg tabular-nums">{counts.total.toLocaleString()}</b>
-        </span>
-        {clicks !== null && (
-          <span title="오늘 게임·도구를 누른 횟수">
-            <span aria-hidden className="opacity-40 mr-1.5 hidden min-[1400px]:inline">·</span>
-            오늘 이용 <b className="text-fg tabular-nums">{clicks.toLocaleString()}</b>
-          </span>
-        )}
-      </span>
-    </div>
+    <p data-visit-counter className={`flex items-center gap-1.5 whitespace-nowrap text-xs xl:text-[13px] leading-4 text-muted-fg ${className}`}>
+      <span>오늘 방문 {num(counts?.today, 'min-w-[2.6em]')}</span>
+      {dot}
+      <span>누적 {num(counts?.total, 'min-w-[4em]')}</span>
+      {dot}
+      <span title="오늘 놀이·도구를 누른 횟수">오늘 이용 {num(clicks ?? undefined, 'min-w-[3.2em]')}</span>
+    </p>
   )
 }

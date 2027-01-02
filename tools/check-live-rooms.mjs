@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // «지금 열린 온라인 방» 실측 — 2026-10-23 «한쪽 부분에 지금 열린 온라인 방 모두 표시 · 누르면 바로 입장».
 //   ① 시험 방 하나를 방 게시판에 올리면 15초 안에 첫 화면 칸에 뜬다(넓은 화면 1600 · 폰 390)
-//   ② 칸이 스크롤 없이 첫 화면 안에 있다 · 가로 스크롤 없음 (2027-01-02 새 첫 화면 기준)
+//   ② 넓은 화면은 스크롤 없이 첫 화면 안 · 폰은 카드 바로 밑(24px 안) — 사용자가 정한 폰 차례: 급식 → 이어서 하기 → 오늘의 한 판 → 카드(2027-01-02) · 가로 스크롤 없음
 //   ③ «들어가기» 주소 = 그 게임의 ?room=코드 · 새 탭
 //   ④ 방을 닫으면 목록에서 빠진다(다음 읽기 때)
 // 쓰기: node tools/check-live-rooms.mjs <선행쌤 주소>   (종료코드 0 통과 · 1 실패)
@@ -36,9 +36,10 @@ try {
       const box = document.querySelector('[data-testid=live-rooms]').getBoundingClientRect()
       const a = [...document.querySelectorAll('[data-testid=live-room]')].find((x) => x.href.includes(`room=${c}`))
       const lg = document.querySelector('[data-testid=school-league]')?.getBoundingClientRect(); const t5 = [...document.querySelectorAll('[data-testid=school-top5]')].find((e) => e.offsetParent); const t5r = t5 ? t5.getBoundingClientRect() : null;   /* 넓은 화면·폰 두 벌 중 보이는 것 */ const card = document.querySelector('[data-testid=student-grid] a[data-slug]')?.getBoundingClientRect()
-      return { top: box.top, left: box.left, bottom: box.bottom, ih: innerHeight, sw: document.documentElement.scrollWidth, iw: innerWidth, href: a.href, target: a.target, lgH: lg ? lg.height : 0, lgTop: lg ? lg.top : 0, t5H: t5r ? t5r.height : -1, t5N: t5 ? t5.querySelectorAll('li').length : 0, cardTop: card ? card.top : 1e9 }
+      return { top: box.top, left: box.left, bottom: box.bottom, ih: innerHeight, sw: document.documentElement.scrollWidth, iw: innerWidth, href: a.href, target: a.target, lgH: lg ? lg.height : 0, lgTop: lg ? lg.top : 0, t5H: t5r ? t5r.height : -1, t5N: t5 ? t5.querySelectorAll('li').length : 0, cardTop: card ? card.top : 1e9, gridBottom: document.querySelector('[data-testid=student-grid]').getBoundingClientRect().bottom }
     }, code)
-    if (!(m.top >= 0 && m.top < m.ih - 60)) fails.push(`${w}: 칸이 첫 화면 밖(top ${Math.round(m.top)} / ${m.ih})`)
+    if (w >= 1280 && !(m.top >= 0 && m.top < m.ih - 60)) fails.push(`${w}: 칸이 첫 화면 밖(top ${Math.round(m.top)} / ${m.ih})`)
+    if (w < 1280 && !(m.top >= m.gridBottom && m.top - m.gridBottom <= 24)) fails.push(`${w}: 칸이 카드 바로 밑이 아니다(카드 끝 ${Math.round(m.gridBottom)} · 칸 ${Math.round(m.top)})`)
     // 🔒 2026-11-03 사용자 «학교 대항전이 너무 많이 차지 · 오른쪽 첫 화면에 실시간 방 · 실시간 방이 더 중요»
     if (w >= 1280) {
       if (!(m.left > m.iw * 0.6 && m.top < m.ih * 0.5)) fails.push(`${w}: 실시간 방이 오른쪽 첫 화면 위쪽이 아니다(left ${Math.round(m.left)} · top ${Math.round(m.top)})`)

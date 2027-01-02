@@ -116,6 +116,11 @@ const NEED_PEOPLE = new Set(['iwpick', 'song-title-singer-quiz', 'quizundong', '
 export const withFriends = (slug: string) => ONLINE.has(slug) || fitsWhen(slug, 'pair')
 export const bySelf = (slug: string) => fitsWhen(slug, 'device') && !NEED_PEOPLE.has(slug)
 
+/** «인기» 카드에 붙이는 표시 — 진짜 순위 숫자, 끌어올린 새 놀이는 «새로». 48시간 동안 한 번도 안 눌린 곳은 순위가 아니라 붙이지 않는다 */
+export function rankMark(s: object): number | '새로' | null {
+  const { rank, count, promoted } = s as { rank?: number; count?: number; promoted?: boolean }
+  return promoted ? '새로' : rank && count ? rank : null
+}
 /** 고르기 단추 하나 → 놀이 차례. counts = 최근 48시간 누른 수(못 읽었으면 null — 새로 나온 차례로) */
 export function studentPicks<T extends Site>(sites: T[], key: ChipKey, counts: Record<string, number> | null, now: number, myGrade: GradeBand | '' = ''): T[] {
   const open = sites.filter((s) => s.url)

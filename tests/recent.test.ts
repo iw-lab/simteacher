@@ -59,10 +59,11 @@ describe('최근 실행(이 컴퓨터만)', () => {
     expect(r[0].slug).toBe('g0')
     expect(r.map((x) => x.slug)).not.toContain('g3')
   })
-  it('모든 카드 클릭(recordClick)이 최근 실행에 남긴다 · 홈·도구 판에 줄이 있다', () => {
+  it('모든 카드 클릭(recordClick)이 최근 실행에 남긴다 · 홈 두 화면은 «이어서 하기»(아래 줄은 겹쳐서 뺌), 도구 판에는 줄', () => {
     const c = readFileSync('src/lib/community.ts', 'utf8')
     expect(c.slice(c.indexOf('export function recordClick'), c.indexOf('export function recordClick') + 300)).toContain('pushRecent(slug)')
-    expect(readFileSync('src/app/page.tsx', 'utf8')).toContain('<RecentStrip')
+    expect(readFileSync('src/app/page.tsx', 'utf8')).not.toContain('<RecentStrip')
+    expect(readFileSync('src/components/home/TeacherHome.tsx', 'utf8')).toContain('<ContinueTiles')
     expect(readFileSync('src/components/home/StudentHome.tsx', 'utf8')).toContain('<ContinueTiles')
     expect(readFileSync('src/app/tools/page.tsx', 'utf8')).toContain('<RecentStrip')
   })

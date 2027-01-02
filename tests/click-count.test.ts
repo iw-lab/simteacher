@@ -37,7 +37,7 @@ describe('게임 클릭 집계', () => {
   it('«오늘 이용» = 게임·도구를 모두 더한다', () => {
     expect(sumClicks({ a: 3, tool: 5, b: 2 })).toBe(10)
     const v = read('src/components/community/VisitCounter.tsx')
-    expect(v).toMatch(/오늘 이용 </)
+    expect(v).toMatch(/오늘 이용 \{num\(clicks/)
     expect(v).toMatch(/sumClicks\(await fetchTodayClicks\(\)\)/) // 도구를 다시 빼면 빨강
   })
   it('머리글 숫자는 들어올 때 한 번만 읽는다(자동 갱신 없음)', () =>

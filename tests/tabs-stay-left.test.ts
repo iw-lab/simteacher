@@ -18,10 +18,10 @@ describe('메뉴는 머리글 한 곳', () => {
     for (const h of all) if (!h.includes('#') && h !== '/') expect(existsSync(`src/app${h}/page.tsx`), h).toBe(true)
     expect(mainMenu.map((m) => m.label)).toEqual(['놀이', '수업 도구', '선생님 도구'])
   })
-  it('내 티어·화면 밝기·방문 수·주인 탭은 «더 보기» 안에 늘 그려져 있다(숨김)', () => {
+  it('내 티어·화면 밝기·주인 탭은 «더 보기» 안에 늘 그려져 있다(숨김)', () => {
     const h = readFileSync('src/components/layout/Header.tsx', 'utf8')
     const panel = h.slice(h.indexOf('id="more-panel"'))
     expect(panel).toMatch(/hidden=\{!open\}/)
-    for (const c of ['<TierCode />', '<ThemeButton', '<VisitCounter', '<OwnerNovelTab />']) expect(panel, c).toContain(c)
+    for (const c of ['<TierCode />', '<ThemeButton', '<OwnerNovelTab />']) expect(panel, c).toContain(c)
   })
 })
