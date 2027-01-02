@@ -75,6 +75,10 @@
   "title": "우리 반 투표함",
   "sha": "231fb3301d"
  },
+ "clue-finder": {
+  "title": "단서로 범인 찾기",
+  "sha": "4f29c4fe89"
+ },
  "color-bus-passenger": {
   "title": "승객 색 맞춰 태우기",
   "sha": "d0afc57c25"

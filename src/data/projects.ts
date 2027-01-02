@@ -166,6 +166,29 @@ export const teacherTools: TeacherTool[] = [
 
 export const learningSites: LearningSite[] = [
   {
+    slug: 'clue-finder',
+    added: '2027-01-02T10:20',
+    name: '단서로 범인 찾기',
+    subject: '과학',
+    category: '국어·통합',
+    tags: ['과학', '수학', '퍼즐', '공부·연습'],
+    tagline: '한밤의 과학관, 별등을 끈 로봇은 누구? 발자국을 재고 소리를 들어 범인을 찾아요',
+    description:
+      '한밤의 과학관에서 별등을 끈 장난꾸러기 로봇을 찾는 추리 놀이입니다. 발자국 길이를 재고, 무게를 견주고, 그림자와 자석을 살펴 단서를 모은 뒤, 로봇 열두 명 가운데 단서에 맞는 로봇을 좁혀 갑니다. 누구인지 맞히는 데서 끝나지 않고 «어떤 단서 때문인지»를 함께 고릅니다. 혼자서, 방 번호로 모여 친구와, 칠판 앞에서 반 전체가 할 수 있습니다.',
+    features: [
+      '혼자 수사 — 사건 24개, 사건마다 과학 한 줄',
+      '친구와 수사 — 방 번호나 QR 로 모여 한 판 5분쯤, 함께 수사와 숨은 장난꾸러기',
+      '반 방 — 선생님이 한 번에 열고, 사람 수에 맞게 세 방까지 저절로 나뉜다 · 모두 멈추기 · 마무리 질문',
+      '칠판 수사 — 큰 화면 하나로 반 전체가 손을 들어 정한다(화면을 연 뒤에는 인터넷이 끊겨도 된다)',
+      '단서 여는 문제 — 길이·시각·방향·무게·규칙·막대그래프·그림자·자석·소리·사실과 의견',
+      '가입·이름·학교·학년 입력 없음 · 글자 채팅 없음 · 광고·결제 없음',
+    ],
+    target: '초등 3~6학년',
+    tech: ['TypeScript', 'Three.js', 'Firebase Hosting · Cloudflare Workers · Durable Objects'],
+    image: '/images/portfolio/clue-finder.webp',
+    url: 'https://clue-finder-game.web.app/',
+  },
+  {
     slug: 'paint-gun-survival',
     added: '2027-01-02T01:23',
     name: '물감총 서바이벌',
